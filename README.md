@@ -26,3 +26,6 @@ Chaque joueur dispose d'une fiche individuelle avec 22 compétences notées de 0
 
 ## Préparation des séances
 Depuis Terrains et entraînements, le bouton « Préparer séance » ouvre une fiche liée au créneau : date, entraîneur, objectif, intensité, groupe de joueurs, déroulé minuté (échauffement, atelier principal, jeu, retour au calme), matériel, sécurité et bilan. Les préparations sont incluses dans les sauvegardes JSON. Le suivi des présences reste géré séparément dans le module Présences.
+
+## Suivi de la charge d'entraînement
+Chaque préparation de séance permet de ventiler le temps réellement consacré à 15 caractéristiques physiques, techniques, tactiques et mentales, par pas de 15 minutes (15, 30, 45, 60 minutes, etc.). Le tableau de bord présente les volumes et leur répartition sur 7, 30 ou 90 jours, ou sur tout l'historique. Les repères de répartition servent à repérer les déséquilibres à examiner ; ils ne constituent pas un diagnostic médical ou sportif. Les charges sont exportables en CSV et incluses dans les sauvegardes/restaurations JSON.
