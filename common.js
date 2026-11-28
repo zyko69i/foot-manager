@@ -378,10 +378,10 @@ ${sec("Derniers résultats", "matchs.html", last.length ? tbl(["Date", "Cat.", "
       const stats = () => {
         const all = fileMeta(), total = P.length, complete = P.filter(p => TYPES.every(t => (store.get("docs", {})[p.id] || []).includes(t))).length;
         const exp = all.filter(expired).length, soon = all.filter(nearExpiry).length;
-        $("doc-kpis").innerHTML = "<div class='kpi'><span class='v'>" + total + "</span><span class='l'>Joueurs suivis</span></div>" +
-          "<div class='kpi ok'><span class='v'>" + complete + "</span><span class='l'>Dossiers complets</span></div>" +
-          "<div class='kpi warn'><span class='v'>" + exp + "</span><span class='l'>Documents expirés</span></div>" +
-          "<div class='kpi'><span class='v'>" + soon + "</span><span class='l'>À renouveler sous 30 jours</span></div>";
+        $("doc-kpis").innerHTML = "<a href='#doc-list' class='kpi' data-doc-filter='all'><span class='ic'>👥</span><span class='v'>" + total + "</span><span class='l'>Joueurs suivis · voir les dossiers</span></a>" +
+          "<a href='#doc-list' class='kpi ok' data-doc-filter='complete'><span class='ic'>✅</span><span class='v'>" + complete + "</span><span class='l'>Dossiers complets</span></a>" +
+          "<a href='#doc-list' class='kpi warn' data-doc-filter='expired'><span class='ic'>⏰</span><span class='v'>" + exp + "</span><span class='l'>Documents expirés</span></a>" +
+          "<a href='#doc-list' class='kpi' data-doc-filter='soon'><span class='ic'>📅</span><span class='v'>" + soon + "</span><span class='l'>À renouveler sous 30 jours</span></a>";
       };
       const draw = () => {
         const c = $("doc-filter-cat").value, status = $("doc-filter-status").value, q = norm($("doc-search").value), dc = store.get("docs", {}), files = fileMeta();
@@ -399,7 +399,7 @@ ${sec("Derniers résultats", "matchs.html", last.length ? tbl(["Date", "Cat.", "
               (latest ? "<button type='button' class='lnk' data-open='" + esc(latest.id) + "'>Ouvrir</button><button type='button' class='doc-delete' data-delete='" + esc(latest.id) + "'>Supprimer</button>" : "") +
               "<label class='doc-check'><input type='checkbox' data-check-player='" + p.id + "' data-check-type='" + esc(t) + "'" + (received.includes(t) ? " checked" : "") + "><span>Reçu</span></label></div>";
           }).join("");
-          return "<article class='doc-player'><div class='doc-player-head'><div><strong>" + esc(p.name) + "</strong><small>" + p.cat + " · N° " + p.num + " · " + (TYPES.length - missing.length) + "/" + TYPES.length + " pièces</small></div><strong>" + pct + "%</strong></div>" +
+          return "<article class='doc-player' data-player-id='" + p.id + "' tabindex='0' role='link' aria-label='Ouvrir la fiche de " + esc(p.name) + "'><div class='doc-player-head'><div><strong>" + esc(p.name) + "</strong><small>" + p.cat + " · N° " + p.num + " · " + (TYPES.length - missing.length) + "/" + TYPES.length + " pièces</small></div><strong>" + pct + "%</strong></div>" +
             "<div class='doc-progress'><span style='width:" + pct + "%'></span></div><div class='doc-items'>" + docCells + "</div></article>";
         }).filter(Boolean);
         $("doc-count").textContent = rows.length + " dossier(s) affiché(s)";
@@ -440,6 +440,9 @@ ${sec("Derniers résultats", "matchs.html", last.length ? tbl(["Date", "Cat.", "
           draw();
         } catch (err) { msg.textContent = err.message || "Enregistrement impossible sur cet appareil."; }
       });
+      $("doc-kpis").addEventListener("click", e => { const a=e.target.closest("[data-doc-filter]"); if(!a)return; $("doc-filter-status").value=a.dataset.docFilter==="all"||a.dataset.docFilter==="soon"?"all":a.dataset.docFilter; $("doc-filter-cat").value="Toutes"; $("doc-search").value=""; draw(); if(a.dataset.docFilter==="soon")$("doc-list").querySelectorAll(".doc-player").forEach(card=>{const metas=fileMeta().filter(x=>String(x.playerId)===card.dataset.playerId);if(!metas.some(nearExpiry))card.hidden=true;}); });
+      $("doc-list").addEventListener("click", e => { const card=e.target.closest(".doc-player[data-player-id]"); if(card&&!e.target.closest("button,input,label,a"))location.href="progression.html?id="+card.dataset.playerId; });
+      $("doc-list").addEventListener("keydown", e => { const card=e.target.closest(".doc-player[data-player-id]"); if(card&&(e.key==="Enter"||e.key===" ")){e.preventDefault();location.href="progression.html?id="+card.dataset.playerId;} });
       $("doc-list").addEventListener("change", e => {
         const input = e.target.closest("input[data-check-player]"); if (!input) return;
         const dc = store.get("docs", {}), id = input.dataset.checkPlayer, set = new Set(dc[id] || []), type = input.dataset.checkType;
