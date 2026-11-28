@@ -14,14 +14,14 @@ Découpage des grands terrains : U6-U8 en 6, U9-U13 en 2, U14+ terrain entier (c
 ## Installation et fonctionnement
 Application statique HTML/CSS/JavaScript, déployée sur Vercel à chaque push sur main.
 Application web progressive (PWA) : ajout possible à l'écran d'accueil sur les appareils compatibles et mise en cache des pages pour consultation hors connexion après le premier chargement.
-Les données sont enregistrées dans le stockage local du navigateur. Elles restent propres à chaque appareil et navigateur : pas de compte, pas de synchronisation entre utilisateurs/appareils et pas de stockage cloud à ce stade. Faire régulièrement une sauvegarde JSON depuis Export.
+Les données sont conservées localement pour le mode hors connexion et synchronisées par compte avec Supabase après connexion via le bouton Cloud. Les comptes sont isolés et les documents joueurs sont stockés dans un bucket privé.
 
 ## Version
 Version 6 : suivi des présences par séance et par type (entraînement, match, autre), avec statuts présent, absent, excusé et en retard. Les feuilles sont historisées par date et catégorie, exportables en CSV et incluses dans les sauvegardes JSON. Le cache PWA est renouvelé pour diffuser la mise à jour.
 
 
 ## Fiches joueurs et progression
-Chaque joueur dispose d'une fiche individuelle avec 22 compétences notées de 0 à 99 : physiques, techniques, tactiques, mentales et gardien. L'entraîneur réalise une évaluation mensuelle, renseigne le contexte (entraînements, matchs, minutes, buts, passes, présence) et ajoute ses observations. La note globale est une moyenne indicative des 22 compétences ; elle ne constitue pas une mesure automatique ou scientifique du niveau. L'historique conserve les évaluations mois par mois. Les évaluations sont incluses dans les sauvegardes JSON.
+Chaque joueur dispose d'une fiche individuelle avec 22 compétences notées de 0 à 99 : physiques, techniques, tactiques, mentales et gardien. L'entraîneur réalise une évaluation mensuelle, renseigne le contexte (entraînements, matchs, minutes, buts, passes, présence) et ajoute ses observations. La note globale est une moyenne indicative des 22 compétences ; elle ne constitue pas une mesure automatique ou scientifique du niveau. L'historique conserve les évaluations mois par mois. Le parcours du joueur suit également les catégories U6 à U18, les changements de catégorie, les bilans de saison, distinctions, retours et départs, avec dates et observations. Les évaluations et événements de parcours sont inclus dans les sauvegardes JSON.
 
 
 ## Préparation des séances
