@@ -335,19 +335,117 @@ ${sec("Derniers résultats", "matchs.html", last.length ? tbl(["Date", "Cat.", "
       draw();
     },
     documents() {
-      main.innerHTML = `<h1>Documents</h1>${guide("Vérifier les dossiers","Choisis une catégorie puis coche les documents reçus pour chaque joueur. Le compteur indique combien de dossiers sont complets.","Cette page suit uniquement la réception : les fichiers eux-mêmes ne sont pas enregistrés dans l’application.")}<label class="field">Catégorie<select id="cat">${opts(CATS, store.get("docCat", "U6"))}</select></label><p id="count" class="note" role="status"></p><div id="tbl"></div>`;
-      const cnt = () => { const dc = store.get("docs", {}), L = P.filter(p => p.cat === $("cat").value); $("count").textContent = L.filter(p => (dc[p.id] || []).length === DOCS.length).length + " dossier(s) complet(s) sur " + L.length; };
-      const draw = () => {
-        const c = $("cat").value, dc = store.get("docs", {}), L = P.filter(p => p.cat === c).sort(byNum); store.set("docCat", c);
-        $("tbl").innerHTML = L.length ? tbl(["Joueur", ...DOCS], L.map(p => `<tr><td>${p.num}. ${esc(p.name)}</td>${DOCS.map((d, i) => `<td><input type="checkbox" data-id="${p.id}" data-i="${i}" aria-label="${esc(d)} – ${esc(p.name)}"${(dc[p.id] || []).includes(d) ? " checked" : ""}></td>`).join("")}</tr>`).join("")) : `<p class="note">Aucun joueur dans cette catégorie.</p>`;
-        cnt();
-      };
-      $("cat").addEventListener("change", draw);
-      $("tbl").addEventListener("change", e => {
-        const i = e.target; if (!i.dataset.id) return;
-        const dc = store.get("docs", {}), s = new Set(dc[i.dataset.id] || []), d = DOCS[+i.dataset.i];
-        if (i.checked) s.add(d); else s.delete(d); dc[i.dataset.id] = [...s]; store.set("docs", dc); cnt();
+      const TYPES = DOCS;
+      const dbName = "mimouni-foot-documents";
+      const openDB = () => new Promise((resolve, reject) => {
+        if (!("indexedDB" in window)) return reject(new Error("Stockage de fichiers indisponible sur ce navigateur."));
+        const req = indexedDB.open(dbName, 1);
+        req.onupgradeneeded = () => { const db = req.result; if (!db.objectStoreNames.contains("files")) db.createObjectStore("files", { keyPath: "id" }); };
+        req.onsuccess = () => resolve(req.result);
+        req.onerror = () => reject(req.error || new Error("Ouverture du stockage impossible."));
       });
+      const fileMeta = () => store.get("documentFiles", []);
+      const saveMeta = a => store.set("documentFiles", a);
+      const fmtSize = n => n < 1024 * 1024 ? Math.max(1, Math.round(n / 1024)) + " Ko" : (n / (1024 * 1024)).toFixed(1).replace(".", ",") + " Mo";
+      const fmtDay = s => s ? new Date(s + "T12:00:00").toLocaleDateString("fr-FR") : "—";
+      const expired = x => x.expiry && x.expiry < today();
+      const nearExpiry = x => x.expiry && x.expiry >= today() && x.expiry <= new Date(Date.now() + 30 * 86400000).toISOString().slice(0, 10);
+      main.innerHTML = "<h1>Documents des joueurs</h1>" +
+        guide("Gérer les dossiers joueurs","Ajoute les licences, certificats et autorisations. Consulte les fichiers, suis les dates d’expiration et repère les pièces manquantes.","Les fichiers sont enregistrés dans le navigateur de cet appareil. Ils ne sont pas synchronisés entre plusieurs téléphones ou ordinateurs.") +
+        "<section class='kpis' id='doc-kpis'></section>" +
+        "<section class='sec'><div class='sh'><h2>Ajouter un document</h2></div>" +
+        "<form id='doc-form' class='doc-form'>" +
+        "<label class='field'>Catégorie<select id='doc-cat'>" + opts(CATS, store.get("docCat", "U6")) + "</select></label>" +
+        "<label class='field'>Joueur<select id='doc-player'></select></label>" +
+        "<label class='field'>Type de document<select id='doc-type'>" + opts(TYPES) + "</select></label>" +
+        "<label class='field'>Date d’expiration (facultatif)<input id='doc-expiry' type='date'></label>" +
+        "<label class='field wide'>Fichier (PDF ou image, 15 Mo maximum)<input id='doc-file' type='file' accept='.pdf,.png,.jpg,.jpeg,.webp,application/pdf,image/png,image/jpeg,image/webp' required></label>" +
+        "<div class='wide'><button class='btn' type='submit'>Enregistrer le document</button><span id='doc-msg' class='note' role='status'></span></div></form></section>" +
+        "<section class='sec'><div class='sh'><h2>Suivi des dossiers</h2></div>" +
+        "<div class='bar'><select id='doc-filter-cat' aria-label='Filtrer par catégorie'>" + opts(["Toutes", ...CATS], store.get("docCat", "U6")) + "</select>" +
+        "<select id='doc-filter-status' aria-label='Filtrer les dossiers'><option value='all'>Tous les dossiers</option><option value='missing'>Documents manquants</option><option value='expired'>Documents expirés</option><option value='complete'>Dossiers complets</option></select>" +
+        "<input id='doc-search' type='search' placeholder='Rechercher un joueur' aria-label='Rechercher un joueur'></div>" +
+        "<p id='doc-count' class='note' role='status'></p><div id='doc-list'></div></section>";
+      const playerSelect = () => {
+        const c = $("doc-cat").value, L = P.filter(p => p.cat === c).sort(byNum);
+        $("doc-player").innerHTML = L.map(p => "<option value='" + p.id + "'>" + p.num + " · " + esc(p.name) + "</option>").join("");
+        if (!L.length) $("doc-player").innerHTML = "<option value=''>Aucun joueur dans cette catégorie</option>";
+      };
+      const stats = () => {
+        const all = fileMeta(), total = P.length, complete = P.filter(p => TYPES.every(t => (store.get("docs", {})[p.id] || []).includes(t))).length;
+        const exp = all.filter(expired).length, soon = all.filter(nearExpiry).length;
+        $("doc-kpis").innerHTML = "<div class='kpi'><span class='v'>" + total + "</span><span class='l'>Joueurs suivis</span></div>" +
+          "<div class='kpi ok'><span class='v'>" + complete + "</span><span class='l'>Dossiers complets</span></div>" +
+          "<div class='kpi warn'><span class='v'>" + exp + "</span><span class='l'>Documents expirés</span></div>" +
+          "<div class='kpi'><span class='v'>" + soon + "</span><span class='l'>À renouveler sous 30 jours</span></div>";
+      };
+      const draw = () => {
+        const c = $("doc-filter-cat").value, status = $("doc-filter-status").value, q = norm($("doc-search").value), dc = store.get("docs", {}), files = fileMeta();
+        const L = P.filter(p => (c === "Toutes" || p.cat === c) && norm(p.name).includes(q)).sort((a,b) => a.cat.localeCompare(b.cat) || byNum(a,b));
+        const rows = L.map(p => {
+          const received = dc[p.id] || [], own = files.filter(x => String(x.playerId) === String(p.id));
+          const missing = TYPES.filter(t => !received.includes(t)), exp = own.filter(expired), pct = Math.round((TYPES.length - missing.length) / TYPES.length * 100);
+          if (status === "missing" && !missing.length) return "";
+          if (status === "expired" && !exp.length) return "";
+          if (status === "complete" && missing.length) return "";
+          const docCells = TYPES.map(t => {
+            const attached = own.filter(x => x.type === t).sort((a,b) => (b.added || "").localeCompare(a.added || ""));
+            const latest = attached[0], state = latest ? (expired(latest) ? "Expiré" : nearExpiry(latest) ? "À renouveler" : "Fichier ajouté") : received.includes(t) ? "Reçu · sans fichier" : "Manquant";
+            return "<div class='doc-item'><div><strong>" + esc(t) + "</strong><small>" + state + (latest && latest.expiry ? " · échéance " + fmtDay(latest.expiry) : "") + "</small></div>" +
+              (latest ? "<button type='button' class='lnk' data-open='" + esc(latest.id) + "'>Ouvrir</button>" : "") +
+              "<label class='doc-check'><input type='checkbox' data-check-player='" + p.id + "' data-check-type='" + esc(t) + "'" + (received.includes(t) ? " checked" : "") + "><span>Reçu</span></label></div>";
+          }).join("");
+          return "<article class='doc-player'><div class='doc-player-head'><div><strong>" + esc(p.name) + "</strong><small>" + p.cat + " · N° " + p.num + " · " + (TYPES.length - missing.length) + "/" + TYPES.length + " pièces</small></div><strong>" + pct + "%</strong></div>" +
+            "<div class='doc-progress'><span style='width:" + pct + "%'></span></div><div class='doc-items'>" + docCells + "</div></article>";
+        }).filter(Boolean);
+        $("doc-count").textContent = rows.length + " dossier(s) affiché(s)";
+        $("doc-list").innerHTML = rows.length ? rows.join("") : "<p class='note'>Aucun dossier ne correspond à ces filtres.</p>";
+        stats();
+      };
+      $("doc-cat").addEventListener("change", playerSelect);
+      $("doc-filter-cat").addEventListener("change", draw);
+      $("doc-filter-status").addEventListener("change", draw);
+      $("doc-search").addEventListener("input", draw);
+      $("doc-form").addEventListener("submit", async e => {
+        e.preventDefault();
+        const file = $("doc-file").files[0], playerId = $("doc-player").value, type = $("doc-type").value, expiry = $("doc-expiry").value;
+        const msg = $("doc-msg");
+        if (!file || !playerId) { msg.textContent = "Choisis un joueur et un fichier."; return; }
+        if (file.size > 15 * 1024 * 1024) { msg.textContent = "Fichier trop volumineux : limite de 15 Mo."; return; }
+        if (!/^(application\/pdf|image\/(png|jpeg|webp))$/.test(file.type)) { msg.textContent = "Format non accepté. Utilise un PDF, JPG, PNG ou WEBP."; return; }
+        const player = P.find(p => String(p.id) === String(playerId));
+        if (!player) { msg.textContent = "Joueur introuvable."; return; }
+        const id = "doc-" + Date.now() + "-" + Math.random().toString(36).slice(2,8);
+        try {
+          const db = await openDB();
+          await new Promise((resolve,reject) => { const tx = db.transaction("files","readwrite"); tx.objectStore("files").put({ id, blob:file, name:file.name, type:file.type }); tx.oncomplete = resolve; tx.onerror = () => reject(tx.error); });
+          db.close();
+          const all = fileMeta();
+          all.push({ id, playerId:Number(playerId), playerName:player.name, category:player.cat, type, name:file.name, mime:file.type, size:file.size, added:new Date().toISOString(), expiry:expiry || "" });
+          if (!saveMeta(all)) throw new Error("Impossible d’enregistrer les informations du document.");
+          const dc = store.get("docs", {}), set = new Set(dc[playerId] || []); set.add(type); dc[playerId] = [...set]; store.set("docs", dc);
+          $("doc-file").value = ""; $("doc-expiry").value = ""; msg.textContent = "Document enregistré pour " + player.name + ".";
+          draw();
+        } catch (err) { msg.textContent = err.message || "Enregistrement impossible sur cet appareil."; }
+      });
+      $("doc-list").addEventListener("change", e => {
+        const input = e.target.closest("input[data-check-player]"); if (!input) return;
+        const dc = store.get("docs", {}), id = input.dataset.checkPlayer, set = new Set(dc[id] || []), type = input.dataset.checkType;
+        if (input.checked) set.add(type); else set.delete(type);
+        dc[id] = [...set]; store.set("docs", dc); draw();
+      });
+      $("doc-list").addEventListener("click", async e => {
+        const open = e.target.closest("button[data-open]"); if (!open) return;
+        const id = open.dataset.open, meta = fileMeta().find(x => x.id === id); if (!meta) return;
+        try {
+          const db = await openDB();
+          const record = await new Promise((resolve,reject) => { const req = db.transaction("files","readonly").objectStore("files").get(id); req.onsuccess = () => resolve(req.result); req.onerror = () => reject(req.error); });
+          db.close();
+          if (!record || !record.blob) { toast("Fichier introuvable sur cet appareil."); return; }
+          const url = URL.createObjectURL(record.blob), a = document.createElement("a"); a.href = url; a.target = "_blank"; a.rel = "noopener"; a.download = meta.name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(url), 60000);
+        } catch (_) { toast("Impossible d’ouvrir ce document."); }
+      });
+      playerSelect();
       draw();
     },
     terrains() {
