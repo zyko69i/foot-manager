@@ -163,7 +163,7 @@
       if (!T.length) al.push(["terrains.html", "🏟️", "Aucun entraînement planifié"]);
       const eff = CATS.map(k => { const L = P.filter(p => p.cat === k), a = st => L.filter(p => p.status === st).length, nm = upcoming.find(m => m.cat === k);
         return go("categories.html?c=" + k, `<td><b>${k}</b></td><td>${L.length}</td><td>${a("Actif")}</td><td>${a("Blessé")}</td><td>${a("Suspendu")}</td><td>${L.reduce((s, p) => s + p.g, 0)}</td><td>${pct(L.filter(full).length, L.length)}</td><td>${nm ? sd(nm.date) + " – " + esc(nm.opp) : "—"}</td><td>${T.filter(x => x.cat === k).length}</td>`); }).join("");
-      const tot = `<tr class="tot"><td>Total</td><td>${P.length}</td><td>${n("Actif")}</td><td>${n("Blessé")}</td><td>${n("Suspendu")}</td><td>${P.reduce((s, p) => s + p.g, 0)}</td><td>${pct(P.length - incompl, P.length)}</td><td>${upcoming.length} à venir</td><td>${T.length}</td></tr>`;
+      const tot = `<tr class="tot go" data-href="categories.html" tabindex="0" role="link"><td>Total</td><td>${P.length}</td><td>${n("Actif")}</td><td>${n("Blessé")}</td><td>${n("Suspendu")}</td><td>${P.reduce((s, p) => s + p.g, 0)}</td><td>${pct(P.length - incompl, P.length)}</td><td>${upcoming.length} à venir</td><td>${T.length}</td></tr>`;
       const inst = VENUES.map(v => { const L = T.filter(x => x.venue === v.n); return go("terrains.html", `<td>${v.n}</td><td>${v.s}</td><td>${v.g ? "Entraînement" : "Entr. + matchs"}</td><td>${L.length}</td><td>${(L.reduce((s, x) => s + x.dur, 0) / 60).toFixed(1).replace(".", ",")} h</td>`); }).join("");
       const ct = [...C].sort((a, b) => ROLES.indexOf(a.role) - ROLES.indexOf(b.role) || a.name.localeCompare(b.name)).slice(0, 6);
       const last = [...played].sort((a, b) => b.date.localeCompare(a.date)).slice(0, 5);
@@ -525,6 +525,7 @@ ${sec("Derniers résultats", "matchs.html", last.length ? tbl(["Date", "Cat.", "
         if (b.dataset.e !== undefined) dialog("Modifier l'entraînement", TF, t, vT(t), o => { Object.assign(t, pt(o)); saveT(); draw(); });
         else if (confirm("Supprimer cet entraînement (" + t.cat + ", " + t.day + " " + t.time + ") ?")) { T.splice(T.indexOf(t), 1); saveT(); draw(); }
       });
+      $("tbl").addEventListener("keydown", e => { const row=e.target.closest("tr[data-training-id]"); if(row&&(e.key==="Enter"||e.key===" ")){e.preventDefault();const prep=row.querySelector("[data-plan]");if(prep)prep.click();} });
       draw();
     },
     contacts() {
@@ -555,6 +556,7 @@ ${sec("Derniers résultats", "matchs.html", last.length ? tbl(["Date", "Cat.", "
         if (b.dataset.e !== undefined) dialog("Modifier le contact", CF, { ...c, cat: c.cat || "Toutes" }, vC(c), o => { Object.assign(c, pc(o)); saveC(); draw(); });
         else if (confirm("Supprimer " + c.name + " ?")) { C.splice(C.indexOf(c), 1); saveC(); draw(); }
       });
+      $("tbl").addEventListener("keydown", e => { const row=e.target.closest("tr[data-contact-id]"); if(row&&(e.key==="Enter"||e.key===" ")){e.preventDefault();const edit=row.querySelector("button[data-e]");if(edit)edit.click();} });
       draw();
     },
     parametres() {
