@@ -79,3 +79,10 @@ button, .btn, .lnk, nav a { touch-action: manipulation; }
   .stats { grid-template-columns: 1fr; }
   nav { width: min(270px, 85vw); }
 }
+
+
+/* Aides contextuelles : repères courts et discrets */
+.guide{display:flex;align-items:flex-start;gap:12px;margin:0 0 22px;padding:14px 16px;background:linear-gradient(110deg,#f1f8fc,#f8fbfd);border:1px solid #dcecf4;border-left:3px solid #2FAEE0;border-radius:14px;color:#29485b}
+.guide-icon{flex:0 0 30px;width:30px;height:30px;display:grid;place-items:center;border-radius:10px;background:#e0f3fb;color:#1689b8;font-size:17px}
+.guide-copy{min-width:0}.guide-copy strong{display:block;font-size:14px;color:#183d5b;margin:1px 0 3px}.guide-copy p{font-size:13px;line-height:1.5;color:#4e6574}.guide-copy small{display:block;margin-top:5px;font-size:12px;line-height:1.45;color:#1680a9}
+@media(max-width:640px){.guide{padding:12px;gap:10px;margin-bottom:18px}.guide-icon{width:28px;height:28px;flex-basis:28px}}
