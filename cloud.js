@@ -216,5 +216,21 @@
   }
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", init, { once: true });
   else init();
-  window.FootManagerCloud = { get bucket() { return BUCKET; }, get connected() { return !!user && ready; } };
+  window.FootManagerCloud = {
+    get bucket() { return BUCKET; },
+    get connected() { return !!user && ready; },
+    get userId() { return user && ready ? user.id : null; },
+    uploadFile(path, file) {
+      if (!user || !ready) return Promise.reject(new Error("Connecte-toi au cloud."));
+      return client.storage.from(BUCKET).upload(path, file, { upsert: true, contentType: file.type });
+    },
+    createDownloadUrl(path) {
+      if (!user || !ready) return Promise.reject(new Error("Connecte-toi au cloud."));
+      return client.storage.from(BUCKET).createSignedUrl(path, 60);
+    },
+    removeFile(path) {
+      if (!user || !ready) return Promise.reject(new Error("Connecte-toi au cloud."));
+      return client.storage.from(BUCKET).remove([path]);
+    }
+  };
 })();
