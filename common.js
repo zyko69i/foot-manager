@@ -449,11 +449,14 @@ ${sec("Derniers résultats", "matchs.html", last.length ? tbl(["Date", "Cat.", "
         try {
           const cloud = window.FootManagerCloud;
           if (meta.storagePath && cloud && cloud.connected) {
+            const remoteTab = window.open("about:blank", "_blank");
             const result = await cloud.createDownloadUrl(meta.storagePath);
             if (!result.error && result.data && result.data.signedUrl) {
-              const link = document.createElement("a"); link.href = result.data.signedUrl; link.target = "_blank"; link.rel = "noopener"; link.download = meta.name;
-              document.body.appendChild(link); link.click(); link.remove(); return;
+              if (remoteTab) remoteTab.location.href = result.data.signedUrl;
+              else location.href = result.data.signedUrl;
+              return;
             }
+            if (remoteTab) remoteTab.close();
           }
           const db = await openDB();
           const record = await new Promise((resolve,reject) => { const req = db.transaction("files","readonly").objectStore("files").get(id); req.onsuccess = () => resolve(req.result); req.onerror = () => reject(req.error); });
