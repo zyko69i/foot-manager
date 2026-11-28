@@ -74,11 +74,19 @@
     T = Array.isArray(t) ? t.map(cleanT) : []; C = Array.isArray(c) ? c.map(cleanC) : seedContacts();
     if (save) { saveP(); saveM(); saveT(); saveC(); }
   }
+  const journeyDb = () => store.get("playerJourney", {});
+  function recordJourneyEvent(playerId, event) {
+    const all = journeyDb(), entries = Array.isArray(all[playerId]) ? all[playerId] : [];
+    entries.push({ id: "journey-" + Date.now() + "-" + Math.random().toString(36).slice(2, 7), date: validDate(event.date) ? event.date : today(), category: CATS.includes(event.category) ? event.category : "", type: event.type || "other", title: sp(event.title).slice(0, 100) || "Événement du parcours", notes: sp(event.notes).slice(0, 1000) });
+    all[playerId] = entries.sort((a, b) => a.date.localeCompare(b.date) || a.id.localeCompare(b.id));
+    store.set("playerJourney", all);
+  }
   function purge(id) { // supprime les traces d'un joueur supprimé
     const md = store.get("matchDetails", {}); Object.keys(md).forEach(mid => { if (Array.isArray(md[mid].players)) md[mid].players = md[mid].players.filter(x => x.playerId !== id); }); store.set("matchDetails", md);
     ["pres", "conv"].forEach(k => { const o = store.get(k, {}); Object.keys(o).forEach(c => { o[c] = o[c].filter(i => i !== id); }); store.set(k, o); });
     const dc = store.get("docs", {}); delete dc[id]; store.set("docs", dc);
     const ev = store.get("evaluations", {}); delete ev[id]; store.set("evaluations", ev);
+    const journey = journeyDb(); delete journey[id]; store.set("playerJourney", journey);
   }
   const done = m => m.sf !== null && m.sa !== null;
   const res = m => m.sf > m.sa ? "V" : m.sf < m.sa ? "D" : "N";
@@ -193,14 +201,14 @@ ${sec("Derniers résultats", "matchs.html", last.length ? tbl(["Date", "Cat.", "
       $("fo").addEventListener("change", e => { f.o = e.target.value; draw(); });
       $("add").addEventListener("click", () => {
         const cat = f.c === "Toutes" ? "U6" : f.c, used = new Set(P.filter(p => p.cat === cat).map(p => p.num)); let num = 1; while (used.has(num)) num++;
-        dialog("Ajouter un joueur", PF, { cat, status: "Actif", pos: "Non défini", num, g: 0, a: 0, m: 0, y: 0, r: 0 }, vP(null), o => { P.push({ id: nextId(P), ...pl(o) }); saveP(); draw(); toast("Joueur ajouté."); });
+        dialog("Ajouter un joueur", PF, { cat, status: "Actif", pos: "Non défini", num, g: 0, a: 0, m: 0, y: 0, r: 0 }, vP(null), o => { const player = { id: nextId(P), ...pl(o) }; P.push(player); recordJourneyEvent(player.id, { date: today(), category: player.cat, type: "arrival", title: "Arrivée au club", notes: "Joueur ajouté dans le suivi du club." }); saveP(); draw(); toast("Joueur ajouté."); });
       });
       $("tbl").addEventListener("click", e => {
         const row = e.target.closest("tr[data-player-id]");
         if (row && !e.target.closest("button,a,input,select,label")) { location.href = "progression.html?id=" + row.dataset.playerId; return; }
         const b = e.target.closest("button"); if (!b) return;
         const id = +(b.dataset.e ?? b.dataset.d), p = P.find(x => x.id === id); if (!p) return;
-        if (b.dataset.e !== undefined) dialog("Modifier le joueur", PF, p, vP(p), o => { Object.assign(p, pl(o)); saveP(); draw(); });
+        if (b.dataset.e !== undefined) dialog("Modifier le joueur", PF, p, vP(p), o => { const previousCategory = p.cat; Object.assign(p, pl(o)); if (previousCategory !== p.cat) recordJourneyEvent(p.id, { date: today(), category: p.cat, type: "category", title: "Passage en " + p.cat, notes: "Changement de catégorie enregistré depuis la fiche joueur." }); saveP(); draw(); });
         else if (confirm("Supprimer " + p.name + " ?")) { P.splice(P.indexOf(p), 1); saveP(); purge(id); draw(); }
       });
       $("tbl").addEventListener("keydown", e => { const row=e.target.closest("tr[data-player-id]"); if(row&&(e.key==="Enter"||e.key===" ")){e.preventDefault();location.href="progression.html?id="+row.dataset.playerId;} });
@@ -217,6 +225,7 @@ ${sec("Derniers résultats", "matchs.html", last.length ? tbl(["Date", "Cat.", "
       const params=new URLSearchParams(location.search);
       let player=P.find(p=>p.id===Number(params.get("id")))||P[0];
       const db=()=>store.get("evaluations",{}), hist=()=>((db()[player.id]||[]).slice().sort((a,b)=>a.month.localeCompare(b.month)));
+      const journey=()=>((journeyDb()[player.id]||[]).slice().sort((a,b)=>a.date.localeCompare(b.date)||a.id.localeCompare(b.id)));
       const clamp=n=>Math.max(0,Math.min(99,Math.round(Number(n)||0)));
       const skillList=()=>GROUPS.filter(g=>g.title!=="Gardien"||player.pos==="Gardien").flatMap(g=>g.items);
       const overall=r=>{const a=skillList();return Math.round(a.reduce((s,k)=>s+(Number(r[k])||0),0)/a.length);};
@@ -230,6 +239,7 @@ ${sec("Derniers résultats", "matchs.html", last.length ? tbl(["Date", "Cat.", "
         .pf-skill{display:grid;grid-template-columns:1fr 42px;gap:8px;align-items:center;margin:10px 0}.pf-skill label{font-size:14px}.pf-skill input[type=range]{display:block;width:100%;margin:5px 0 0;accent-color:#2FAEE0}.pf-skill strong{color:white;text-align:center;border-radius:8px;padding:6px 2px}
         .pf-form{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px}.pf-form label{font-size:13px;color:#52616d}.pf-form input,.pf-form textarea{display:block;width:100%;margin:5px 0 0;padding:10px;border:1px solid #ccd6df;border-radius:9px;font:inherit}.pf-form textarea{min-height:84px;grid-column:1/-1}
         .pf-entry{border:1px solid #e7edf2;border-radius:12px;padding:12px;margin:9px 0;display:flex;justify-content:space-between;gap:12px}.pf-note{font-size:13px;color:#607080}.pf-delta{font-weight:700}
+        .pf-stages{display:flex;flex-wrap:wrap;gap:6px;margin:14px 0 18px}.pf-stage{padding:6px 9px;border-radius:8px;background:#eef2f5;color:#82909b;font-size:12px;font-weight:700}.pf-stage.done{background:#e2f4ec;color:#16734a}.pf-stage.current{background:#1769a0;color:white;box-shadow:0 0 0 2px #9bdcf1}
         @media(max-width:600px){.pf-head{grid-template-columns:78px 1fr;padding:14px;gap:10px}.pf-rating{width:76px;height:76px}.pf-rating strong{font-size:30px}.pf-head select{grid-column:1/-1;max-width:none}.pf-head h1{font-size:20px}}
       </style><div class="bar"><a class="btn alt" href="categories.html">← Retour aux joueurs</a><label>Joueur <select id="pf-player"></select></label></div>${guide("Suivre la progression","Sélectionne un joueur, renseigne son bilan du mois puis attribue ses notes de compétences de 0 à 99.","Les notes sont évaluées par l’entraîneur : elles ne progressent pas automatiquement.")}<div id="pf-view"></div>`;
       $("pf-player").innerHTML=P.slice().sort((a,b)=>a.name.localeCompare(b.name)).map(p=>`<option value="${p.id}" ${p.id===player.id?"selected":""}>${esc(p.name)} · ${p.cat}</option>`).join("");
@@ -239,7 +249,11 @@ ${sec("Derniers résultats", "matchs.html", last.length ? tbl(["Date", "Cat.", "
         const h=hist(),cur=h[h.length-1],prev=h[h.length-2],rating=cur?.ratings||{},score=cur?overall(rating):"—",delta=cur&&prev?overall(rating)-overall(prev.ratings):null;
         const skills=GROUPS.filter(g=>g.title!=="Gardien"||player.pos==="Gardien").map(g=>`<section class="pf-card"><h2>${g.title}</h2>${g.items.map(k=>{const n=cur?clamp(rating[k]):0;return `<div class="pf-skill"><div><label>${k}</label><input type="range" min="0" max="99" value="${n}" disabled></div><strong style="background:${color(n)}">${cur?n:"—"}</strong></div>`;}).join("")}</section>`).join("");
         const entries=h.slice().reverse().map(e=>`<div class="pf-entry"><div><strong>${esc(e.month)}</strong><p class="pf-note">${esc(e.coach||"Évaluation entraîneur")} · ${e.trainings||0} entraînement(s) · ${e.matches||0} match(s) · ${e.minutes||0} min</p><p class="pf-note">${esc(e.notes||"Aucun commentaire")}</p></div><strong style="font-size:25px;color:${color(overall(e.ratings))}">${overall(e.ratings)}/99</strong></div>`).join("");
+        const path=journey(), visited=new Set(path.map(e=>e.category).filter(Boolean)); visited.add(player.cat);
+        const pathHtml=path.slice().reverse().map(e=>'<div class="pf-entry"><div><strong>'+esc(e.title||"Événement du parcours")+'</strong><p class="pf-note">'+new Date(e.date+"T12:00:00").toLocaleDateString("fr-FR")+' · '+esc(e.category||"Club")+' · '+esc(e.type||"Événement")+'</p><p class="pf-note">'+esc(e.notes||"")+'</p></div><button type="button" class="lnk del" data-journey-delete="'+esc(e.id)+'">Supprimer</button></div>').join("");
+        const pathTrack=CATS.map(c=>'<span class="pf-stage'+(visited.has(c)?" done":"")+(c===player.cat?" current":"")+'">'+c+'</span>').join("");
         $("pf-view").innerHTML=`<div class="pf-head"><div class="pf-rating"><strong>${score}</strong><span>GLOBAL / 99</span></div><div><h1>${esc(player.name)}</h1><p>${esc(player.pos)} · ${player.cat} · N° ${player.num||"—"}</p><p>${player.status} · ${cur?"Évaluation : "+esc(cur.month):"Pas encore évalué"}</p>${delta===null?"":`<p class="pf-delta">${delta>0?"▲ +":delta<0?"▼ ":"="}${delta} depuis le mois précédent</p>`}</div><div><p>Évaluations</p><strong style="font-size:28px">${h.length}</strong></div></div>
+        <section class="pf-card" id="pf-journey"><h2>Parcours du joueur · U6 à U18</h2><p class="pf-note">Garde la trace de toutes les catégories traversées, des saisons, des bilans et des événements importants. Les changements de catégorie sont ajoutés automatiquement quand tu modifies la fiche.</p><div class="pf-stages">${pathTrack}</div><div id="pf-journey-list">${pathHtml||'<p class="note">Aucun historique pour le moment. Ajoute les anciennes catégories pour reconstituer son parcours depuis son arrivée au club.</p>'}</div><form id="pf-journey-form" class="pf-form"><label>Date<input type="date" name="date" value="${today()}" required></label><label>Catégorie<input name="category" list="pf-categories" value="${esc(player.cat)}" required></label><datalist id="pf-categories">${CATS.map(c=>'<option value="'+c+'">').join("")}</datalist><label>Type<select name="type"><option value="category">Passage de catégorie</option><option value="season">Bilan de saison</option><option value="award">Distinction</option><option value="return">Retour au club</option><option value="departure">Départ du club</option><option value="other">Autre événement</option></select></label><label>Titre<input name="title" maxlength="100" placeholder="Ex. Première saison U10"></label><label style="grid-column:1/-1">Notes<textarea name="notes" maxlength="1000" placeholder="Progression, faits marquants, objectifs, observations…"></textarea></label><button class="btn" type="submit">Ajouter à son parcours</button></form></section>
         <h2>Carte des compétences</h2><p class="pf-note">Notes de 0 à 99 attribuées par l’entraîneur. La note globale est la moyenne des compétences renseignées.</p><div class="pf-grid">${skills}</div>
         <section class="pf-card"><h2>Évaluation mensuelle</h2><p class="pf-note">Les statistiques servent de contexte ; les notes restent l’appréciation de l’entraîneur.</p><form id="pf-form"><div class="pf-form">
         <label>Mois<input type="month" name="month" value="${new Date().toISOString().slice(0,7)}" required></label><label>Entraîneur<input name="coach" maxlength="60" placeholder="Nom de l’évaluateur"></label>
@@ -249,6 +263,8 @@ ${sec("Derniers résultats", "matchs.html", last.length ? tbl(["Date", "Cat.", "
         <label style="grid-column:1/-1">Commentaires et axes de travail<textarea name="notes" maxlength="1200" placeholder="Progrès observés, points à travailler, attitude, régularité…"></textarea></label></div>
         <h2 style="margin-top:20px">Notes individuelles (0 à 99)</h2><div class="pf-grid">${GROUPS.filter(g=>g.title!=="Gardien"||player.pos==="Gardien").map(g=>`<section class="pf-card"><h2>${g.title}</h2>${g.items.map(k=>`<label class="pf-skill"><span>${k}<input type="number" name="skill:${esc(k)}" min="0" max="99" value="${cur?clamp(rating[k]):50}" required></span><strong data-grade="${esc(k)}" style="background:#2FAEE0">${cur?clamp(rating[k]):50}</strong></label>`).join("")}</section>`).join("")}</div><button class="btn" type="submit">Enregistrer l’évaluation du mois</button></form></section>
         <section class="pf-card"><h2>Historique de progression</h2>${entries||'<p class="note">Aucune évaluation enregistrée. Crée la première ci-dessus.</p>'}</section>`;
+        $("pf-journey-form").addEventListener("submit",e=>{e.preventDefault();const fd=new FormData(e.currentTarget),category=sp(fd.get("category")).toUpperCase(),type=String(fd.get("type")||"other"),date=String(fd.get("date")||"");if(!validDate(date)||!CATS.includes(category)){toast("Vérifie la date et choisis une catégorie entre U6 et U18.");return;}const title=sp(fd.get("title"))||(type==="category"?"Passage en "+category:type==="season"?"Bilan de saison":type==="award"?"Distinction":type==="return"?"Retour au club":type==="departure"?"Départ du club":"Événement du parcours");recordJourneyEvent(player.id,{date,category,type,title,notes:fd.get("notes")});toast("Événement ajouté au parcours.");draw();});
+        $("pf-journey-list").addEventListener("click",e=>{const b=e.target.closest("[data-journey-delete]");if(!b)return;if(!confirm("Supprimer cet événement du parcours ?"))return;const all=journeyDb();all[player.id]=(all[player.id]||[]).filter(x=>x.id!==b.dataset.journeyDelete);store.set("playerJourney",all);draw();});
         $("pf-form").querySelectorAll('input[name^="skill:"]').forEach(input=>input.addEventListener("input",()=>{const out=$("pf-form").querySelector('[data-grade="'+CSS.escape(input.name.slice(6))+'"]');if(out)out.textContent=clamp(input.value);}));
         $("pf-form").addEventListener("submit",e=>{e.preventDefault();const fd=new FormData(e.currentTarget),month=String(fd.get("month")||"");if(!/^\d{4}-\d{2}$/.test(month)){toast("Choisis un mois valide.");return;}const r={};skillList().forEach(k=>r[k]=clamp(fd.get("skill:"+k)));const entry={month,coach:sp(fd.get("coach")).slice(0,60),trainings:int(fd.get("trainings"),99),matches:int(fd.get("matches"),99),minutes:int(fd.get("minutes"),9999),goals:int(fd.get("goals"),999),assists:int(fd.get("assists"),999),attendance:int(fd.get("attendance"),100),notes:sp(fd.get("notes")).slice(0,1200),ratings:r};const all=db();all[player.id]=all[player.id]||[];const at=all[player.id].findIndex(x=>x.month===month);if(at>=0){if(!confirm("Une évaluation existe déjà pour ce mois. La remplacer ?"))return;all[player.id][at]=entry;}else all[player.id].push(entry);store.set("evaluations",all);toast("Évaluation mensuelle enregistrée.");draw();});
       }
