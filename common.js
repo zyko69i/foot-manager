@@ -392,7 +392,7 @@ ${sec("Derniers résultats", "matchs.html", last.length ? tbl(["Date", "Cat.", "
             const attached = own.filter(x => x.type === t).sort((a,b) => (b.added || "").localeCompare(a.added || ""));
             const latest = attached[0], state = latest ? (expired(latest) ? "Expiré" : nearExpiry(latest) ? "À renouveler" : "Fichier ajouté") : received.includes(t) ? "Reçu · sans fichier" : "Manquant";
             return "<div class='doc-item'><div><strong>" + esc(t) + "</strong><small>" + state + (latest && latest.expiry ? " · échéance " + fmtDay(latest.expiry) : "") + "</small></div>" +
-              (latest ? "<button type='button' class='lnk' data-open='" + esc(latest.id) + "'>Ouvrir</button>" : "") +
+              (latest ? "<button type='button' class='lnk' data-open='" + esc(latest.id) + "'>Ouvrir</button><button type='button' class='doc-delete' data-delete='" + esc(latest.id) + "'>Supprimer</button>" : "") +
               "<label class='doc-check'><input type='checkbox' data-check-player='" + p.id + "' data-check-type='" + esc(t) + "'" + (received.includes(t) ? " checked" : "") + "><span>Reçu</span></label></div>";
           }).join("");
           return "<article class='doc-player'><div class='doc-player-head'><div><strong>" + esc(p.name) + "</strong><small>" + p.cat + " · N° " + p.num + " · " + (TYPES.length - missing.length) + "/" + TYPES.length + " pièces</small></div><strong>" + pct + "%</strong></div>" +
@@ -444,6 +444,19 @@ ${sec("Derniers résultats", "matchs.html", last.length ? tbl(["Date", "Cat.", "
           if (!record || !record.blob) { toast("Fichier introuvable sur cet appareil."); return; }
           const url = URL.createObjectURL(record.blob), a = document.createElement("a"); a.href = url; a.target = "_blank"; a.rel = "noopener"; a.download = meta.name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(url), 60000);
         } catch (_) { toast("Impossible d’ouvrir ce document."); }
+      });
+      $("doc-list").addEventListener("click", async e => {
+        const del = e.target.closest("button[data-delete]"); if (!del) return;
+        const id = del.dataset.delete, meta = fileMeta().find(x => x.id === id); if (!meta) return;
+        if (!confirm("Supprimer le fichier : " + meta.name + " ?")) return;
+        try {
+          const db = await openDB();
+          await new Promise((resolve,reject) => { const tx = db.transaction("files","readwrite"); tx.objectStore("files").delete(id); tx.oncomplete = resolve; tx.onerror = () => reject(tx.error); });
+          db.close(); saveMeta(fileMeta().filter(x => x.id !== id));
+          const remaining = fileMeta().some(x => String(x.playerId) === String(meta.playerId) && x.type === meta.type);
+          if (!remaining) { const dc = store.get("docs", {}); dc[meta.playerId] = (dc[meta.playerId] || []).filter(t => t !== meta.type); store.set("docs", dc); }
+          draw(); toast("Document supprimé.");
+        } catch (_) { toast("Suppression impossible."); }
       });
       playerSelect();
       draw();
