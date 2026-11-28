@@ -9,7 +9,8 @@
   const nativeRemove = Storage.prototype.removeItem;
   const parse = value => { try { return JSON.parse(value); } catch (_) { return value; } };
   const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
-  const localKeys = () => Object.keys(localStorage).filter(k => !k.startsWith("sb-"));
+  const ownerKey = "fm-cloud-owner";
+  const localKeys = () => Object.keys(localStorage).filter(k => !k.startsWith("sb-") && !k.startsWith("fm-"));
   function status(message, error) {
     const el = document.getElementById("fm-cloud-status");
     if (el) { el.textContent = message; el.dataset.error = error ? "1" : "0"; }
@@ -53,6 +54,12 @@
     hydrating = nextUser.id;
     ready = false; user = nextUser;
     status("Connexion au cloud…");
+    const previousOwner = localStorage.getItem(ownerKey);
+    if (previousOwner && previousOwner !== user.id) {
+      const previousKeys = localKeys();
+      previousKeys.forEach(key => nativeSet.call(localStorage, "fm-backup-" + previousOwner + "-" + key, localStorage.getItem(key)));
+      previousKeys.forEach(key => nativeRemove.call(localStorage, key));
+    }
     const { data, error } = await client.from("club_data").select("data_key,data_value").eq("user_id", user.id);
     if (error) { hydrating = null; status("Connexion impossible : " + error.message, true); return; }
     const cloudRows = data || [], cloudKeys = new Set(cloudRows.map(row => row.data_key));
@@ -71,6 +78,7 @@
       const result = await client.from("club_data").upsert(localRows, { onConflict: "user_id,data_key" });
       if (result.error) { hydrating = null; status("Import local non terminé : " + result.error.message, true); return; }
     }
+    nativeSet.call(localStorage, ownerKey, user.id);
     ready = true; hydrating = null;
     status("Connecté : " + user.email);
     if (channel) client.removeChannel(channel);
