@@ -516,6 +516,7 @@ ${sec("Derniers résultats", "matchs.html", last.length ? tbl(["Date", "Cat.", "
       $("fv").addEventListener("change", draw);
       $("add").addEventListener("click", () => dialog("Ajouter un entraînement", TF, { day: "Lundi", time: "18:00", dur: 90, cat: "U13", venue: VENUES[0].n }, vT(null), o => { T.push({ id: nextId(T), ...pt(o) }); saveT(); draw(); toast("Entraînement ajouté."); }));
       $("tbl").addEventListener("click", e => {
+        const row=e.target.closest("tr[data-training-id]"); if(row&&!e.target.closest("button,a,input,select")){const prep=row.querySelector("[data-plan]");if(prep){prep.click();return;}}
         const b = e.target.closest("button"); if (!b) return;
         const id = +(b.dataset.e ?? b.dataset.d), t = T.find(x => x.id === id); if (!t) return;
         if (b.dataset.e !== undefined) dialog("Modifier l'entraînement", TF, t, vT(t), o => { Object.assign(t, pt(o)); saveT(); draw(); });
@@ -545,6 +546,7 @@ ${sec("Derniers résultats", "matchs.html", last.length ? tbl(["Date", "Cat.", "
       $("fc").addEventListener("change", e => { f.c = e.target.value; draw(); });
       $("add").addEventListener("click", () => dialog("Ajouter un contact", CF, { role: "Entraîneur", cat: "Toutes", phone: "", email: "" }, vC(null), o => { C.push({ id: nextId(C), ...pc(o) }); saveC(); draw(); toast("Contact ajouté."); }));
       $("tbl").addEventListener("click", e => {
+        const row=e.target.closest("tr[data-contact-id]"); if(row&&!e.target.closest("button,a,input,select")){const edit=row.querySelector("button[data-e]");if(edit){edit.click();return;}}
         const b = e.target.closest("button"); if (!b) return;
         const id = +(b.dataset.e ?? b.dataset.d), c = C.find(x => x.id === id); if (!c) return;
         if (b.dataset.e !== undefined) dialog("Modifier le contact", CF, { ...c, cat: c.cat || "Toutes" }, vC(c), o => { Object.assign(c, pc(o)); saveC(); draw(); });
