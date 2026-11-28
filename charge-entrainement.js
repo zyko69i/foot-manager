@@ -15,7 +15,7 @@ var period=box.querySelector("#tl-period").value,category=box.querySelector("#tl
 var plans=read("trainingPlans",{}),trainings=read("trainings",[]),loads=read("trainingLoad",{}),history=read("trainingLoadHistory",[]);
 if(!Array.isArray(history))history=[];
 var entries=history.slice();
-if(!entries.length){Object.keys(loads).forEach(function(id){var p=plans[id],t=trainings.find(function(x){return String(x.id)===String(id);});if(p&&p.date&&t)entries.push({id:id,date:p.date,cat:t.cat,data:loads[id],coach:p.coach||"",objective:p.objective||""});});}
+var known=new Set(entries.map(function(e){return String(e.id)+"|"+e.date;}));Object.keys(loads).forEach(function(id){var p=plans[id],t=trainings.find(function(x){return String(x.id)===String(id);});if(p&&p.date&&t&&!known.has(String(id)+"|"+p.date))entries.push({id:id,date:p.date,cat:t.cat,data:loads[id],coach:p.coach||"",objective:p.objective||""});});
 var filtered=entries.filter(function(e){var d=dateOf(e.date);return d&&d<=new Date()&&d>=cut&&(category==="all"||e.cat===category);});
 var totals={};Q.forEach(function(q){totals[q[0]]=0;});filtered.forEach(function(e){Q.forEach(function(q){totals[q[0]]+=Math.max(0,Number((e.data||{})[q[0]])||0);});});
 var sum=Object.keys(totals).reduce(function(a,k){return a+totals[k];},0),sessions=filtered.length;
