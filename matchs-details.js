@@ -12,7 +12,8 @@ function init(){
 var host=document.getElementById("tbl");if(!host)return;
 function buttons(){host.querySelectorAll("tr").forEach(function(row){var edit=row.querySelector("button[data-e]");if(!edit||row.querySelector(".md-open"))return;var cell=row.querySelector("td:last-child");if(!cell)return;var b=document.createElement("button");b.type="button";b.className="lnk md-open";b.dataset.detail=edit.dataset.e;b.textContent="Feuille match";cell.insertBefore(b,edit);});}
 new MutationObserver(buttons).observe(host,{childList:true,subtree:true});buttons();
-host.addEventListener("click",function(e){var b=e.target.closest("[data-detail]");if(b){e.preventDefault();open(Number(b.dataset.detail));}});
+host.addEventListener("click",function(e){var row=e.target.closest("tr[data-match-id]");if(row&&!e.target.closest("button,a,input,select")){open(Number(row.dataset.matchId));return;}var btn=e.target.closest("[data-detail]");if(btn){e.preventDefault();open(Number(btn.dataset.detail));}});
+host.addEventListener("keydown",function(e){var row=e.target.closest("tr[data-match-id]");if(row&&(e.key==="Enter"||e.key===" ")){e.preventDefault();open(Number(row.dataset.matchId));}});
 }
 function open(id){
 var matches=get("matches",[]),players=get("players",[]),match=matches.find(function(m){return m.id===id;});if(!match){alert("Ce match n'existe plus.");return;}
