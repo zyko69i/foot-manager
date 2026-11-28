@@ -29,3 +29,11 @@ Depuis Terrains et entraînements, le bouton « Préparer séance » ouvre une f
 
 ## Suivi de la charge d'entraînement
 Chaque préparation de séance permet de ventiler le temps réellement consacré à 15 caractéristiques physiques, techniques, tactiques et mentales, par pas de 15 minutes (15, 30, 45, 60 minutes, etc.). Chaque ventilation est historisée par date afin de conserver les séances successives d'un même créneau. Le tableau de bord propose un filtre par catégorie, les volumes et leur répartition sur 7, 30 ou 90 jours, ou sur tout l'historique, ainsi qu'une vue des huit dernières semaines et des points à examiner (qualités très concentrées, peu représentées ou séances sans ventilation). Les repères de répartition servent à guider l'analyse de l'éducateur ; ils ne mesurent pas la charge physiologique individuelle et ne constituent pas un diagnostic médical ou sportif. L'historique est exportable en CSV et inclus dans les sauvegardes/restaurations JSON.
+
+
+## Synchronisation cloud (Supabase)
+Le projet Supabase indépendant `foot-manager` est hébergé dans la région Paris (eu-west-3). Les données applicatives sont synchronisées par compte dans `public.club_data` (JSONB par clé), avec Row Level Security : chaque compte ne peut lire et modifier que ses propres données. Le bucket privé `player-documents` est créé avec une limite de 20 Mo par fichier et des politiques d'accès par utilisateur.
+
+Au premier lancement après déploiement, ouvrir le bouton « Cloud », créer un compte avec une adresse e-mail et un mot de passe de 8 caractères minimum, puis confirmer l'adresse e-mail si Supabase le demande. La première synchronisation importe les données locales de cet appareil ; lors d'une connexion ultérieure, les données cloud sont restaurées et les nouvelles modifications sont synchronisées automatiquement.
+
+Important : les fichiers binaires déjà ajoutés dans Documents restent actuellement stockés dans IndexedDB sur l'appareil. Le bucket privé est prêt, mais le transfert automatique des fichiers vers Storage reste à intégrer. Conserver une sauvegarde JSON avant toute première connexion cloud.
