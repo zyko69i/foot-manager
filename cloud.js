@@ -81,6 +81,14 @@
     nativeSet.call(localStorage, ownerKey, user.id);
     ready = true; hydrating = null;
     status("Connecté : " + user.email);
+    const dialog = document.getElementById("fm-cloud-dialog");
+    if (dialog) {
+      dialog.querySelector("#fm-cloud-account").hidden = false;
+      dialog.querySelector("#fm-cloud-form").hidden = true;
+      dialog.querySelector("#fm-cloud-user").textContent = user.email;
+      const openButton = document.getElementById("fm-cloud-open");
+      if (openButton) openButton.textContent = "☁️ Connecté";
+    }
     if (channel) client.removeChannel(channel);
     channel = client.channel("foot-manager-" + user.id)
       .on("postgres_changes", { event: "*", schema: "public", table: "club_data", filter: "user_id=eq." + user.id }, payload => {
