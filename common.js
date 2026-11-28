@@ -352,7 +352,7 @@ ${sec("Derniers résultats", "matchs.html", last.length ? tbl(["Date", "Cat.", "
       const expired = x => x.expiry && x.expiry < today();
       const nearExpiry = x => x.expiry && x.expiry >= today() && x.expiry <= new Date(Date.now() + 30 * 86400000).toISOString().slice(0, 10);
       main.innerHTML = "<h1>Documents des joueurs</h1>" +
-        guide("Gérer les dossiers joueurs","Ajoute les licences, certificats et autorisations. Consulte les fichiers, suis les dates d’expiration et repère les pièces manquantes.","Les fichiers sont enregistrés dans le navigateur de cet appareil. Ils ne sont pas synchronisés entre plusieurs téléphones ou ordinateurs.") +
+        guide("Gérer les dossiers joueurs","Ajoute les licences, certificats et autorisations. Consulte les fichiers, suis les dates d’expiration et repère les pièces manquantes.","Connecte-toi avec le bouton Cloud pour envoyer les nouveaux fichiers dans ton espace privé. Les anciens fichiers locaux doivent être ajoutés à nouveau pour être transférés.") +
         "<section class='kpis' id='doc-kpis'></section>" +
         "<section class='sec'><div class='sh'><h2>Ajouter un document</h2></div>" +
         "<form id='doc-form' class='doc-form'>" +
@@ -418,11 +418,19 @@ ${sec("Derniers résultats", "matchs.html", last.length ? tbl(["Date", "Cat.", "
         if (!player) { msg.textContent = "Joueur introuvable."; return; }
         const id = "doc-" + Date.now() + "-" + Math.random().toString(36).slice(2,8);
         try {
+          let storagePath = "";
+          const cloud = window.FootManagerCloud;
+          if (cloud && cloud.connected) {
+            const safeName = file.name.replace(/[^a-zA-Z0-9._-]/g, "_").slice(-120) || "document";
+            storagePath = cloud.userId + "/" + playerId + "/" + id + "-" + safeName;
+            const uploaded = await cloud.uploadFile(storagePath, file);
+            if (uploaded.error) throw new Error("Envoi cloud impossible : " + uploaded.error.message);
+          }
           const db = await openDB();
           await new Promise((resolve,reject) => { const tx = db.transaction("files","readwrite"); tx.objectStore("files").put({ id, blob:file, name:file.name, type:file.type }); tx.oncomplete = resolve; tx.onerror = () => reject(tx.error); });
           db.close();
           const all = fileMeta();
-          all.push({ id, playerId:Number(playerId), playerName:player.name, category:player.cat, type, name:file.name, mime:file.type, size:file.size, added:new Date().toISOString(), expiry:expiry || "" });
+          all.push({ id, playerId:Number(playerId), playerName:player.name, category:player.cat, type, name:file.name, mime:file.type, size:file.size, added:new Date().toISOString(), expiry:expiry || "", storagePath });
           if (!saveMeta(all)) throw new Error("Impossible d’enregistrer les informations du document.");
           const dc = store.get("docs", {}), set = new Set(dc[playerId] || []); set.add(type); dc[playerId] = [...set]; store.set("docs", dc);
           $("doc-file").value = ""; $("doc-expiry").value = ""; msg.textContent = "Document enregistré pour " + player.name + ".";
@@ -439,10 +447,18 @@ ${sec("Derniers résultats", "matchs.html", last.length ? tbl(["Date", "Cat.", "
         const open = e.target.closest("button[data-open]"); if (!open) return;
         const id = open.dataset.open, meta = fileMeta().find(x => x.id === id); if (!meta) return;
         try {
+          const cloud = window.FootManagerCloud;
+          if (meta.storagePath && cloud && cloud.connected) {
+            const result = await cloud.createDownloadUrl(meta.storagePath);
+            if (!result.error && result.data && result.data.signedUrl) {
+              const link = document.createElement("a"); link.href = result.data.signedUrl; link.target = "_blank"; link.rel = "noopener"; link.download = meta.name;
+              document.body.appendChild(link); link.click(); link.remove(); return;
+            }
+          }
           const db = await openDB();
           const record = await new Promise((resolve,reject) => { const req = db.transaction("files","readonly").objectStore("files").get(id); req.onsuccess = () => resolve(req.result); req.onerror = () => reject(req.error); });
           db.close();
-          if (!record || !record.blob) { toast("Fichier introuvable sur cet appareil."); return; }
+          if (!record || !record.blob) { toast(meta.storagePath ? "Connecte-toi au cloud pour ouvrir ce document." : "Fichier introuvable sur cet appareil."); return; }
           const url = URL.createObjectURL(record.blob), a = document.createElement("a"); a.href = url; a.target = "_blank"; a.rel = "noopener"; a.download = meta.name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(url), 60000);
         } catch (_) { toast("Impossible d’ouvrir ce document."); }
       });
@@ -451,6 +467,12 @@ ${sec("Derniers résultats", "matchs.html", last.length ? tbl(["Date", "Cat.", "
         const id = del.dataset.delete, meta = fileMeta().find(x => x.id === id); if (!meta) return;
         if (!confirm("Supprimer le fichier : " + meta.name + " ?")) return;
         try {
+          if (meta.storagePath) {
+            const cloud = window.FootManagerCloud;
+            if (!cloud || !cloud.connected) { toast("Connecte-toi au cloud pour supprimer le fichier distant."); return; }
+            const removed = await cloud.removeFile(meta.storagePath);
+            if (removed.error) throw new Error(removed.error.message);
+          }
           const db = await openDB();
           await new Promise((resolve,reject) => { const tx = db.transaction("files","readwrite"); tx.objectStore("files").delete(id); tx.oncomplete = resolve; tx.onerror = () => reject(tx.error); });
           db.close(); saveMeta(fileMeta().filter(x => x.id !== id));
