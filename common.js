@@ -699,7 +699,6 @@ ${sec("Derniers résultats", "matchs.html", last.length ? tbl(["Date", "Cat.", "
         const at=all.findIndex(x=>x.id===id);if(at>=0)all[at]=record;else all.push(record);
         if(!store.set("trainingSessions",all))return;
         const history=store.get("trainingLoadHistory",[]).filter(x=>x.id!==id);history.push({id,date,cat:t.cat,day:t.day,time:t.time,data:qualities,coach:record.coach,objective:record.objective});store.set("trainingLoadHistory",history);
-        const loads=store.get("trainingLoad",{});loads[id]=qualities;store.set("trainingLoad",loads);
         $("fm-session-dialog").close();draw();toast("Séance enregistrée. Prépare maintenant l’appel des joueurs.");
       });
       $("fv").addEventListener("change",draw);
