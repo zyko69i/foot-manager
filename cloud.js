@@ -254,6 +254,10 @@
       const email=d.querySelector("#fm-cloud-email").value.trim(),password=d.querySelector("#fm-cloud-password").value;
       if(!full_name||!club_name){status("Renseigne le nom du responsable et du club.",true);return;}
       status("Création du compte et de l’espace club…");
+      if(user){
+        try{await bootstrapClub(full_name,club_name);await hydrate(user);}catch(err){status(err.message,true);}
+        return;
+      }
       const {data,error}=await client.auth.signUp({email,password,options:{emailRedirectTo:"https://foot-manager-umber.vercel.app/",data:{full_name}}});
       if(error){status(error.message,true);return;}
       nativeSet.call(localStorage,"fm-pending-club-setup",JSON.stringify({full_name,club_name}));
