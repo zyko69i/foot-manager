@@ -285,7 +285,10 @@
   }
   async function init(){
     buildUI();
-    if(!window.supabase?.createClient){status("Service cloud indisponible. Les données restent sur cet appareil.",true);return;}
+    // Verrouiller immédiatement l’interface : ne jamais afficher le tableau de bord avant validation de la session.
+    const gate=document.getElementById("fm-cloud-dialog");
+    if(gate&&!gate.open)gate.showModal();
+    if(!window.supabase?.createClient){status("Service cloud indisponible. Vérifie ta connexion puis recharge la page.",true);return;}
     client=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
     client.auth.onAuthStateChange((event,session)=>{
       if(event==="SIGNED_OUT"){ready=false;user=null;profile=null;return;}
