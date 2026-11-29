@@ -14,7 +14,7 @@ Découpage des grands terrains : U6-U8 en 6, U9-U13 en 2, U14+ terrain entier (c
 ## Installation et fonctionnement
 Application statique HTML/CSS/JavaScript, déployée sur Vercel à chaque push sur main.
 Application web progressive (PWA) : ajout possible à l'écran d'accueil sur les appareils compatibles et mise en cache des pages pour consultation hors connexion après le premier chargement.
-Les données sont conservées localement pour le mode hors connexion et synchronisées par compte avec Supabase après connexion via le bouton Cloud. Les comptes sont isolés et les documents joueurs sont stockés dans un bucket privé.
+Les données sont conservées localement pour le mode hors connexion et synchronisées dans un espace partagé par club via Supabase. Les accès sont séparés par rôle et, pour les entraîneurs, par catégories affectées. Les documents joueurs sont stockés dans un bucket privé.
 
 ## Version
 Version 6 : suivi des présences par séance et par type (entraînement, match, autre), avec statuts présent, absent, excusé et en retard. Les feuilles sont historisées par date et catégorie, exportables en CSV et incluses dans les sauvegardes JSON. Le cache PWA est renouvelé pour diffuser la mise à jour.
