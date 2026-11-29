@@ -15,6 +15,10 @@ Elle ne doit jamais inventer de données du club, modifier silencieusement les d
 - Le choix préremplit la fiche de préparation ; l'enregistrement reste une action explicite du coach.
 - La ventilation numérique des minutes est maintenant raccordée aux quatre champs réels de la fiche (échauffement, atelier principal, jeu, retour au calme).
 - Ce prototype n'appelle pas encore de modèle d'IA, ne synchronise pas une mémoire entre appareils et n'a pas encore de test navigateur automatisé.
+- La branche `agnes-memoire-propositions` ajoute une mémoire locale distincte `agnesTrainingProposalHistory` : chaque génération conserve le contexte minimal, les exercices proposés et le statut `proposed`; le choix d'un exercice passe le statut à `selected`.
+- Cette mémoire est plafonnée à 500 propositions et ne modifie ni `trainingPlans`, ni `trainings`, ni les dossiers joueurs. Les propositions récentes servent à varier l'ordre des exercices, sans les comptabiliser comme des séances réalisées.
+- Quand aucun joueur n'est coché, la sélection reste facultative et le moteur prend explicitement l'effectif complet du créneau ; le message de contexte le précise. Quand des joueurs sont cochés, le moteur utilise uniquement cette sélection.
+- Limite actuelle : les statuts refusé, réalisé, partiellement réalisé et annulé ne sont pas encore pilotés par une interface de bilan dédiée.
 - Il ne crée aucune donnée joueur, équipe, entraîneur ou saison fictive.
 
 ## Parcours entraîneur cible
