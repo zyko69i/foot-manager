@@ -4,7 +4,7 @@
   const SUPABASE_KEY = "sb_publishable_fr1--Qvm2oWm2JKOAKBTzQ_NSw_VKs-";
   const BUCKET = "player-documents";
   const CATS = Array.from({length:13},(_,i)=>"U"+(i+6));
-  const CATEGORY_KEYS = ["players","matches","evaluations","playerJourney","playerGoals","playerInjuries","attendance","pres","conv","matchDetails"];
+  const CATEGORY_KEYS = ["players","matches","trainings","evaluations","playerJourney","playerGoals","playerInjuries","attendance","pres","conv","matchDetails"];
   let client=null,user=null,profile=null,ready=false,hydrating=false,channel=null,clubCategories=[],assignedCategories=[];
   const timers=new Map(), nativeSet=Storage.prototype.setItem, nativeRemove=Storage.prototype.removeItem;
   const parse=v=>{try{return JSON.parse(v)}catch(_){return v}};
@@ -17,7 +17,7 @@
     const put=(cat,val)=>{if(categories.includes(cat))out.push({scope_key:cat,data_key:key,data_value:val});};
     const players=getLocal("players",[]);
     const catByPlayer=new Map((Array.isArray(players)?players:[]).map(p=>[String(p.id),p.cat]));
-    if(key==="players"||key==="matches"){
+    if(key==="players"||key==="matches"||key==="trainings"){
       const arr=Array.isArray(value)?value:[];
       categories.forEach(cat=>put(cat,arr.filter(x=>x.cat===cat)));
     }else if(["evaluations","playerJourney","playerGoals","playerInjuries"].includes(key)){
