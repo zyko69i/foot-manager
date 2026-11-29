@@ -1,5 +1,5 @@
 (function () {
-  const NAV = [["index.html","Tableau de bord"],["categories.html","Catégories"],["fiche-joueur.html","Fiches joueurs"],["progression.html","Progression joueurs"],["saisons.html","10 saisons"],["entraineurs.html","Fiches entraîneurs"],["comptes.html","Web Master"],["matchs.html","Matchs"],["presences.html","Présences"],["convocations.html","Convocations"],["documents.html","Documents"],["terrains.html","Terrains"],["contacts.html","Contacts"],["parametres.html","Paramètres"],["export.html","Export"]];
+  const NAV = [["index.html","Tableau de bord"],["categories.html","Catégories"],["fiche-joueur.html","Fiches joueurs"],["progression.html","Progression joueurs"],["saisons.html","10 saisons"],["entraineurs.html","Fiches entraîneurs"],["comptes.html","Mode local"],["matchs.html","Matchs"],["presences.html","Présences"],["convocations.html","Convocations"],["documents.html","Documents"],["terrains.html","Terrains"],["contacts.html","Contacts"],["parametres.html","Paramètres"],["export.html","Export"]];
   const CATS = []; for (let a = 6; a <= 18; a++) CATS.push("U" + a);
   const TEAM_NAMES = Array.from({length:6},(_,i)=>"Équipe "+(i+1));
   const TEAM_LIMIT = 20;
@@ -723,7 +723,7 @@ ${sec("Derniers résultats", "matchs.html", last.length ? tbl(["Date", "Cat.", "
       draw();
     },
     parametres() {
-      main.innerHTML = `<h1>Paramètres</h1>${guide("Personnaliser le club","Modifie le nom affiché dans l’application puis enregistre.","La remise à zéro restaure uniquement le jeu de démonstration sur 10 saisons. Les comptes, les accès et les documents du club sont conservés.")}<label class="field">Nom du club<input type="text" id="club" maxlength="40"></label><button id="save" class="btn" type="button">Enregistrer</button> <button id="reset" class="btn alt" type="button">Réinitialiser les données de test (10 saisons)</button><p id="msg" class="note" role="status"></p>`;
+      main.innerHTML = `<h1>Paramètres</h1>${guide("Personnaliser le club","Modifie le nom affiché dans l’application puis enregistre.","La remise à zéro restaure uniquement le jeu de démonstration sur 10 saisons. Les contacts et les documents de cet appareil sont conservés.")}<label class="field">Nom du club<input type="text" id="club" maxlength="40"></label><button id="save" class="btn" type="button">Enregistrer</button> <button id="reset" class="btn alt" type="button">Réinitialiser les données de test (10 saisons)</button><p id="msg" class="note" role="status"></p>`;
       $("club").value = club;
       $("save").addEventListener("click", () => { const v = sp($("club").value) || DEF_CLUB; if (store.set("club", v)) { $("logo").textContent = v; $("navname").textContent = v; $("msg").textContent = "Enregistré sur cet appareil."; } });
       const resetButton = $("reset");
