@@ -4,7 +4,7 @@
   const SUPABASE_KEY = "sb_publishable_fr1--Qvm2oWm2JKOAKBTzQ_NSw_VKs-";
   const BUCKET = "player-documents";
   const CATS = Array.from({length:13},(_,i)=>"U"+(i+6));
-  const CATEGORY_KEYS = ["players","matches","trainings","evaluations","playerJourney","playerGoals","playerInjuries","attendance","pres","conv","matchDetails"];
+  const CATEGORY_KEYS = ["players","matches","trainings","trainingPlans","trainingLoad","trainingLoadHistory","evaluations","playerJourney","playerGoals","playerInjuries","attendance","pres","conv","matchDetails"];
   let client=null,user=null,profile=null,ready=false,hydrating=false,channel=null,clubCategories=[],assignedCategories=[];
   const timers=new Map(), nativeSet=Storage.prototype.setItem, nativeRemove=Storage.prototype.removeItem;
   const parse=v=>{try{return JSON.parse(v)}catch(_){return v}};
@@ -32,11 +32,15 @@
       const obj=value&&typeof value==="object"?value:{},split=Object.fromEntries(categories.map(c=>[c,{}]));
       Object.entries(obj).forEach(([k,v])=>{const cat=k.split("|")[0];if(split[cat])split[cat][k]=v;});
       categories.forEach(cat=>put(cat,split[cat]));
-    }else if(key==="matchDetails"){
-      const matches=getLocal("matches",[]),catByMatch=new Map((Array.isArray(matches)?matches:[]).map(m=>[String(m.id),m.cat]));
+    }else if(key==="matchDetails"||key==="trainingPlans"||key==="trainingLoad"){
+      const source=key==="matchDetails"?getLocal("matches",[]):getLocal("trainings",[]);
+      const catById=new Map((Array.isArray(source)?source:[]).map(x=>[String(x.id),x.cat]));
       const obj=value&&typeof value==="object"?value:{},split=Object.fromEntries(categories.map(c=>[c,{}]));
-      Object.entries(obj).forEach(([id,v])=>{const cat=catByMatch.get(String(id));if(cat&&split[cat])split[cat][id]=v;});
+      Object.entries(obj).forEach(([id,v])=>{const cat=catById.get(String(id));if(cat&&split[cat])split[cat][id]=v;});
       categories.forEach(cat=>put(cat,split[cat]));
+    }else if(key==="trainingLoadHistory"){
+      const arr=Array.isArray(value)?value:[];
+      categories.forEach(cat=>put(cat,arr.filter(x=>x.cat===cat)));
     }
     return out;
   }
@@ -78,7 +82,8 @@
       CATEGORY_KEYS.forEach(k=>{if(!(k in values))values[k]=["players","matches"].includes(k)?{}:undefined;});
       if(!Array.isArray(values.players))values.players=[];
       if(!Array.isArray(values.matches))values.matches=[];
-      ["evaluations","playerJourney","playerGoals","playerInjuries","attendance","pres","conv","matchDetails"].forEach(k=>{if(!values[k])values[k]={};});
+      ["evaluations","playerJourney","playerGoals","playerInjuries","attendance","pres","conv","matchDetails","trainingPlans","trainingLoad"].forEach(k=>{if(!values[k])values[k]={};});
+      if(!Array.isArray(values.trainingLoadHistory))values.trainingLoadHistory=[];
     }
     return values;
   }
