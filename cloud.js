@@ -156,6 +156,7 @@
       const previousRole=localStorage.getItem("fm-cloud-rendered-role");
       if(changed||previousRole!==profile.role){nativeSet.call(localStorage,"fm-cloud-rendered-role",profile.role);setTimeout(()=>location.reload(),160);}
       updateDialog();
+      window.dispatchEvent(new CustomEvent("footmanager:auth",{detail:{profile,categories:assignedCategories.slice()}}));
     }catch(e){status("Cloud indisponible : "+(e?.message||"erreur inconnue"),true);}
     finally{hydrating=false;}
   }
