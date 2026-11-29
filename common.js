@@ -645,7 +645,7 @@ ${sec("Derniers résultats", "matchs.html", last.length ? tbl(["Date", "Cat.", "
     },
     terrains() {
       const TF = [{ n: "day", l: "Jour", t: "select", o: DAYS }, { n: "time", l: "Heure de début", t: "time", r: 1 }, { n: "dur", l: "Durée (min)", t: "number", mn: 15, x: 300, r: 1 }, { n: "cat", l: "Catégorie", t: "select", o: CATS }, { n: "team", l: "Équipe", t: "select", o: TEAM_OPTIONS }, { n: "venue", l: "Installation", t: "select", o: VENUES.map(v => v.n), w: 1 }];
-      const gym = v => v === "Gymnase", u = (c, v, team) => gym(v) ? 6 : team === "Toutes les équipes" ? 6 : 6 / SPLIT(c), end = t => hm(t.time) + t.dur;
+      const gym = v => VENUES.find(x => x.n === v)?.g === 1, u = (c, v, team) => gym(v) ? 6 : team === "Toutes les équipes" ? 6 : 6 / SPLIT(c), end = t => hm(t.time) + t.dur;
       const place = t => gym(t.venue) ? "Salle entière" : t.team === "Toutes les équipes" || SPLIT(t.cat) === 1 ? "Terrain entier" : "1/" + SPLIT(t.cat) + " de terrain";
       const pt = o => ({ day: o.day, time: o.time, dur: Math.min(Math.max(int(o.dur, 300), 15), 300), cat: o.cat, team: TEAM_OPTIONS.includes(o.team)?o.team:"Équipe 1", venue: o.venue });
       const vT = cur => o => {
@@ -658,24 +658,59 @@ ${sec("Derniers résultats", "matchs.html", last.length ? tbl(["Date", "Cat.", "
         return "";
       };
       const grp = []; CATS.forEach(c => { const l = grp[grp.length - 1]; if (l && l.s === SPLIT(c)) l.e = c; else grp.push({ b: c, e: c, s: SPLIT(c) }); });
-      main.innerHTML = `<h1>Terrains et entraînements</h1>${guide("Planifier les séances","Consulte les installations et leur découpage, puis ajoute un créneau avec le jour, l’heure, la durée, la catégorie et le terrain.","Après création, utilise « Préparer séance » pour noter les objectifs, exercices, joueurs concernés et temps consacrés à chaque qualité.")}<h2>Installations</h2>${tbl(["Installation", "Surface", "Usage"], VENUES.map(v => `<tr><td>${v.n}</td><td>${v.s}</td><td>${v.g ? "Entraînement uniquement" : "Entraînements et matchs"}</td></tr>`).join(""))}
-<h2>Découpage des grands terrains</h2>${tbl(["Catégories", "Place utilisée"], grp.map(g => `<tr><td>${g.b === g.e ? g.b : g.b + " à " + g.e}</td><td>${g.s === 1 ? "Terrain entier" : "1/" + g.s + " de terrain (" + g.s + " groupes en même temps)"}</td></tr>`).join(""))}
-<h2>Planning des entraînements</h2><div class="bar"><select id="fv" aria-label="Installation"><option>Toutes</option>${opts(VENUES.map(v => v.n))}</select><button class="btn" id="add" type="button">Ajouter un entraînement</button></div><p id="count" class="note" role="status"></p><div id="tbl"></div>`;
-      const draw = () => {
-        const L = T.filter(t => $("fv").value === "Toutes" || t.venue === $("fv").value).sort((a, b) => DAYS.indexOf(a.day) - DAYS.indexOf(b.day) || a.time.localeCompare(b.time) || a.venue.localeCompare(b.venue));
-        $("count").textContent = L.length + " entraînement" + (L.length > 1 ? "s" : "");
-        $("tbl").innerHTML = L.length ? tbl(["Jour", "Horaire", "Cat.", "Équipe", "Installation", "Place", ""], L.map(t => `<tr class="training-row" data-training-id="${t.id}" tabindex="0" role="button"><td>${t.day}</td><td>${t.time}–${fm(end(t))}</td><td>${t.cat}</td><td>${esc(t.team)}</td><td>${t.venue}</td><td>${place(t)}</td><td class="act"><button type="button" class="lnk" data-e="${t.id}">Modifier</button><button type="button" class="lnk del" data-d="${t.id}">Supprimer</button></td></tr>`).join("")) : `<p class="note">Aucun entraînement planifié. Ajoute le premier avec le bouton ci-dessus.</p>`;
+      const QUALITY = [["vitesse","Vitesse"],["endurance","Endurance"],["force","Force"],["explosivite","Explosivité"],["coordination","Coordination / agilité"],["mobilite","Mobilité / souplesse"],["controle","Contrôle / conduite"],["dribble","Dribble"],["passes","Passes / conservation"],["finition","Finition / tir"],["defense","Défense / duel"],["tactique","Tactique / placement"],["collectif","Jeu collectif / transitions"],["mental","Mental / concentration"],["gardien","Spécifique gardien"]];
+      const sessions = () => { const a=store.get("trainingSessions",[]); return Array.isArray(a)?a:[]; };
+      const nextSessionDate = t => { const d=new Date();d.setHours(12,0,0,0);const target=DAYS.indexOf(t.day),delta=(target-d.getDay()+6)%7;d.setDate(d.getDate()+delta);return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0"); };
+      const sessionKey = (id,date) => String(id)+"|"+date;
+      const sessionRows = () => sessions().slice().sort((a,b)=>(b.date||"").localeCompare(a.date||""));
+      const attendanceFor = session => { const all=store.get("attendance",{});return session.attendanceKey&&all[session.attendanceKey]?all[session.attendanceKey]:null; };
+      const sessionSummary = session => {
+        const q=QUALITY.filter(x=>Number((session.qualities||{})[x[0]])>0),total=q.reduce((n,x)=>n+Number(session.qualities[x[0]]),0);
+        const bars=q.map((x,i)=>'<div class="fm-quality-line"><span>'+esc(x[1])+'</span><div><i style="width:'+Math.min(100,Number(session.qualities[x[0]])/Math.max(1,session.duration)*100)+'%;background:'+["#1769a0","#078b91","#7652b5","#16834a","#a96908"][i%5]+'"></i></div><b>'+Number(session.qualities[x[0]])+' min</b></div>').join("");
+        const a=attendanceFor(session),present=a?Object.values(a).filter(v=>v==="Présent"||v==="En retard").length:null,absent=a?Object.values(a).filter(v=>v==="Absent").length:null;
+        return '<article class="fm-session-card"><div class="fm-session-top"><div><strong>'+esc(fdate(session.date))+' · '+esc(session.cat)+' · '+esc(session.team)+'</strong><p>'+esc(session.time||"")+' · '+esc(session.venue||"")+' · '+Number(session.duration||0)+' min</p></div><span class="badge '+(a?"Actif":"warning")+'">'+(a?"Appel saisi":"Appel à faire")+'</span></div><p class="fm-session-objective">'+esc(session.objective||"Objectif non renseigné")+'</p>'+(session.exercises?'<p class="fm-session-exercises">'+esc(session.exercises).replace(/\\n/g,"<br>")+'</p>':"")+(bars?'<div class="fm-quality-list">'+bars+'</div>':'<p class="note">Aucune qualité ni durée détaillée enregistrée.</p>')+'<div class="fm-session-foot"><span>'+(total?total+" min réparties sur les qualités":"Durées non détaillées")+'</span><span>'+(present===null?"Appel non saisi":present+" présent(s) · "+absent+" absent(s)")+'</span><a class="lnk" href="presences.html?kind=Entraînement&cat='+encodeURIComponent(session.cat)+'&team='+encodeURIComponent(session.team)+'&date='+encodeURIComponent(session.date)+'&session='+encodeURIComponent(session.id)+'">Ouvrir l’appel →</a><button type="button" class="lnk" data-plan="'+esc(session.id)+'">Modifier la séance</button></div></article>';
       };
-      $("fv").addEventListener("change", draw);
-      $("add").addEventListener("click", () => dialog("Ajouter un entraînement", TF, { day: "Lundi", time: "18:00", dur: 90, cat: "U13", team: "Équipe 1", venue: VENUES[0].n }, vT(null), o => { T.push({ id: nextId(T), ...pt(o) }); saveT(); draw(); toast("Entraînement ajouté."); }));
-      $("tbl").addEventListener("click", e => {
-        const row=e.target.closest("tr[data-training-id]"); if(row&&!e.target.closest("button,a,input,select")){const prep=row.querySelector("[data-plan]");if(prep){prep.click();return;}}
-        const b = e.target.closest("button"); if (!b) return;
-        const id = +(b.dataset.e ?? b.dataset.d), t = T.find(x => x.id === id); if (!t) return;
-        if (b.dataset.e !== undefined) dialog("Modifier l'entraînement", TF, t, vT(t), o => { Object.assign(t, pt(o)); saveT(); draw(); });
-        else if (confirm("Supprimer cet entraînement (" + t.cat + ", " + t.day + " " + t.time + ") ?")) { T.splice(T.indexOf(t), 1); saveT(); draw(); }
+      main.innerHTML = '<h1>Terrains et entraînements</h1>'+guide("Planifier et suivre les séances","Organise les créneaux, prépare le contenu de chaque séance et note le temps consacré à chaque qualité.","Prépare une séance à une date précise, puis ouvre l’appel pour enregistrer les présences de l’équipe.")+'<h2>Installations</h2>'+tbl(["Installation","Surface","Usage"],VENUES.map(v=>'<tr><td>'+esc(v.n)+'</td><td>'+esc(v.s)+'</td><td>'+(v.g?"Entraînement uniquement":"Entraînements et matchs")+'</td></tr>').join(""))+'<h2>Découpage des grands terrains</h2>'+tbl(["Catégories","Place utilisée"],grp.map(g=>'<tr><td>'+(g.b===g.e?g.b:g.b+" à "+g.e)+'</td><td>'+(g.s===1?"Terrain entier":"1/"+g.s+" de terrain ("+g.s+" groupes en même temps)")+'</td></tr>').join(""))+'<h2>Planning des entraînements</h2><div class="bar"><select id="fv" aria-label="Installation"><option>Toutes</option>'+opts(VENUES.map(v=>v.n))+'</select><button class="btn" id="add" type="button">Ajouter un entraînement</button></div><p id="count" class="note" role="status"></p><div id="tbl"></div><section class="fm-session-section"><div class="fm-session-heading"><div><h2>Séances préparées</h2><p class="note">Historique des objectifs, exercices, charges et appels par date.</p></div><span id="session-count" class="badge info"></span></div><div id="session-list"></div></section><dialog id="fm-session-dialog" class="fm-session-dialog"><form id="fm-session-form"><h2 id="fm-session-title">Préparer la séance</h2><p class="note" id="fm-session-context"></p><div class="fm-session-form-grid"><label>Date de la séance<input name="date" type="date" required></label><label>Entraîneur<input name="coach" type="text" maxlength="80" placeholder="Nom de l’entraîneur"></label><label class="wide">Objectif principal<input name="objective" type="text" maxlength="180" placeholder="Ex. améliorer la vitesse de réaction" required></label><label class="wide">Exercices et déroulement<textarea name="exercises" rows="4" maxlength="1800" placeholder="Échauffement, ateliers, jeu, retour au calme…"></textarea></label></div><h3>Répartition du temps par qualité</h3><p class="note">Saisis les minutes réellement consacrées à chaque qualité. Le total ne doit pas dépasser la durée du créneau.</p><div class="fm-quality-inputs">'+QUALITY.map(q=>'<label>'+esc(q[1])+'<span><input type="number" name="q:'+q[0]+'" min="0" max="300" step="5" value="0"><small>min</small></span></label>').join("")+'</div><p id="fm-session-total" class="fm-session-total">Total : 0 min</p><p id="fm-session-error" class="err" role="alert"></p><div class="acts"><button class="btn" type="submit">Enregistrer la séance</button><button class="btn alt" type="button" id="fm-session-cancel">Annuler</button></div></form></dialog>';
+      const draw = () => {
+        const L=T.filter(t=>$("fv").value==="Toutes"||t.venue===$("fv").value).sort((a,b)=>DAYS.indexOf(a.day)-DAYS.indexOf(b.day)||a.time.localeCompare(b.time)||a.venue.localeCompare(b.venue));
+        $("count").textContent=L.length+" créneau"+(L.length>1?"s":"");
+        $("tbl").innerHTML=L.length?tbl(["Jour","Horaire","Cat.","Équipe","Installation","Place",""],L.map(t=>'<tr class="training-row"><td>'+esc(t.day)+'</td><td>'+esc(t.time)+'–'+fm(end(t))+'</td><td>'+esc(t.cat)+'</td><td>'+esc(t.team)+'</td><td>'+esc(t.venue)+'</td><td>'+esc(place(t))+'</td><td class="act"><button type="button" class="lnk" data-plan-new="'+t.id+'">Préparer séance</button><button type="button" class="lnk" data-e="'+t.id+'">Modifier</button><button type="button" class="lnk del" data-d="'+t.id+'">Supprimer</button></td></tr>').join("")):'<p class="note">Aucun entraînement planifié. Ajoute le premier avec le bouton ci-dessus.</p>';
+        const history=sessionRows();$("session-count").textContent=history.length+" séance(s)";
+        $("session-list").innerHTML=history.length?history.map(sessionSummary).join(""):'<p class="note">Aucune séance préparée. Utilise « Préparer séance » dans le planning.</p>';
+      };
+      const openSession = (t,existing) => {
+        const d=$("fm-session-dialog"),form=$("fm-session-form");
+        form.elements.date.value=existing?.date||nextSessionDate(t);form.elements.coach.value=existing?.coach||"";form.elements.objective.value=existing?.objective||"";form.elements.exercises.value=existing?.exercises||"";
+        QUALITY.forEach(q=>{form.elements["q:"+q[0]].value=Number((existing?.qualities||{})[q[0]]||0);});
+        $("fm-session-title").textContent=existing?"Modifier la séance":"Préparer la séance";
+        $("fm-session-context").textContent=t.cat+" · "+t.team+" · "+t.day+" "+t.time+" · "+t.dur+" min · "+t.venue;
+        $("fm-session-error").textContent="";form.dataset.trainingId=String(t.id);
+        const total=()=>{const n=QUALITY.reduce((sum,q)=>sum+int(form.elements["q:"+q[0]].value,300),0);$("fm-session-total").textContent="Total : "+n+" / "+t.dur+" min";$("fm-session-total").dataset.over=n>t.dur?"1":"0";};
+        form.oninput=total;total();d.showModal();
+      };
+      $("fm-session-cancel").addEventListener("click",()=>$("fm-session-dialog").close());
+      $("fm-session-form").addEventListener("submit",e=>{
+        e.preventDefault();const form=e.currentTarget,fd=new FormData(form),t=T.find(x=>String(x.id)===form.dataset.trainingId);if(!t)return;
+        const date=String(fd.get("date")||"");if(!validDate(date)){$("fm-session-error").textContent="Choisis une date valide.";return;}
+        const qualities={};QUALITY.forEach(q=>{const n=int(fd.get("q:"+q[0]),300);if(n)qualities[q[0]]=n;});
+        const total=Object.values(qualities).reduce((a,b)=>a+b,0);if(total>t.dur){$("fm-session-error").textContent="Le total des qualités ("+total+" min) dépasse la durée du créneau ("+t.dur+" min).";return;}
+        const all=sessions(),id=sessionKey(t.id,date),record={id,trainingId:t.id,date,cat:t.cat,team:t.team,day:t.day,time:t.time,duration:t.dur,venue:t.venue,coach:sp(fd.get("coach")).slice(0,80),objective:sp(fd.get("objective")).slice(0,180),exercises:sp(fd.get("exercises")).slice(0,1800),qualities,updatedAt:new Date().toISOString()};
+        const at=all.findIndex(x=>x.id===id);if(at>=0)all[at]=record;else all.push(record);
+        if(!store.set("trainingSessions",all))return;
+        const history=store.get("trainingLoadHistory",[]).filter(x=>x.id!==id);history.push({id,date,cat:t.cat,day:t.day,time:t.time,data:qualities,coach:record.coach,objective:record.objective});store.set("trainingLoadHistory",history);
+        const loads=store.get("trainingLoad",{});loads[id]=qualities;store.set("trainingLoad",loads);
+        $("fm-session-dialog").close();draw();toast("Séance enregistrée. Prépare maintenant l’appel des joueurs.");
       });
-      $("tbl").addEventListener("keydown", e => { const row=e.target.closest("tr[data-training-id]"); if(row&&(e.key==="Enter"||e.key===" ")){e.preventDefault();const prep=row.querySelector("[data-plan]");if(prep)prep.click();} });
+      $("fv").addEventListener("change",draw);
+      $("add").addEventListener("click",()=>dialog("Ajouter un entraînement",TF,{day:"Lundi",time:"18:00",dur:90,cat:"U13",team:"Équipe 1",venue:VENUES[0].n},vT(null),o=>{T.push({id:nextId(T),...pt(o)});saveT();draw();toast("Entraînement ajouté.");}));
+      $("tbl").addEventListener("click",e=>{
+        const b=e.target.closest("button");if(!b)return;
+        if(b.dataset.planNew!==undefined){const t=T.find(x=>String(x.id)===b.dataset.planNew);if(t)openSession(t,null);return;}
+        const id=+(b.dataset.e??b.dataset.d),t=T.find(x=>x.id===id);if(!t)return;
+        if(b.dataset.e!==undefined)dialog("Modifier l'entraînement",TF,t,vT(t),o=>{Object.assign(t,pt(o));saveT();draw();});
+        else if(confirm("Supprimer cet entraînement ("+t.cat+", "+t.day+" "+t.time+") ?")){T.splice(T.indexOf(t),1);saveT();draw();}
+      });
+      $("session-list").addEventListener("click",e=>{const b=e.target.closest("button[data-plan]");if(!b)return;const session=sessions().find(x=>x.id===b.dataset.plan),t=session&&T.find(x=>String(x.id)===String(session.trainingId));if(session&&t)openSession(t,session);});
       draw();
     },
     contacts() {
