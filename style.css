@@ -272,3 +272,27 @@ main.dash{max-width:1440px;padding-top:34px}
  .fm-quality-inputs{grid-template-columns:repeat(2,minmax(0,1fr))}
  .fm-session-dialog .acts{flex-direction:column}
 }
+
+/* Foot Manager — charte de tableaux et dossier joueur */
+.cat-chip{display:inline-flex;align-items:center;justify-content:center;min-width:42px;padding:4px 9px;border-radius:8px;background:#e8f2ff;color:#1769a0;font-size:12px;font-weight:800;letter-spacing:.02em}
+.profile-directory{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,330px),1fr));gap:10px}
+.profile-directory-item{display:flex;align-items:center;gap:12px;min-width:0;padding:13px;border:1px solid var(--fm-line);border-radius:14px;background:#fff;color:var(--fm-text);text-decoration:none;box-shadow:0 4px 14px rgba(16,43,70,.04)}
+.profile-directory-item:hover{border-color:#8ec8e6;transform:translateY(-1px)}
+.profile-avatar{display:grid;place-items:center;flex:0 0 42px;width:42px;height:42px;border-radius:13px;background:linear-gradient(135deg,#1769a0,#2faee0);color:#fff;font-weight:850}
+.profile-avatar.large{width:72px;height:72px;flex-basis:72px;border:2px solid rgba(255,255,255,.55);font-size:22px}
+.profile-directory-main{display:grid;gap:4px;min-width:0;flex:1}.profile-directory-main strong{font-size:14px}.profile-directory-main small{font-size:12px;color:var(--fm-muted)}.profile-arrow{font-size:24px;color:var(--fm-cyan)}
+.profile-topbar{display:flex;flex-wrap:wrap;justify-content:space-between;gap:10px;margin-bottom:12px}
+.profile-hero{display:flex;align-items:center;gap:16px;padding:22px;border-radius:20px;background:linear-gradient(120deg,#102b46,#1769a0 68%,#078b91);color:#fff;box-shadow:var(--fm-shadow)}
+.profile-hero-main{min-width:0}.profile-hero h1{margin:4px 0;color:#fff;font-size:clamp(23px,4vw,32px)}.profile-hero p{color:#d7e8f4;font-size:13px}.profile-eyebrow{font-size:10px;font-weight:800;letter-spacing:.13em;color:#9be5ff}
+.profile-pills{display:flex;flex-wrap:wrap;gap:7px;align-items:center;margin-top:10px}.profile-pill{display:inline-flex;padding:5px 9px;border-radius:99px;background:rgba(255,255,255,.14);font-size:11px;font-weight:700}
+.profile-stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(115px,1fr));gap:9px;margin:14px 0 20px}
+.profile-stat{display:grid;gap:4px;padding:13px;border-radius:14px;border:1px solid var(--fm-line);background:#fff;box-shadow:0 4px 14px rgba(16,43,70,.04)}.profile-stat strong{font-size:23px;color:var(--fm-blue);line-height:1.1}.profile-stat span{font-size:11px;color:var(--fm-muted);font-weight:650}
+.profile-stat.green strong{color:var(--fm-green)}.profile-stat.purple strong{color:var(--fm-purple)}.profile-stat.orange strong{color:var(--fm-amber)}.profile-stat.teal strong{color:var(--fm-teal)}
+.profile-card{margin:14px 0;padding:18px;border:1px solid var(--fm-line);border-radius:17px;background:#fff;box-shadow:var(--fm-shadow)}.profile-card-head h2{margin:0 0 14px;font-size:17px;color:var(--fm-navy)}
+.profile-form{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.profile-form .field{display:flex;flex-direction:column;gap:6px;font-size:12px;font-weight:700;color:var(--fm-muted)}.profile-form input,.profile-form textarea{width:100%;min-width:0;padding:10px 11px;border:1px solid var(--fm-line);border-radius:9px;background:#fbfdff;color:var(--fm-text);font:inherit;font-weight:500}.profile-form .wide{grid-column:1/-1}
+.profile-doc-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:8px}.profile-doc{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:10px 12px;border-radius:10px;font-size:12px}.profile-doc.received{background:var(--fm-green-bg);color:var(--fm-green)}.profile-doc.missing{background:var(--fm-red-bg);color:var(--fm-red)}
+.profile-record-list{display:grid;gap:8px}.profile-record{display:grid;gap:5px;padding:12px;border:1px solid #e8eef3;border-left:3px solid var(--fm-cyan);border-radius:11px;background:#fbfdff}.profile-record strong{font-size:13px;color:var(--fm-navy)}.profile-record span,.profile-record p{font-size:12px;color:var(--fm-muted);line-height:1.45}.profile-record.compact{grid-template-columns:1fr auto}.profile-record.compact p{grid-column:1/-1}
+.profile-timeline{display:grid;gap:0}.profile-timeline article{display:grid;grid-template-columns:95px 1fr;gap:12px;padding:12px 0;border-bottom:1px solid #edf1f4}.profile-timeline article:last-child{border-bottom:0}.profile-timeline time{font-size:12px;color:var(--fm-blue);font-weight:800}.profile-timeline strong{font-size:13px;color:var(--fm-navy)}.profile-timeline p,.profile-timeline small{font-size:12px;color:var(--fm-muted);margin-top:4px}
+@media(max-width:600px){.profile-hero{align-items:flex-start;padding:16px;gap:12px}.profile-avatar.large{width:58px;height:58px;flex-basis:58px}.profile-form{grid-template-columns:1fr}.profile-form .wide{grid-column:auto}.profile-card{padding:14px}.profile-timeline article{grid-template-columns:76px 1fr}.profile-topbar .btn{flex:1;text-align:center}}
+/* Couleurs de statut identiques dans tous les tableaux */
+.badge,.color-tag{font-weight:800}.badge.Actif,.badge.ok,.badge.Present,.badge.Présent{background:var(--fm-green-bg);color:var(--fm-green)}.badge.Blessé,.badge.Absent,.badge.off{background:var(--fm-red-bg);color:var(--fm-red)}.badge.Suspendu,.badge.Retard,.badge.warning{background:var(--fm-amber-bg);color:var(--fm-amber)}.badge.Excusé,.badge.info{background:#e8f2ff;color:var(--fm-blue)}

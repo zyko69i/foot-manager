@@ -172,13 +172,14 @@
       const previousRole=localStorage.getItem("fm-cloud-rendered-role");
       if(changed||previousRole!==profile.role){nativeSet.call(localStorage,"fm-cloud-rendered-role",profile.role);setTimeout(()=>location.reload(),160);}
       updateDialog();
+      const authDialog=document.getElementById("fm-cloud-dialog");if(authDialog?.open)authDialog.close();
       window.dispatchEvent(new CustomEvent("footmanager:auth",{detail:{profile,categories:assignedCategories.slice()}}));
     }catch(e){status("Cloud indisponible : "+(e?.message||"erreur inconnue"),true);}
     finally{hydrating=false;}
   }
   async function inviteStaff(payload){
     if(!ready||profile?.role!=="admin")throw new Error("Seul l’administrateur peut créer des comptes.");
-    const {data,error}=await client.functions.invoke("invite-club-user",{body:{action:"invite",...payload}});
+    const {data,error}=await client.functions.invoke("invite-club-user",{body:{action:"create",...payload}});
     if(error)throw error;
     if(data?.error)throw new Error(data.error);
     return data;
@@ -213,7 +214,7 @@
     const style=document.createElement("style");
     style.textContent=`
       #fm-cloud-open{position:fixed;right:14px;bottom:48px;z-index:110;border:0;border-radius:999px;padding:10px 15px;background:#102b46;color:#fff;font:650 13px system-ui;box-shadow:0 5px 18px #102b4640;cursor:pointer}
-      #fm-cloud-dialog{width:min(470px,calc(100vw - 28px));max-height:88vh;overflow:auto;border:0;border-radius:20px;padding:22px;box-shadow:0 20px 70px #0005;color:#183247}
+      #fm-cloud-dialog{width:min(470px,calc(100vw - 28px));max-height:88vh;overflow:auto;border:0;border-radius:20px;padding:22px;box-shadow:0 20px 70px #0005;color:#183247}#fm-cloud-dialog[open]{position:fixed;inset:0;width:100vw;height:100dvh;max-width:none;max-height:none;margin:0;border-radius:0;padding:24px;display:flex;flex-direction:column;justify-content:center;align-items:center;background:radial-gradient(circle at 85% 12%,#1d6b99 0,transparent 35%),linear-gradient(135deg,#102b46,#0b1c2d)}#fm-cloud-dialog[open]>*{width:min(470px,100%);margin-left:auto;margin-right:auto}#fm-cloud-dialog[open] h2{color:#102b46}#fm-cloud-dialog[open]>p{color:#607080}#fm-cloud-dialog[open] #fm-cloud-status{color:#1769a0}#fm-cloud-dialog[open] #fm-cloud-status[data-error="1"]{color:#b3261e}
       #fm-cloud-dialog::backdrop{background:#102b4680;backdrop-filter:blur(3px)}
       #fm-cloud-dialog h2{margin:0 0 8px;font-size:21px}#fm-cloud-dialog p{font-size:13px;line-height:1.5;color:#607080}
       #fm-cloud-dialog label{display:block;font-size:13px;margin:12px 0 5px}#fm-cloud-dialog input{width:100%;box-sizing:border-box;padding:12px;border:1px solid #d5e0e8;border-radius:10px;font:inherit}
@@ -229,8 +230,8 @@
     open.addEventListener("click",()=>document.getElementById("fm-cloud-dialog").showModal());document.body.appendChild(open);
     const d=document.createElement("dialog");d.id="fm-cloud-dialog";
     d.innerHTML=`
-      <h2>Ton espace Foot Manager</h2>
-      <p>Crée l’espace cloud du club ou connecte-toi pour retrouver les joueurs, les équipes, les matchs et les suivis sur tes appareils.</p>
+      <h2>Connexion · Foot Manager</h2>
+      <p>Accès sécurisé au club. Connecte-toi avec ton identifiant et ton mot de passe. Le Web Master crée les comptes des entraîneurs et du secrétariat.</p>
       <div id="fm-cloud-account" hidden><div id="fm-cloud-user"></div><div class="fm-actions"><button type="button" id="fm-cloud-sync">Synchroniser maintenant</button><button type="button" class="secondary" id="fm-cloud-out">Déconnexion</button></div><p><a id="fm-cloud-manage" href="comptes.html" hidden>Gérer les comptes du club →</a></p></div>
       <form id="fm-cloud-form">
         <label for="fm-cloud-email">Adresse e-mail</label><input id="fm-cloud-email" type="email" autocomplete="email" required>
@@ -244,16 +245,15 @@
         <div class="fm-actions"><button type="submit">Créer mon espace cloud</button></div>
       </form>
       <p id="fm-cloud-status" role="status">Vérification de la connexion…</p>
-      <div class="fm-actions"><button type="button" class="secondary" id="fm-cloud-close">Continuer sans cloud</button></div>
     `;
     document.body.appendChild(d);
-    d.querySelector("#fm-cloud-close").addEventListener("click",()=>{localStorage.setItem("fm-cloud-prompt-dismissed","1");d.close();});
+    d.addEventListener("cancel",e=>{if(!ready)e.preventDefault();});
     d.querySelector("#fm-cloud-sync").addEventListener("click",()=>syncAll().catch(e=>status(e.message,true)));
     d.querySelector("#fm-cloud-out").addEventListener("click",async()=>{
       ready=false;if(channel){await client.removeChannel(channel);channel=null;}
       const {error}=await client.auth.signOut();user=null;profile=null;
       status(error?error.message:"Déconnecté. Les données cloud du club restent intactes.",!!error);
-      d.querySelector("#fm-cloud-account").hidden=true;d.querySelector("#fm-cloud-form").hidden=false;d.querySelector("#fm-cloud-setup").hidden=true;open.textContent="☁️ Cloud";
+      d.querySelector("#fm-cloud-account").hidden=true;d.querySelector("#fm-cloud-form").hidden=false;d.querySelector("#fm-cloud-setup").hidden=true;open.textContent="☁️ Cloud";if(!d.open)d.showModal();
     });
     d.querySelector("#fm-cloud-form").addEventListener("submit",async e=>{
       e.preventDefault();const email=d.querySelector("#fm-cloud-email").value.trim(),password=d.querySelector("#fm-cloud-password").value;
@@ -275,7 +275,7 @@
         try{if(empty)clearLocalClubData(club_name);await bootstrapClub(full_name,club_name);await hydrate(user);}catch(err){status(err.message,true);}
         return;
       }
-      const {data,error}=await client.auth.signUp({email,password,options:{emailRedirectTo:"https://foot-manager-umber.vercel.app/",data:{full_name}}});
+      const {data,error}=await client.auth.signUp({email,password,options:{emailRedirectTo:"https://foot-manager.onrender.com/",data:{full_name}}});
       if(error){status(error.message,true);return;}
       nativeSet.call(localStorage,"fm-pending-club-setup",JSON.stringify({full_name,club_name,empty}));
       if(data.session&&data.user){user=data.user;try{if(empty)clearLocalClubData(club_name);await bootstrapClub(full_name,club_name);nativeRemove.call(localStorage,"fm-pending-club-setup");await hydrate(data.user);}catch(err){status(err.message,true);}}
@@ -294,8 +294,8 @@
     if(error){status("Connexion cloud indisponible : "+error.message,true);return;}
     if(data.session)await hydrate(data.session.user);
     else{
-      status("Pas encore de compte cloud. Crée l’espace du club pour activer la sauvegarde.");
-      if(!localStorage.getItem("fm-cloud-prompt-dismissed"))setTimeout(()=>{const d=document.getElementById("fm-cloud-dialog");if(d&&!d.open)d.showModal();},650);
+      status("Connexion obligatoire pour accéder aux données du club.");
+      const d=document.getElementById("fm-cloud-dialog");if(d&&!d.open)d.showModal();
     }
     window.addEventListener("online",()=>syncAll().catch(e=>status(e.message,true)));
   }
