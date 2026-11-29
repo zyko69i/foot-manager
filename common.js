@@ -66,7 +66,7 @@
     P = Array.isArray(p) ? p.map(cleanP) : seedPlayers(); normalizeTeams(P); fillNums(P);
     M = Array.isArray(m) ? m.map(cleanM) : seedMatches();
     const t = store.get("trainings", null), c = store.get("contacts", null);
-    T = Array.isArray(t) ? t.map(cleanT) : []; C = localStorage.getItem("fm-cloud-role")==="coach" ? [] : Array.isArray(c) ? c.map(cleanC) : seedContacts();
+    T = Array.isArray(t) ? t.map(cleanT) : []; C = Array.isArray(c) ? c.map(cleanC) : seedContacts();
     if (save) { saveP(); saveM(); saveT(); saveC(); }
   }
   const journeyDb = () => store.get("playerJourney", {});
@@ -128,9 +128,6 @@
   css.textContent += ".accounts-page{max-width:980px}.staff-cat-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(80px,1fr));gap:8px;margin:12px 0}.staff-cat{display:flex;align-items:center;gap:6px;padding:8px;border:1px solid #dfe8ef;border-radius:9px}.staff-list{display:grid;gap:9px}.staff-item{display:flex;justify-content:space-between;align-items:center;gap:14px;padding:14px;border:1px solid #e4ebf0;border-radius:13px;background:#fff}.staff-tags{display:flex;flex-wrap:wrap;gap:5px;margin:7px 0}.staff-tags span{font-size:11px;background:#eaf4fa;color:#1769a0;padding:4px 7px;border-radius:7px}.staff-state{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.badge.ok{background:#e2f4ec;color:#16734a}.badge.off{background:#fce9e9;color:#a52a2a}@media(max-width:600px){.staff-item{align-items:flex-start;flex-direction:column}.staff-state{width:100%;justify-content:space-between}}";
   css.textContent += ".team-summary{display:grid;grid-template-columns:repeat(auto-fit,minmax(125px,1fr));gap:9px;margin:12px 0 16px}.team-cap{border:1px solid #e1eaf0;border-radius:12px;padding:11px;background:#fff}.team-cap>div:first-child{display:flex;justify-content:space-between;gap:6px;align-items:center}.team-cap strong{font-size:13px;color:#183d5b}.team-cap span,.team-cap small{font-size:11px;color:#607080}.team-cap-track{height:7px;background:#edf2f5;border-radius:20px;overflow:hidden;margin:9px 0 5px}.team-cap-track i{display:block;height:100%;background:#2faee0;border-radius:20px}";
   document.head.appendChild(css);
-  const cachedRole=localStorage.getItem("fm-cloud-role")||"";
-  let cachedCategories=[];try{cachedCategories=JSON.parse(localStorage.getItem("fm-cloud-categories")||"[]");}catch(_){}
-  if(cachedRole==="coach"&&cachedCategories.length)CATS.splice(0,CATS.length,...cachedCategories);
   const page = document.body.dataset.page;
   const club = store.get("club", DEF_CLUB);
   document.title = ((NAV.find(n => n[0] === page + ".html") || [0, ""])[1]) + " – " + club;
@@ -232,34 +229,7 @@ ${sec("Derniers résultats", "matchs.html", last.length ? tbl(["Date", "Cat.", "
       draw();
     },
     accounts() {
-      main.className="accounts-page";
-      main.innerHTML='<h1>Espace Web Master</h1>'+guide("Piloter les accès du club","Crée chaque compte avec son identifiant e-mail et son mot de passe initial. Tu gardes la maîtrise des rôles et des catégories attribuées.","Web Master : contrôle complet · Secrétariat : gestion administrative · Entraîneurs : accès limité aux catégories affectées.")+'<section class="sec"><div class="sh"><h2>Créer un compte</h2><span class="note">Identifiant + mot de passe</span></div><form id="staff-form" class="grid2"><label class="field">Nom et prénom<input name="full_name" required maxlength="120" placeholder="Nom du collaborateur"></label><label class="field">Identifiant / e-mail<input name="email" type="email" required placeholder="nom@club.fr" autocomplete="username"></label><label class="field">Mot de passe initial<input name="password" type="password" required minlength="8" autocomplete="new-password" placeholder="8 caractères minimum"></label><label class="field">Fonction<select name="role"><option value="coach">Entraîneur</option><option value="secretary">Secrétariat</option></select></label><div id="staff-categories" class="wide"><strong>Catégories suivies par cet entraîneur</strong><p class="note">Sélectionne une ou plusieurs catégories. L’entraîneur ne pourra consulter que ces groupes.</p><div class="staff-cat-grid">'+CATS.map(c=>'<label class="staff-cat"><input type="checkbox" name="category" value="'+c+'"> '+c+'</label>').join("")+'</div></div><div class="wide"><button class="btn" type="submit">Envoyer l’invitation</button><p id="staff-msg" class="note" role="status"></p></div></form></section><section class="sec"><div class="sh"><h2>Comptes du club</h2><button class="btn alt" id="staff-refresh" type="button">Actualiser</button></div><div id="staff-list"><p class="note">Chargement des comptes…</p></div></section>';
-      const cloud=window.FootManagerCloud,form=$("staff-form"),msg=$("staff-msg"),catBox=$("staff-categories");
-      const role=form.elements.role;
-      role.addEventListener("change",()=>{catBox.hidden=role.value!=="coach";});
-      const drawStaff=async()=>{
-        if(!cloud?.connected||cloud.role!=="admin"){$("staff-list").innerHTML='<p class="note">Connecte-toi avec le compte administrateur pour gérer les accès.</p>';return;}
-        $("staff-list").innerHTML='<p class="note">Chargement…</p>';
-        try{
-          const staff=await cloud.listStaff();
-          $("staff-list").innerHTML=staff.length?'<div class="staff-list">'+staff.map(m=>'<article class="staff-item"><div><strong>'+esc(m.full_name||"Sans nom")+'</strong><p class="note">'+esc(m.email||"E-mail non disponible")+' · '+(m.role==="admin"?"Web Master":m.role==="secretary"?"Secrétariat":"Entraîneur")+'</p><p class="staff-tags">'+(m.role==="coach"?(m.categories||[]).map(c=>'<span>'+esc(c)+'</span>').join(" "):m.role==="secretary"?"Toutes les catégories":"Tous les droits")+'</p></div><div class="staff-state"><span class="badge '+(m.active?"ok":"off")+'">'+(m.active?"Actif":"Désactivé")+'</span>'+(m.role!=="admin"?'<button type="button" class="lnk" data-staff-toggle="'+esc(m.user_id)+'" data-active="'+(!m.active)+'">'+(m.active?"Désactiver":"Réactiver")+'</button>':"")+'</div></article>').join("")+'</div>':'<p class="note">Aucun compte pour le moment.</p>';
-        }catch(e){$("staff-list").innerHTML='<p class="err">'+esc(e.message)+'</p>';}
-      };
-      form.addEventListener("submit",async e=>{
-        e.preventDefault();if(!cloud?.connected||cloud.role!=="admin"){msg.textContent="Accès administrateur requis.";return;}
-        const fd=new FormData(form),categories=[...form.querySelectorAll('input[name="category"]:checked')].map(x=>x.value),payload={full_name:String(fd.get("full_name")||"").trim(),email:String(fd.get("email")||"").trim(),password:String(fd.get("password")||""),role:String(fd.get("role")),categories:fd.get("role")==="coach"?categories:[]};
-        if(payload.password.length<8){msg.textContent="Le mot de passe doit contenir au moins 8 caractères.";return;}if(payload.role==="coach"&&!categories.length){msg.textContent="Sélectionne au moins une catégorie pour l’entraîneur.";return;}
-        msg.textContent="Création sécurisée du compte…";
-        try{const r=await cloud.inviteStaff(payload);msg.textContent=r.message||"Compte créé.";form.reset();catBox.hidden=false;await drawStaff();}
-        catch(err){msg.textContent=err.message||"Impossible d’envoyer l’invitation.";}
-      });
-      $("staff-refresh").addEventListener("click",drawStaff);
-      $("staff-list").addEventListener("click",async e=>{
-        const b=e.target.closest("[data-staff-toggle]");if(!b)return;
-        b.disabled=true;try{await cloud.setStaffActive(b.dataset.staffToggle,b.dataset.active==="true");await drawStaff();}catch(err){msg.textContent=err.message;}finally{b.disabled=false;}
-      });
-      drawStaff();
-      window.addEventListener("footmanager:auth",drawStaff);
+      main.innerHTML = '<h1>Mode local</h1>'+guide("Un seul appareil","Foot Manager enregistre maintenant les données dans le navigateur de cet appareil, sans connexion ni synchronisation externe.","Les comptes individuels et les droits d’accès sécurisés ne sont pas disponibles sans serveur. Toute personne utilisant ce navigateur peut consulter et modifier les données. Utilise Export pour créer régulièrement une sauvegarde JSON.")+'<section class="sec"><h2>Stockage de cet appareil</h2><p class="note">Les joueurs, les matchs, les entraînements, les évaluations, les documents et l’historique sont enregistrés localement. Les documents sont conservés dans le stockage du navigateur.</p><p class="note">Les anciennes données déjà présentes dans l’espace distant Supabase ne sont pas supprimées, mais l’application ne s’y connecte plus.</p><a class="btn" href="export.html">Ouvrir les sauvegardes et exports</a></section>';
     },
     "fiche-joueur"() {
       main.className = "player-profile";
@@ -600,14 +570,7 @@ ${sec("Derniers résultats", "matchs.html", last.length ? tbl(["Date", "Cat.", "
         if (!player) { msg.textContent = "Joueur introuvable."; return; }
         const id = "doc-" + Date.now() + "-" + Math.random().toString(36).slice(2,8);
         try {
-          let storagePath = "";
-          const cloud = window.FootManagerCloud;
-          if (cloud && cloud.connected) {
-            const safeName = file.name.replace(/[^a-zA-Z0-9._-]/g, "_").slice(-120) || "document";
-            storagePath = cloud.userId + "/" + playerId + "/" + id + "-" + safeName;
-            const uploaded = await cloud.uploadFile(storagePath, file);
-            if (uploaded.error) throw new Error("Envoi cloud impossible : " + uploaded.error.message);
-          }
+          const storagePath = "";
           const db = await openDB();
           await new Promise((resolve,reject) => { const tx = db.transaction("files","readwrite"); tx.objectStore("files").put({ id, blob:file, name:file.name, type:file.type }); tx.oncomplete = resolve; tx.onerror = () => reject(tx.error); });
           db.close();
@@ -632,16 +595,9 @@ ${sec("Derniers résultats", "matchs.html", last.length ? tbl(["Date", "Cat.", "
         const open = e.target.closest("button[data-open]"); if (!open) return;
         const id = open.dataset.open, meta = fileMeta().find(x => x.id === id); if (!meta) return;
         try {
-          const cloud = window.FootManagerCloud;
-          if (meta.storagePath && cloud && cloud.connected) {
-            const remoteTab = window.open("about:blank", "_blank");
-            const result = await cloud.createDownloadUrl(meta.storagePath);
-            if (!result.error && result.data && result.data.signedUrl) {
-              if (remoteTab) remoteTab.location.href = result.data.signedUrl;
-              else location.href = result.data.signedUrl;
-              return;
-            }
-            if (remoteTab) remoteTab.close();
+          if (meta.storagePath) {
+            toast("Ce document appartient à l’ancien espace distant. Il n’a pas été supprimé, mais il faut le réimporter pour le stocker sur cet appareil.");
+            return;
           }
           const db = await openDB();
           const record = await new Promise((resolve,reject) => { const req = db.transaction("files","readonly").objectStore("files").get(id); req.onsuccess = () => resolve(req.result); req.onerror = () => reject(req.error); });
@@ -655,12 +611,6 @@ ${sec("Derniers résultats", "matchs.html", last.length ? tbl(["Date", "Cat.", "
         const id = del.dataset.delete, meta = fileMeta().find(x => x.id === id); if (!meta) return;
         if (!confirm("Supprimer le fichier : " + meta.name + " ?")) return;
         try {
-          if (meta.storagePath) {
-            const cloud = window.FootManagerCloud;
-            if (!cloud || !cloud.connected) { toast("Connecte-toi au cloud pour supprimer le fichier distant."); return; }
-            const removed = await cloud.removeFile(meta.storagePath);
-            if (removed.error) throw new Error(removed.error.message);
-          }
           const db = await openDB();
           await new Promise((resolve,reject) => { const tx = db.transaction("files","readwrite"); tx.objectStore("files").delete(id); tx.oncomplete = resolve; tx.onerror = () => reject(tx.error); });
           db.close(); saveMeta(fileMeta().filter(x => x.id !== id));
@@ -777,11 +727,10 @@ ${sec("Derniers résultats", "matchs.html", last.length ? tbl(["Date", "Cat.", "
       $("club").value = club;
       $("save").addEventListener("click", () => { const v = sp($("club").value) || DEF_CLUB; if (store.set("club", v)) { $("logo").textContent = v; $("navname").textContent = v; $("msg").textContent = "Enregistré sur cet appareil."; } });
       const resetButton = $("reset");
-      if (localStorage.getItem("fm-cloud-role") !== "admin") resetButton.hidden = true;
       resetButton.addEventListener("click", () => {
-        const seed = store.get("demoSeed", null);
-        if (!seed || !seed.categories || !seed.global) { $("msg").textContent = "Le jeu de démonstration n’est pas encore chargé depuis le Cloud."; return; }
-        if (!confirm("Restaurer les données fictives sur 10 saisons ? Les joueurs et statistiques de démonstration seront remplacés. Les comptes d’accès, profils Auth, contacts et documents ne seront pas supprimés.")) return;
+        const seed = window.FM_LOCAL_SEED || null;
+        if (!seed || !seed.categories || !seed.global) { $("msg").textContent = "Le jeu de démonstration local n’est pas disponible."; return; }
+        if (!confirm("Restaurer les données fictives sur 10 saisons sur cet appareil ? Les données actuelles de joueurs et statistiques seront remplacées. Les contacts et documents locaux seront conservés.")) return;
         const cats = Object.values(seed.categories);
         const arrays = ["players","matches","trainings","trainingSessions","trainingLoadHistory"];
         const maps = ["playerJourney","evaluations","playerGoals","playerInjuries"];
@@ -789,9 +738,9 @@ ${sec("Derniers résultats", "matchs.html", last.length ? tbl(["Date", "Cat.", "
         maps.forEach(key => store.set(key, Object.assign({}, ...cats.map(group => group[key] && typeof group[key] === "object" ? group[key] : {}))));
         if (Array.isArray(seed.global.seasonHistory)) store.set("seasonHistory", seed.global.seasonHistory);
         if (seed.global.coaches) store.set("coaches", seed.global.coaches);
-        $("msg").textContent = "Données de démonstration restaurées. Synchronisation Cloud en cours…";
+        $("msg").textContent = "Données de démonstration restaurées sur cet appareil.";
         resetButton.disabled = true;
-        setTimeout(() => location.reload(), 2200);
+        setTimeout(() => location.reload(), 350);
       });
     },
     export() {
@@ -821,14 +770,13 @@ ${sec("Derniers résultats", "matchs.html", last.length ? tbl(["Date", "Cat.", "
   };
   if (pages[page]) pages[page]();
   function applyRoleAccess(){
-    const role=window.FootManagerCloud?.role||localStorage.getItem("fm-cloud-role")||"";
+    const role="admin";
     const allowed=role==="coach"?["index.html","categories.html","fiche-joueur.html","progression.html","matchs.html","presences.html","convocations.html","terrains.html","saisons.html","entraineurs.html"]:role==="secretary"?NAV.map(x=>x[0]).filter(x=>x!=="comptes.html"):null;
     document.querySelectorAll("[data-nav]").forEach(a=>{if(allowed)a.hidden=!allowed.includes(a.dataset.nav);});
     if(role==="coach"&&["documents","contacts","parametres","export","accounts"].includes(page))location.replace("index.html");
     if(role==="secretary"&&page==="accounts")location.replace("index.html");
     if(page==="accounts"&&role!=="admin"&&role!=="secretary"){$("main").innerHTML='<h1>Web Master</h1><p class="note">Accès réservé au Web Master.</p>';}
   }
-  window.addEventListener("footmanager:auth",applyRoleAccess);
   applyRoleAccess();
   // Synchronisation entre onglets
   window.addEventListener("storage", e => {
