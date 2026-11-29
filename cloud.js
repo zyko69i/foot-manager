@@ -170,7 +170,16 @@
           location.reload();
         }).subscribe();
       const previousRole=localStorage.getItem("fm-cloud-rendered-role");
-      if(changed||previousRole!==profile.role){nativeSet.call(localStorage,"fm-cloud-rendered-role",profile.role);setTimeout(()=>location.reload(),160);}
+      const reloadKey="fm-cloud-hydrated-reload-"+user.id;
+      if(changed||previousRole!==profile.role){
+        nativeSet.call(localStorage,"fm-cloud-rendered-role",profile.role);
+        // Une seule actualisation après l’hydratation : évite toute boucle auth/tableau de bord.
+        if(sessionStorage.getItem(reloadKey)!=="1"){
+          sessionStorage.setItem(reloadKey,"1");
+          setTimeout(()=>location.reload(),160);
+          return;
+        }
+      }else sessionStorage.removeItem(reloadKey);
       updateDialog();
       const authDialog=document.getElementById("fm-cloud-dialog");if(authDialog?.open)authDialog.close();
       window.dispatchEvent(new CustomEvent("footmanager:auth",{detail:{profile,categories:assignedCategories.slice()}}));
