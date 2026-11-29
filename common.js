@@ -639,8 +639,8 @@ ${sec("Derniers résultats", "matchs.html", last.length ? tbl(["Date", "Cat.", "
     },
     terrains() {
       const TF = [{ n: "day", l: "Jour", t: "select", o: DAYS }, { n: "time", l: "Heure de début", t: "time", r: 1 }, { n: "dur", l: "Durée (min)", t: "number", mn: 15, x: 300, r: 1 }, { n: "cat", l: "Catégorie", t: "select", o: CATS }, { n: "team", l: "Équipe", t: "select", o: TEAM_OPTIONS }, { n: "venue", l: "Installation", t: "select", o: VENUES.map(v => v.n), w: 1 }];
-      const gym = v => v === "Gymnase", u = (c, v) => gym(v) ? 6 : 6 / SPLIT(c), end = t => hm(t.time) + t.dur;
-      const place = t => gym(t.venue) ? "Salle entière" : SPLIT(t.cat) === 1 ? "Terrain entier" : "1/" + SPLIT(t.cat) + " de terrain";
+      const gym = v => v === "Gymnase", u = (c, v, team) => gym(v) ? 6 : team === "Toutes les équipes" ? 6 : 6 / SPLIT(c), end = t => hm(t.time) + t.dur;
+      const place = t => gym(t.venue) ? "Salle entière" : t.team === "Toutes les équipes" || SPLIT(t.cat) === 1 ? "Terrain entier" : "1/" + SPLIT(t.cat) + " de terrain";
       const pt = o => ({ day: o.day, time: o.time, dur: Math.min(Math.max(int(o.dur, 300), 15), 300), cat: o.cat, team: TEAM_OPTIONS.includes(o.team)?o.team:"Équipe 1", venue: o.venue });
       const vT = cur => o => {
         const s = hm(o.time); if (s === null) return "Heure invalide.";
@@ -648,7 +648,7 @@ ${sec("Derniers résultats", "matchs.html", last.length ? tbl(["Date", "Cat.", "
         const ov = t => t !== cur && t.day === o.day && hm(t.time) < e && end(t) > s;
         const mine = T.find(t => ov(t) && t.cat === o.cat && t.team === o.team); if (mine) return o.cat + " a déjà un entraînement sur ce créneau (" + mine.venue + ", " + mine.time + ").";
         const same = T.filter(t => ov(t) && t.venue === o.venue), pts = [s, ...same.map(t => hm(t.time)).filter(x => x > s && x < e)];
-        if (pts.some(p => u(o.cat, o.venue) + same.filter(t => hm(t.time) <= p && end(t) > p).reduce((a, t) => a + u(t.cat, t.venue), 0) > 6)) return o.venue + " est complet sur ce créneau (" + same.map(t => t.cat).join(", ") + ").";
+        if (pts.some(p => u(o.cat, o.venue, o.team) + same.filter(t => hm(t.time) <= p && end(t) > p).reduce((a, t) => a + u(t.cat, t.venue, t.team), 0) > 6)) return o.venue + " est complet sur ce créneau (" + same.map(t => t.cat).join(", ") + ").";
         return "";
       };
       const grp = []; CATS.forEach(c => { const l = grp[grp.length - 1]; if (l && l.s === SPLIT(c)) l.e = c; else grp.push({ b: c, e: c, s: SPLIT(c) }); });
