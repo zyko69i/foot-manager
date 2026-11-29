@@ -227,7 +227,7 @@ ${sec("Derniers résultats", "matchs.html", last.length ? tbl(["Date", "Cat.", "
       $("ft").addEventListener("change",e=>{f.t=e.target.value;draw();});
       $("fo").addEventListener("change", e => { f.o = e.target.value; draw(); });
       $("add").addEventListener("click", () => {
-        const cat = f.c === "Toutes" ? "U6" : f.c, team=firstAvailableTeam(cat), used = new Set(P.filter(p => p.cat === cat && p.team===team).map(p => p.num)); let num = 1; while (used.has(num)) num++;
+        const cat = f.c === "Toutes" ? "U6" : f.c, team=f.t!=="Toutes"?f.t:firstAvailableTeam(cat), used = new Set(P.filter(p => p.cat === cat && p.team===team).map(p => p.num)); let num = 1; while (used.has(num)) num++;
         dialog("Ajouter un joueur", PF, { cat, team, status: "Actif", pos: "Non défini", num, g: 0, a: 0, m: 0, y: 0, r: 0 }, vP(null), o => { const player = { id: nextId(P), ...pl(o) }; P.push(player); recordJourneyEvent(player.id, { date: today(), category: player.cat, type: "arrival", title: "Arrivée au club", notes: "Joueur ajouté dans le suivi du club." }); saveP(); draw(); toast("Joueur ajouté."); });
       });
       $("tbl").addEventListener("click", e => {
