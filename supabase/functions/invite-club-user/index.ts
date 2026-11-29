@@ -56,10 +56,10 @@ Deno.serve(async (req: Request) => {
     if (inviteErr) return reply({ error: inviteErr.message }, 400);
     if (!invited.user) return reply({ error: "Invitation non confirmée." }, 500);
     const { error: insertErr } = await root.from("profiles").insert({ user_id: invited.user.id, club_id: profile.club_id, full_name: fullName, role, active: true });
-    if (insertErr) return reply({ error: insertErr.message }, 400);
+    if (insertErr) { await root.auth.admin.deleteUser(invited.user.id); return reply({ error: insertErr.message }, 400); }
     if (selected.length) {
       const { error: assignErr } = await root.from("category_staff").insert(selected.map((c: any) => ({ club_id: profile.club_id, category_id: c.id, user_id: invited.user.id })));
-      if (assignErr) return reply({ error: assignErr.message }, 400);
+      if (assignErr) { await root.from("profiles").delete().eq("user_id", invited.user.id); await root.auth.admin.deleteUser(invited.user.id); return reply({ error: assignErr.message }, 400); }
     }
     return reply({ ok: true, message: "Invitation envoyée à " + email + "." });
   } catch (e) { return reply({ error: e instanceof Error ? e.message : "Erreur serveur." }, 500); }
