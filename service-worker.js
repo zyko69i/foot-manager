@@ -1,6 +1,6 @@
 "use strict";
-const CACHE = "mimouni-soccer-stats-v38";
-const FILES = ["./","./index.html","./categories.html","./fiche-joueur.html","./progression.html","./saisons.html","./saisons.js","./entraineurs.html","./entraineurs.js","./comptes.html","./matchs.html","./presences.html","./convocations.html","./documents.html","./terrains.html","./contacts.html","./parametres.html","./export.html","./style.css","./cloud.js","./common.js","./matchs-details.js","./entrainements-details.js","./charge-entrainement.js","./manifest.webmanifest","./favicon.svg"];
+const CACHE = "mimouni-soccer-stats-v39";
+const FILES = ["./","./index.html","./categories.html","./fiche-joueur.html","./progression.html","./saisons.html","./saisons.js","./entraineurs.html","./entraineurs.js","./comptes.html","./matchs.html","./presences.html","./convocations.html","./documents.html","./terrains.html","./contacts.html","./parametres.html","./export.html","./style.css","./local-seed-base.js","./local-seed-u6.js","./local-seed-u7.js","./local-seed-u8.js","./local-seed-u9.js","./local-seed-u10.js","./local-seed-u11.js","./local-seed-u12.js","./local-seed-u13.js","./local-seed-u14.js","./local-seed-u15.js","./local-seed-u16.js","./local-seed-u17.js","./local-seed-u18.js","./local-seed-init.js","./common.js","./matchs-details.js","./entrainements-details.js","./charge-entrainement.js","./manifest.webmanifest","./favicon.svg"];
 self.addEventListener("install", event => {
   event.waitUntil(caches.open(CACHE).then(cache => cache.addAll(FILES)));
   self.skipWaiting();
