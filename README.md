@@ -1,7 +1,7 @@
 # MIMOUNI Soccer Stats
 
 Application de gestion de club de football (U6-U18).
-Site : https://foot-manager-umber.vercel.app
+Site : https://foot-manager.onrender.com
 GitHub : https://github.com/zyko69i/foot-manager
 
 ## Modules
@@ -14,7 +14,7 @@ Découpage des grands terrains : U6-U8 en 6, U9-U13 en 2, U14+ terrain entier (c
 ## Installation et fonctionnement
 Application statique HTML/CSS/JavaScript, déployée sur Vercel à chaque push sur main.
 Application web progressive (PWA) : ajout possible à l'écran d'accueil sur les appareils compatibles et mise en cache des pages pour consultation hors connexion après le premier chargement.
-Les données sont conservées localement pour le mode hors connexion et synchronisées dans un espace partagé par club via Supabase. Les accès sont séparés par rôle et, pour les entraîneurs, par catégories affectées. Les documents joueurs sont stockés dans un bucket privé.
+Toutes les données de l’application sont conservées localement dans le navigateur de l’appareil : localStorage pour les données métier et IndexedDB pour les fichiers joueurs. Il n’y a ni compte distant, ni synchronisation, ni service externe. Les sauvegardes JSON permettent de transférer ou restaurer les données manuellement. Les accès ne sont pas isolés par utilisateur : toute personne utilisant le même navigateur peut accéder aux données.
 
 ## Version
 Version 6 : suivi des présences par séance et par type (entraînement, match, autre), avec statuts présent, absent, excusé et en retard. Les feuilles sont historisées par date et catégorie, exportables en CSV et incluses dans les sauvegardes JSON. Le cache PWA est renouvelé pour diffuser la mise à jour.
