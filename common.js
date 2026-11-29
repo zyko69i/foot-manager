@@ -415,9 +415,9 @@ ${sec("Derniers résultats", "matchs.html", last.length ? tbl(["Date", "Cat.", "
     },
     presences() {
       const STATUS = ["Présent", "Absent", "Excusé", "En retard"];
-      main.innerHTML = '<h1>Suivi des présences</h1>' + guide("Faire l’appel","Choisis la catégorie, la date et le type de rendez-vous. Modifie le statut de chaque joueur, puis appuie sur « Enregistrer la feuille ».","« Tous présents » et « Tous absents » permettent de remplir rapidement la feuille.") + '<div class="bar"><label>Catégorie <select id="cat">' + opts(CATS, store.get("presCat", "U6")) + '</select></label><label>Date <input type="date" id="dt" value="' + today() + '"></label><label>Type <select id="kind"><option>Entraînement</option><option>Match</option><option>Autre</option></select></label></div><div class="bar"><button class="btn alt" id="all" type="button">Tous présents</button><button class="btn alt" id="none" type="button">Tous absents</button><button class="btn" id="save" type="button">Enregistrer la feuille</button></div><p id="count" class="note" role="status"></p><div id="list"></div><p id="msg" class="note" role="status"></p>';
-      const key = () => $("kind").value + "|" + $("cat").value + "|" + $("dt").value;
-      const players = () => P.filter(p => p.cat === $("cat").value).sort(byNum);
+      main.innerHTML = '<h1>Suivi des présences</h1>' + guide("Faire l’appel","Choisis la catégorie, la date et le type de rendez-vous. Modifie le statut de chaque joueur, puis appuie sur « Enregistrer la feuille ».","« Tous présents » et « Tous absents » permettent de remplir rapidement la feuille.") + '<div class="bar"><label>Catégorie <select id="cat">' + opts(CATS, store.get("presCat", "U6")) + '</select></label><label>Équipe <select id="team">' + opts(TEAM_OPTIONS,store.get("presTeam","Toutes les équipes")) + '</select></label><label>Date <input type="date" id="dt" value="' + today() + '"></label><label>Type <select id="kind"><option>Entraînement</option><option>Match</option><option>Autre</option></select></label></div><div class="bar"><button class="btn alt" id="all" type="button">Tous présents</button><button class="btn alt" id="none" type="button">Tous absents</button><button class="btn" id="save" type="button">Enregistrer la feuille</button></div><p id="count" class="note" role="status"></p><div id="list"></div><p id="msg" class="note" role="status"></p>';
+      const key = () => $("team").value === "Toutes les équipes" ? $("kind").value + "|" + $("cat").value + "|" + $("dt").value : $("kind").value + "|" + $("cat").value + "|" + $("team").value + "|" + $("dt").value;
+      const players = () => P.filter(p => p.cat === $("cat").value && ($("team").value === "Toutes les équipes" || p.team === $("team").value)).sort(byNum);
       const current = () => {
         const all = store.get("attendance", {}), k = key();
         if (all[k]) return all[k];
@@ -433,7 +433,7 @@ ${sec("Derniers résultats", "matchs.html", last.length ? tbl(["Date", "Cat.", "
       };
       const draw = () => {
         if (!validDate($("dt").value)) { $("list").innerHTML = '<p class="note">Choisis une date valide.</p>'; $("count").textContent = ""; return; }
-        store.set("presCat", $("cat").value);
+        store.set("presCat", $("cat").value); store.set("presTeam", $("team").value);
         const saved = current();
         $("list").innerHTML = players().map(p => {
           const value = STATUS.includes(saved[p.id]) ? saved[p.id] : "Absent";
@@ -441,7 +441,7 @@ ${sec("Derniers résultats", "matchs.html", last.length ? tbl(["Date", "Cat.", "
         }).join("") || '<p class="note">Aucun joueur dans cette catégorie.</p>';
         count();
       };
-      $("cat").addEventListener("change", draw); $("dt").addEventListener("change", draw); $("kind").addEventListener("change", draw);
+      $("cat").addEventListener("change", draw); $("team").addEventListener("change",draw); $("dt").addEventListener("change", draw); $("kind").addEventListener("change", draw);
       $("list").addEventListener("change", count);
       $("all").addEventListener("click", () => { boxes().forEach(x => x.value = "Présent"); count(); });
       $("none").addEventListener("click", () => { boxes().forEach(x => x.value = "Absent"); count(); });
@@ -454,23 +454,24 @@ ${sec("Derniers résultats", "matchs.html", last.length ? tbl(["Date", "Cat.", "
       draw();
     },
     convocations() {
-      main.innerHTML = `<h1>Convocations</h1>${guide("Préparer une convocation","Sélectionne les joueurs actifs à convoquer pour la catégorie affichée. La sélection est conservée automatiquement.","Tu peux convoquer jusqu’à 14 joueurs, puis copier la liste pour la partager.")}<label class="field">Catégorie<select id="cat">${opts(CATS, store.get("convCat", "U6"))}</select></label><p id="nm" class="note"></p><p id="count" class="note" role="status"></p><div id="list"></div><div class="bar"><button id="copy" class="btn" type="button">Copier la liste</button><button id="clr" class="btn alt" type="button">Tout décocher</button></div><p id="msg" class="note" role="status"></p>`;
-      const sel = $("cat"), list = $("list"), say = t => { $("msg").textContent = t; };
+      main.innerHTML = `<h1>Convocations</h1>${guide("Préparer une convocation","Sélectionne les joueurs actifs à convoquer pour la catégorie affichée. La sélection est conservée automatiquement.","Tu peux convoquer jusqu’à 14 joueurs, puis copier la liste pour la partager.")}<div class="bar"><label class="field">Catégorie<select id="cat">${opts(CATS, store.get("convCat", "U6"))}</select></label><label class="field">Équipe<select id="team">${opts(TEAM_OPTIONS,store.get("convTeam","Toutes les équipes"))}</select></label></div><p id="nm" class="note"></p><p id="count" class="note" role="status"></p><div id="list"></div><div class="bar"><button id="copy" class="btn" type="button">Copier la liste</button><button id="clr" class="btn alt" type="button">Tout décocher</button></div><p id="msg" class="note" role="status"></p>`;
+      const sel = $("cat"), teamSel=$("team"), list = $("list"), say = t => { $("msg").textContent = t; };
+      const convKey=()=>teamSel.value==="Toutes les équipes"?sel.value:sel.value+"|"+teamSel.value;
       const chosen = () => [...list.querySelectorAll("input:checked")].map(i => +i.dataset.id);
-      const nextM = () => M.filter(m => m.cat === sel.value && !done(m) && m.date >= today()).sort((a, b) => (a.date + a.time).localeCompare(b.date + b.time))[0];
+      const nextM = () => M.filter(m => m.cat === sel.value && (teamSel.value==="Toutes les équipes"||m.team===teamSel.value) && !done(m) && m.date >= today()).sort((a, b) => (a.date + a.time).localeCompare(b.date + b.time))[0];
       const update = () => {
         const bx = [...list.querySelectorAll("input")], n = chosen().length;
         bx.forEach(b => { b.disabled = !b.checked && n >= MAX_CONVOC; });
         $("count").textContent = n + " / " + MAX_CONVOC + " convoqués (joueurs actifs uniquement)";
-        const cv = store.get("conv", {}); cv[sel.value] = chosen(); store.set("conv", cv);
+        const cv = store.get("conv", {}); cv[convKey()] = chosen(); store.set("conv", cv);
       };
       const draw = () => {
-        store.set("convCat", sel.value); const saved = new Set(store.get("conv", {})[sel.value] || []), m = nextM();
+        store.set("convCat", sel.value); store.set("convTeam",teamSel.value); const old=teamSel.value==="Toutes les équipes"?store.get("conv",{})[sel.value]:[]; const saved = new Set(store.get("conv", {})[convKey()] || old || []), m = nextM();
         $("nm").textContent = m ? "Prochain match : " + fdate(m.date) + (m.time ? " " + m.time : "") + " contre " + m.opp + " (" + (m.home ? "domicile" : "extérieur") + ")" : "Aucun match à venir pour cette catégorie.";
-        list.innerHTML = P.filter(p => p.cat === sel.value && p.status === "Actif").sort(byNum).map(p => `<label class="row"><input type="checkbox" data-id="${p.id}"${saved.has(p.id) ? " checked" : ""}>${p.num}. ${esc(p.name)} <small>${p.pos}</small></label>`).join("") || `<p class="note">Aucun joueur actif dans cette catégorie.</p>`;
+        list.innerHTML = P.filter(p => p.cat === sel.value && (teamSel.value==="Toutes les équipes"||p.team===teamSel.value) && p.status === "Actif").sort(byNum).map(p => `<label class="row"><input type="checkbox" data-id="${p.id}"${saved.has(p.id) ? " checked" : ""}>${p.num}. ${esc(p.name)} <small>${p.pos}</small></label>`).join("") || `<p class="note">Aucun joueur actif dans cette catégorie.</p>`;
         say(""); update();
       };
-      sel.addEventListener("change", draw); list.addEventListener("change", update);
+      sel.addEventListener("change", draw); teamSel.addEventListener("change",draw); list.addEventListener("change", update);
       $("clr").addEventListener("click", () => { list.querySelectorAll("input").forEach(i => { i.checked = false; }); update(); });
       $("copy").addEventListener("click", async () => {
         const names = chosen().map(id => P.find(p => p.id === id)).filter(Boolean).map(p => p.num + ". " + p.name);
