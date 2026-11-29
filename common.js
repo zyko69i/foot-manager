@@ -76,7 +76,7 @@
     P = Array.isArray(p) ? p.map(cleanP) : seedPlayers(); normalizeTeams(P); fillNums(P);
     M = Array.isArray(m) ? m.map(cleanM) : seedMatches();
     const t = store.get("trainings", null), c = store.get("contacts", null);
-    T = Array.isArray(t) ? t.map(cleanT) : []; C = Array.isArray(c) ? c.map(cleanC) : seedContacts();
+    T = Array.isArray(t) ? t.map(cleanT) : []; C = localStorage.getItem("fm-cloud-role")==="coach" ? [] : Array.isArray(c) ? c.map(cleanC) : seedContacts();
     if (save) { saveP(); saveM(); saveT(); saveC(); }
   }
   const journeyDb = () => store.get("playerJourney", {});
