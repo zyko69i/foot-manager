@@ -1,5 +1,5 @@
 (function () {
-  const NAV = [["index.html","Tableau de bord"],["categories.html","Catégories"],["fiche-joueur.html","Fiches joueurs"],["progression.html","Progression joueurs"],["comptes.html","Web Master"],["matchs.html","Matchs"],["presences.html","Présences"],["convocations.html","Convocations"],["documents.html","Documents"],["terrains.html","Terrains"],["contacts.html","Contacts"],["parametres.html","Paramètres"],["export.html","Export"]];
+  const NAV = [["index.html","Tableau de bord"],["categories.html","Catégories"],["fiche-joueur.html","Fiches joueurs"],["progression.html","Progression joueurs"],["saisons.html","10 saisons"],["entraineurs.html","Fiches entraîneurs"],["comptes.html","Web Master"],["matchs.html","Matchs"],["presences.html","Présences"],["convocations.html","Convocations"],["documents.html","Documents"],["terrains.html","Terrains"],["contacts.html","Contacts"],["parametres.html","Paramètres"],["export.html","Export"]];
   const CATS = []; for (let a = 6; a <= 18; a++) CATS.push("U" + a);
   const TEAM_NAMES = Array.from({length:6},(_,i)=>"Équipe "+(i+1));
   const TEAM_LIMIT = 20;
@@ -806,7 +806,7 @@ ${sec("Derniers résultats", "matchs.html", last.length ? tbl(["Date", "Cat.", "
   if (pages[page]) pages[page]();
   function applyRoleAccess(){
     const role=window.FootManagerCloud?.role||localStorage.getItem("fm-cloud-role")||"";
-    const allowed=role==="coach"?["index.html","categories.html","fiche-joueur.html","progression.html","matchs.html","presences.html","convocations.html","terrains.html"]:role==="secretary"?NAV.map(x=>x[0]).filter(x=>x!=="comptes.html"):null;
+    const allowed=role==="coach"?["index.html","categories.html","fiche-joueur.html","progression.html","matchs.html","presences.html","convocations.html","terrains.html","saisons.html","entraineurs.html"]:role==="secretary"?NAV.map(x=>x[0]).filter(x=>x!=="comptes.html"):null;
     document.querySelectorAll("[data-nav]").forEach(a=>{if(allowed)a.hidden=!allowed.includes(a.dataset.nav);});
     if(role==="coach"&&["documents","contacts","parametres","export","accounts"].includes(page))location.replace("index.html");
     if(role==="secretary"&&page==="accounts")location.replace("index.html");
