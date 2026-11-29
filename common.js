@@ -421,9 +421,10 @@ ${sec("Derniers résultats", "matchs.html", last.length ? tbl(["Date", "Cat.", "
       const current = () => {
         const all = store.get("attendance", {}), k = key();
         if (all[k]) return all[k];
+        const oldKey=$("kind").value+"|"+$("cat").value+"|"+$("dt").value, oldSheet=all[oldKey]||{};
         const legacy = new Set(store.get("pres", {})[$("cat").value + "|" + $("dt").value] || []);
         const migrated = {};
-        players().forEach(p => { migrated[p.id] = legacy.has(p.id) ? "Présent" : "Absent"; });
+        players().forEach(p => { migrated[p.id] = STATUS.includes(oldSheet[p.id]) ? oldSheet[p.id] : legacy.has(p.id) ? "Présent" : "Absent"; });
         return migrated;
       };
       const boxes = () => [...$("list").querySelectorAll("select[data-id]")];
