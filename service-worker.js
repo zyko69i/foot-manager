@@ -1,6 +1,6 @@
 "use strict";
-const CACHE = "mimouni-soccer-stats-v35";
-const FILES = ["./","./index.html","./categories.html","./fiche-joueur.html","./progression.html","./comptes.html","./matchs.html","./presences.html","./convocations.html","./documents.html","./terrains.html","./contacts.html","./parametres.html","./export.html","./style.css","./cloud.js","./common.js","./matchs-details.js","./entrainements-details.js","./charge-entrainement.js","./manifest.webmanifest","./favicon.svg"];
+const CACHE = "mimouni-soccer-stats-v36";
+const FILES = ["./","./index.html","./categories.html","./fiche-joueur.html","./progression.html","./saisons.html","./saisons.js","./entraineurs.html","./entraineurs.js","./comptes.html","./matchs.html","./presences.html","./convocations.html","./documents.html","./terrains.html","./contacts.html","./parametres.html","./export.html","./style.css","./cloud.js","./common.js","./matchs-details.js","./entrainements-details.js","./charge-entrainement.js","./manifest.webmanifest","./favicon.svg"];
 self.addEventListener("install", event => {
   event.waitUntil(caches.open(CACHE).then(cache => cache.addAll(FILES)));
   self.skipWaiting();
