@@ -4,7 +4,7 @@
   const SUPABASE_KEY = "sb_publishable_fr1--Qvm2oWm2JKOAKBTzQ_NSw_VKs-";
   const BUCKET = "player-documents";
   const CATS = Array.from({length:13},(_,i)=>"U"+(i+6));
-  const CATEGORY_KEYS = ["players","matches","trainings","trainingPlans","trainingLoad","trainingLoadHistory","evaluations","playerJourney","playerGoals","playerInjuries","attendance","pres","conv","matchDetails"];
+  const CATEGORY_KEYS = ["players","matches","trainings","trainingPlans","trainingLoad","trainingLoadHistory","trainingSessions","evaluations","playerJourney","playerGoals","playerInjuries","attendance","pres","conv","matchDetails"];
   let client=null,user=null,profile=null,ready=false,hydrating=false,channel=null,clubCategories=[],assignedCategories=[];
   const timers=new Map(), nativeSet=Storage.prototype.setItem, nativeRemove=Storage.prototype.removeItem;
   const parse=v=>{try{return JSON.parse(v)}catch(_){return v}};
@@ -38,6 +38,9 @@
       const obj=value&&typeof value==="object"?value:{},split=Object.fromEntries(categories.map(c=>[c,{}]));
       Object.entries(obj).forEach(([id,v])=>{const cat=catById.get(String(id));if(cat&&split[cat])split[cat][id]=v;});
       categories.forEach(cat=>put(cat,split[cat]));
+    }else if(key==="trainingSessions"){
+      const arr=Array.isArray(value)?value:[];
+      categories.forEach(cat=>put(cat,arr.filter(x=>x.cat===cat)));
     }else if(key==="trainingLoadHistory"){
       const arr=Array.isArray(value)?value:[];
       categories.forEach(cat=>put(cat,arr.filter(x=>x.cat===cat)));
@@ -79,7 +82,7 @@
       else values[row.data_key]={...(old&&typeof old==="object"?old:{}),...(next&&typeof next==="object"?next:{})};
     }
     if(profile?.role==="coach"){
-      CATEGORY_KEYS.forEach(k=>{if(!(k in values))values[k]=["players","matches","trainings","trainingLoadHistory"].includes(k)?[]:{};});
+      CATEGORY_KEYS.forEach(k=>{if(!(k in values))values[k]=["players","matches","trainings","trainingLoadHistory","trainingSessions"].includes(k)?[]:{};});
       if(!Array.isArray(values.players))values.players=[];
       if(!Array.isArray(values.matches))values.matches=[];
       ["evaluations","playerJourney","playerGoals","playerInjuries","attendance","pres","conv","matchDetails","trainingPlans","trainingLoad"].forEach(k=>{if(!values[k])values[k]={};});
