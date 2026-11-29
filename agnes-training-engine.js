@@ -51,7 +51,7 @@ var n=age(t.cat),recent=historyFor(t,id),hay=recent.map(function(x){return (x.ma
 var eligible=CATALOG.filter(function(x){return n>=x.ages[0]&&n<=x.ages[1]&&count>=x.min;}).map(function(x){
 var penalty=hay.indexOf(x.title.toLowerCase())>=0?100:0;
 var themeCount=recent.filter(function(r){return (r.main+" "+r.game).toLowerCase().indexOf(x.theme)>=0;}).length;
-return {item:x,score:penalty+themeCount*4+Math.random()*0.01};
+return {item:x,score:penalty+themeCount*4};
 }).sort(function(a,b){return a.score-b.score;});
 var selected=[],themes={};
 eligible.forEach(function(x){if(selected.length<3&&!themes[x.item.theme]){selected.push(x.item);themes[x.item.theme]=true;}});
@@ -63,10 +63,10 @@ note.textContent="Contexte : "+t.cat+" · "+t.team+" · "+count+" joueur(s) pris
 results.querySelectorAll("[data-agnes-use]").forEach(function(b){b.addEventListener("click",function(){
 var x=CATALOG.find(function(v){return v.id===b.dataset.agnesUse;});if(!x)return;
 function set(name,value){var el=d.querySelector('[name="'+name+'"]');if(el)el.value=value;}
-var duration=Number(t.dur)||90,warm=Math.max(5,Math.round(duration*.15)),game=Math.max(8,Math.round(duration*.2)),cool=Math.max(3,Math.round(duration*.08)),main=Math.max(10,duration-warm-game-cool);
+var duration=Number(t.dur)||90,warm=Math.max(3,Math.round(duration*.15)),game=Math.max(3,Math.round(duration*.2)),cool=Math.max(2,Math.round(duration*.08)),main=Math.max(1,duration-warm-game-cool);
 set("objective",x.objective);set("intensity",x.intensity);
 set("warm","Mise en route progressive avec ballon : conduite libre, mobilité dynamique et changements de direction. Durée indicative : "+warm+" min.");
-set("main",x.main+"\n\nDurée indicative : "+main+" min. Adapter les dimensions, les rotations et les consignes à la réussite du groupe.");
+set("main","["+x.title+"]\n"+x.main+"\n\nDurée indicative : "+main+" min. Adapter les dimensions, les rotations et les consignes à la réussite du groupe.");
 set("game",x.game+"\n\nDurée indicative : "+game+" min.");
 set("cool","Retour au calme, hydratation et verbalisation : chaque joueur cite une réussite et un point à améliorer. Durée indicative : "+cool+" min.");
 set("equipment",x.equipment);set("safety",x.safety);
