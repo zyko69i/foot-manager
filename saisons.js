@@ -1,7 +1,7 @@
 (function(){
 const $=id=>document.getElementById(id), esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const read=()=>{try{return JSON.parse(localStorage.getItem("seasonHistory")||"[]")}catch(e){return []}};
-function render(){const data=read().slice().sort((a,b)=>a.year-b.year);if(!data.length){$("season-app").innerHTML="<p>Aucun historique disponible. Connecte-toi au Cloud.</p>";return;}
+function render(){const data=read().slice().sort((a,b)=>a.year-b.year);if(!data.length){$("season-app").innerHTML="<p>Aucun historique disponible sur cet appareil. Importe une sauvegarde JSON ou restaure le jeu de démonstration local.</p>";return;}
 const selected=Number($("season-select")?.value||data[data.length-1].year),s=data.find(x=>x.year===selected)||data[data.length-1],cats=s.categories||[];
 $("season-app").innerHTML='<div class="history-controls"><label>Saison <select id="season-select">'+data.map(x=>'<option value="'+x.year+'"'+(x.year===s.year?' selected':'')+'>'+esc(x.label)+'</option>').join("")+'</select></label><label>Catégorie <select id="cat-select"><option value="all">Toutes les catégories</option>'+cats.map(c=>'<option value="'+esc(c.code)+'">'+esc(c.code)+'</option>').join("")+'</select></label></div>'+
 '<div class="history-kpis">'+[['Matchs',s.matches],['Victoires',s.wins],['Nuls',s.draws],['Défaites',s.losses],['Buts marqués',s.goalsFor],['Buts encaissés',s.goalsAgainst],['Séances',s.trainingSessions],['Présence moyenne',s.attendanceRate+"%"],['Évaluations',s.evaluations],['Blessures suivies',s.injuries]].map(x=>'<div class="history-kpi"><b>'+esc(x[1])+'</b><span>'+esc(x[0])+'</span></div>').join("")+'</div>'+
