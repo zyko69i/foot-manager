@@ -661,7 +661,7 @@ ${sec("Derniers résultats", "matchs.html", last.length ? tbl(["Date", "Cat.", "
       const grp = []; CATS.forEach(c => { const l = grp[grp.length - 1]; if (l && l.s === SPLIT(c)) l.e = c; else grp.push({ b: c, e: c, s: SPLIT(c) }); });
       const QUALITY = [["vitesse","Vitesse"],["endurance","Endurance"],["force","Force"],["explosivite","Explosivité"],["coordination","Coordination / agilité"],["mobilite","Mobilité / souplesse"],["controle","Contrôle / conduite"],["dribble","Dribble"],["passes","Passes / conservation"],["finition","Finition / tir"],["defense","Défense / duel"],["tactique","Tactique / placement"],["collectif","Jeu collectif / transitions"],["mental","Mental / concentration"],["gardien","Spécifique gardien"]];
       const sessions = () => { const a=store.get("trainingSessions",[]); return Array.isArray(a)?a:[]; };
-      const nextSessionDate = t => { const d=new Date();d.setHours(12,0,0,0);const target=DAYS.indexOf(t.day),delta=(target-d.getDay()+6)%7;d.setDate(d.getDate()+delta);return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0"); };
+      const nextSessionDate = t => { const d=new Date();d.setHours(12,0,0,0);const target=DAYS.indexOf(t.day),delta=(target-((d.getDay()+6)%7)+7)%7;d.setDate(d.getDate()+delta);return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0"); };
       const sessionKey = (id,date) => String(id)+"|"+date;
       const sessionRows = () => sessions().slice().sort((a,b)=>(b.date||"").localeCompare(a.date||""));
       const attendanceFor = session => { const all=store.get("attendance",{});return session.attendanceKey&&all[session.attendanceKey]?all[session.attendanceKey]:null; };
