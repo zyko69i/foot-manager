@@ -1,5 +1,5 @@
 (function () {
-  const NAV = [["index.html","Tableau de bord"],["categories.html","Catégories"],["fiche-joueur.html","Fiches joueurs"],["progression.html","Progression joueurs"],["saisons.html","10 saisons"],["entraineurs.html","Fiches entraîneurs"],["comptes.html","Mode local"],["matchs.html","Matchs"],["presences.html","Présences"],["convocations.html","Convocations"],["documents.html","Documents"],["terrains.html","Terrains"],["contacts.html","Contacts"],["parametres.html","Paramètres"],["export.html","Export"]];
+  const NAV = [["index.html","Tableau de bord"],["entraineurs.html","Fiches entraîneurs"],["fiche-joueur.html","Fiches joueurs"],["categories.html","Catégories"],["progression.html","Progression joueurs"],["saisons.html","Historique des saisons"],["matchs.html","Matchs"],["presences.html","Présences"],["convocations.html","Convocations"],["terrains.html","Terrains & entraînements"],["documents.html","Documents joueurs"],["contacts.html","Contacts"],["export.html","Exports & sauvegardes"],["parametres.html","Paramètres"],["comptes.html","Mode local"]];
   const CATS = []; for (let a = 6; a <= 18; a++) CATS.push("U" + a);
   const TEAM_NAMES = Array.from({length:6},(_,i)=>"Équipe "+(i+1));
   const TEAM_LIMIT = 20;
@@ -11,8 +11,6 @@
   // Découpage des grands terrains selon la catégorie (à ajuster ici si besoin) : U6-U8 en 6, U9-U13 en 2, U14+ terrain entier
   const SPLIT = c => { const a = +c.slice(1); return a <= 8 ? 6 : a <= 13 ? 2 : 1; };
   const EM = /^[^\s@<>"']+@[^\s@<>"']+\.[^\s@<>"']{2,}$/, PH = /^[+()\d .-]{2,20}$/;
-  const PRE = ["Adam","Yanis","Lucas","Nathan","Ilyes","Hugo","Rayan","Enzo","Mathis","Noa","Karim","Tom","Léo","Sofiane","Axel","Malik","Ethan","Jules","Samy","Nolan"];
-  const NOM = ["Martin","Bernard","Dubois","Moreau","Laurent","Simon","Michel","Lefebvre","Leroy","Roux","David","Bertrand","Morel","Fournier","Girard","Bonnet","Dupont","Lambert","Fontaine","Rousseau"];
 
   // ---------- Utilitaires ----------
   const $ = id => document.getElementById(id);
@@ -47,26 +45,25 @@
   }
 
   // ---------- Données : nettoyage, migration, valeurs de départ ----------
-  const cleanP = (p, i) => ({ ...p, id: Number.isInteger(p.id) ? p.id : i, cat: CATS.includes(p.cat) ? p.cat : "U6", team: TEAM_NAMES.includes(p.team) ? p.team : "", name: sp(p.name).slice(0, 60) || "Joueur", status: STAT.includes(p.status) ? p.status : "Actif", pos: POS.includes(p.pos) ? p.pos : "Non défini", num: p.num >= 1 && p.num <= 99 ? Math.trunc(p.num) : null, g: int(p.g, 999), a: int(p.a, 999), m: int(p.m, 9999), y: int(p.y, 99), r: int(p.r, 99), birthDate: validDate(p.birthDate) ? p.birthDate : "", birthPlace: sp(p.birthPlace).slice(0,100), licenseNumber: sp(p.licenseNumber).slice(0,60), strongFoot: ["Droit","Gauche","Ambidextre"].includes(p.strongFoot) ? p.strongFoot : "", secondaryPos: sp(p.secondaryPos).slice(0,60), heightCm: int(p.heightCm,250) || "", weightKg: int(p.weightKg,150) || "", address: sp(p.address).slice(0,160), postalCode: sp(p.postalCode).slice(0,12), city: sp(p.city).slice(0,80), parent1Name: sp(p.parent1Name).slice(0,100), parent1Phone: sp(p.parent1Phone).slice(0,30), parent1Email: sp(p.parent1Email).slice(0,120), parent2Name: sp(p.parent2Name).slice(0,100), parent2Phone: sp(p.parent2Phone).slice(0,30), parent2Email: sp(p.parent2Email).slice(0,120), emergencyName: sp(p.emergencyName).slice(0,100), emergencyPhone: sp(p.emergencyPhone).slice(0,30), medicalInfo: sp(p.medicalInfo).slice(0,1200), notes: sp(p.notes).slice(0,1600) });
-  const cleanM = (m, i) => { const ok = m.sf != null && m.sf !== "" && m.sa != null && m.sa !== ""; return { id: Number.isInteger(m.id) ? m.id : i, date: validDate(m.date) ? m.date : today(), time: /^\d{2}:\d{2}$/.test(m.time || "") ? m.time : "", cat: CATS.includes(m.cat) ? m.cat : "U13", team: TEAM_OPTIONS.includes(m.team) ? m.team : "Toutes les équipes", opp: sp(m.opp).slice(0, 60) || "Adversaire", home: m.home !== false, comp: COMP.includes(m.comp) ? m.comp : "Championnat", sf: ok ? int(m.sf, 99) : null, sa: ok ? int(m.sa, 99) : null }; };
+  const cleanP = (p, i) => ({ ...p, id: Number.isInteger(p.id) ? p.id : i, cat: CATS.includes(p.cat) ? p.cat : "U6", team: TEAM_NAMES.includes(p.team) ? p.team : "", name: sp(p.name).slice(0, 60), status: STAT.includes(p.status) ? p.status : "Actif", pos: POS.includes(p.pos) ? p.pos : "Non défini", num: p.num >= 1 && p.num <= 99 ? Math.trunc(p.num) : null, g: int(p.g, 999), a: int(p.a, 999), m: int(p.m, 9999), y: int(p.y, 99), r: int(p.r, 99), birthDate: validDate(p.birthDate) ? p.birthDate : "", birthPlace: sp(p.birthPlace).slice(0,100), licenseNumber: sp(p.licenseNumber).slice(0,60), strongFoot: ["Droit","Gauche","Ambidextre"].includes(p.strongFoot) ? p.strongFoot : "", secondaryPos: sp(p.secondaryPos).slice(0,60), heightCm: int(p.heightCm,250) || "", weightKg: int(p.weightKg,150) || "", address: sp(p.address).slice(0,160), postalCode: sp(p.postalCode).slice(0,12), city: sp(p.city).slice(0,80), parent1Name: sp(p.parent1Name).slice(0,100), parent1Phone: sp(p.parent1Phone).slice(0,30), parent1Email: sp(p.parent1Email).slice(0,120), parent2Name: sp(p.parent2Name).slice(0,100), parent2Phone: sp(p.parent2Phone).slice(0,30), parent2Email: sp(p.parent2Email).slice(0,120), emergencyName: sp(p.emergencyName).slice(0,100), emergencyPhone: sp(p.emergencyPhone).slice(0,30), medicalInfo: sp(p.medicalInfo).slice(0,1200), notes: sp(p.notes).slice(0,1600) });
+  const cleanM = (m, i) => { const ok = m.sf != null && m.sf !== "" && m.sa != null && m.sa !== ""; return { id: Number.isInteger(m.id) ? m.id : i, date: validDate(m.date) ? m.date : today(), time: /^\d{2}:\d{2}$/.test(m.time || "") ? m.time : "", cat: CATS.includes(m.cat) ? m.cat : "U13", team: TEAM_OPTIONS.includes(m.team) ? m.team : "Toutes les équipes", opp: sp(m.opp).slice(0, 60), home: m.home !== false, comp: COMP.includes(m.comp) ? m.comp : "Championnat", sf: ok ? int(m.sf, 99) : null, sa: ok ? int(m.sa, 99) : null }; };
   const hm = s => /^\d{2}:\d{2}$/.test(s || "") ? +s.slice(0, 2) * 60 + +s.slice(3) : null;
   const fm = m => String(Math.floor(m / 60)).padStart(2, "0") + ":" + String(m % 60).padStart(2, "0");
   const cleanT = (t, i) => ({ id: Number.isInteger(t.id) ? t.id : i, day: DAYS.includes(t.day) ? t.day : "Lundi", time: hm(t.time) === null ? "18:00" : t.time, dur: Math.min(Math.max(int(t.dur, 300), 15), 300), venue: VENUES.some(v => v.n === t.venue) ? t.venue : VENUES[0].n, cat: CATS.includes(t.cat) ? t.cat : "U6", team: TEAM_OPTIONS.includes(t.team) ? t.team : "Toutes les équipes" });
-  const cleanC = (c, i) => ({ id: Number.isInteger(c.id) ? c.id : i, name: sp(c.name).slice(0, 60) || "Contact", role: ROLES.includes(c.role) ? c.role : "Autre", cat: CATS.includes(c.cat) ? c.cat : "", phone: PH.test(sp(c.phone)) ? sp(c.phone) : "", email: EM.test(sp(c.email)) ? sp(c.email).slice(0, 80) : "" });
-  const seedContacts = () => [{ id: 0, name: "SAMU", role: "Urgence", cat: "", phone: "15", email: "" }, { id: 1, name: "Pompiers", role: "Urgence", cat: "", phone: "18", email: "" }, { id: 2, name: "Numéro d'urgence européen", role: "Urgence", cat: "", phone: "112", email: "" }];
+  const cleanC = (c, i) => ({ id: Number.isInteger(c.id) ? c.id : i, name: sp(c.name).slice(0, 60), role: ROLES.includes(c.role) ? c.role : "Autre", cat: CATS.includes(c.cat) ? c.cat : "", phone: PH.test(sp(c.phone)) ? sp(c.phone) : "", email: EM.test(sp(c.email)) ? sp(c.email).slice(0, 80) : "" });
   function fillNums(list) { CATS.forEach(c => { const used = new Set(list.filter(p => p.cat === c && p.num).map(p => p.num)); list.filter(p => p.cat === c && !p.num).forEach(p => { let n = 1; while (used.has(n)) n++; p.num = n; used.add(n); }); }); }
-  function seedPlayers() { return []; }
-  const seedMatches = () => [];
   let P, M, T, C;
   const saveP = () => store.set("players", P), saveM = () => store.set("matches", M), saveT = () => store.set("trainings", T), saveC = () => store.set("contacts", C);
   function normalizeTeams(players){const counts={};players.forEach(p=>{if(p.team){const k=p.cat+"|"+p.team;counts[k]=(counts[k]||0)+1;}});players.forEach(p=>{if(!TEAM_NAMES.includes(p.team)||(counts[p.cat+"|"+p.team]||0)>TEAM_LIMIT){const target=TEAM_NAMES.find(t=>(counts[p.cat+"|"+t]||0)<TEAM_LIMIT);if(target){if(p.team){const old=p.cat+"|"+p.team;counts[old]=Math.max(0,(counts[old]||1)-1);}p.team=target;const k=p.cat+"|"+target;counts[k]=(counts[k]||0)+1;}else p.team="";}});}
   const firstAvailableTeam=(cat,exclude)=>TEAM_NAMES.find(t=>P.filter(p=>p!==exclude&&p.cat===cat&&p.team===t).length<TEAM_LIMIT)||TEAM_NAMES[5];
   function loadAll(save) {
-    const p = store.get("players", null), m = store.get("matches", null);
-    P = Array.isArray(p) ? p.map(cleanP) : seedPlayers(); normalizeTeams(P); fillNums(P);
-    M = Array.isArray(m) ? m.map(cleanM) : seedMatches();
-    const t = store.get("trainings", null), c = store.get("contacts", null);
-    T = Array.isArray(t) ? t.map(cleanT) : []; C = Array.isArray(c) ? c.map(cleanC) : seedContacts();
+    const p = store.get("players", []), m = store.get("matches", []);
+    P = Array.isArray(p) ? p.map(cleanP) : [];
+    normalizeTeams(P); fillNums(P);
+    M = Array.isArray(m) ? m.map(cleanM) : [];
+    const t = store.get("trainings", []), contacts = store.get("contacts", []);
+    T = Array.isArray(t) ? t.map(cleanT) : [];
+    C = Array.isArray(contacts) ? contacts.map(cleanC) : [];
     if (save) { saveP(); saveM(); saveT(); saveC(); }
   }
   const journeyDb = () => store.get("playerJourney", {});
@@ -279,6 +276,7 @@ ${sec("Derniers résultats", "matchs.html", last.length ? tbl(["Date", "Cat.", "
       ];
       const params=new URLSearchParams(location.search);
       let player=P.find(p=>p.id===Number(params.get("id")))||P[0];
+      if (!player) { main.className = "player-profile"; main.innerHTML = '<h1>Progression joueurs</h1>'+guide("Commencer le suivi","Ajoute d’abord un joueur dans Catégories pour créer sa fiche de progression.","Aucune donnée de démonstration n’est chargée. Les évaluations seront enregistrées à partir des bilans réels.")+'<p class="note"><a class="btn" href="categories.html">Ajouter un joueur</a></p>'; return; }
       const db=()=>store.get("evaluations",{}), hist=()=>((db()[player.id]||[]).slice().sort((a,b)=>a.month.localeCompare(b.month)));
       const journey=()=>((journeyDb()[player.id]||[]).slice().sort((a,b)=>a.date.localeCompare(b.date)||a.id.localeCompare(b.id)));
       const clamp=n=>Math.max(0,Math.min(99,Math.round(Number(n)||0)));
@@ -723,45 +721,68 @@ ${sec("Derniers résultats", "matchs.html", last.length ? tbl(["Date", "Cat.", "
       draw();
     },
     parametres() {
-      main.innerHTML = `<h1>Paramètres</h1>${guide("Personnaliser le club","Modifie le nom affiché dans l’application puis enregistre.","La remise à zéro restaure uniquement le jeu de démonstration sur 10 saisons. Les contacts et les documents de cet appareil sont conservés.")}<label class="field">Nom du club<input type="text" id="club" maxlength="40"></label><button id="save" class="btn" type="button">Enregistrer</button> <button id="reset" class="btn alt" type="button">Réinitialiser les données de test (10 saisons)</button><p id="msg" class="note" role="status"></p>`;
+      main.innerHTML = `<h1>Paramètres</h1>${guide("Réglages et remise à zéro","Le club démarre sans joueur, entraîneur, match, séance ou contact fictif. Ajoute tes propres informations au fur et à mesure.","La remise à zéro supprime les données métier de cet appareil, y compris les fiches, les historiques et les fichiers joints. Cette action est définitive.")}<label class="field">Nom du club<input type="text" id="club" maxlength="40"></label><button id="save" class="btn" type="button">Enregistrer</button> <button id="reset" class="btn alt" type="button">Tout réinitialiser</button><p id="msg" class="note" role="status"></p>`;
       $("club").value = club;
       $("save").addEventListener("click", () => { const v = sp($("club").value) || DEF_CLUB; if (store.set("club", v)) { $("logo").textContent = v; $("navname").textContent = v; $("msg").textContent = "Enregistré sur cet appareil."; } });
       const resetButton = $("reset");
-      resetButton.addEventListener("click", () => {
-        const seed = window.FM_LOCAL_SEED || null;
-        if (!seed || !seed.categories || !seed.global) { $("msg").textContent = "Le jeu de démonstration local n’est pas disponible."; return; }
-        if (!confirm("Restaurer les données fictives sur 10 saisons sur cet appareil ? Les données actuelles de joueurs et statistiques seront remplacées. Les contacts et documents locaux seront conservés.")) return;
-        const cats = Object.values(seed.categories);
-        const arrays = ["players","matches","trainings","trainingSessions","trainingLoadHistory"];
-        const maps = ["playerJourney","evaluations","playerGoals","playerInjuries"];
-        arrays.forEach(key => store.set(key, cats.flatMap(group => Array.isArray(group[key]) ? group[key] : [])));
-        maps.forEach(key => store.set(key, Object.assign({}, ...cats.map(group => group[key] && typeof group[key] === "object" ? group[key] : {}))));
-        if (Array.isArray(seed.global.seasonHistory)) store.set("seasonHistory", seed.global.seasonHistory);
-        if (seed.global.coaches) store.set("coaches", seed.global.coaches);
-        $("msg").textContent = "Données de démonstration restaurées sur cet appareil.";
+      resetButton.addEventListener("click", async () => {
+        if (!confirm("ATTENTION : supprimer tous les joueurs, entraîneurs, matchs, présences, convocations, séances, contacts, documents et historiques de cet appareil ?")) return;
+        if (!confirm("Dernière confirmation : cette suppression est définitive et ne peut pas être annulée sans sauvegarde préalable.")) return;
         resetButton.disabled = true;
-        setTimeout(() => location.reload(), 350);
+        $("msg").textContent = "Suppression des fichiers et des données en cours…";
+        const idbDeleted = await new Promise(resolve => {
+          if (!("indexedDB" in window)) return resolve(true);
+          const req = indexedDB.deleteDatabase("mimouni-foot-documents");
+          req.onsuccess = () => resolve(true);
+          req.onerror = () => resolve(false);
+          req.onblocked = () => resolve(false);
+        });
+        if (!idbDeleted) {
+          resetButton.disabled = false;
+          $("msg").textContent = "Le stockage des documents est encore utilisé par un autre onglet. Ferme les autres onglets MIMOUNI Gestion puis recommence.";
+          return;
+        }
+        const keys = ["players","matches","trainings","contacts","coaches","pres","attendance","conv","docs","documentFiles","evaluations","matchDetails","trainingPlans","trainingLoad","trainingLoadHistory","trainingSessions","playerJourney","playerInjuries","playerGoals","seasonHistory","club","presCat","presTeam","convCat","convTeam","docCat"];
+        keys.forEach(key => localStorage.removeItem(key));
+        const legacy = [];
+        for (let i = 0; i < localStorage.length; i++) {
+          const key = localStorage.key(i);
+          if (key && (key.startsWith("fm-") || key.startsWith("sb-"))) legacy.push(key);
+        }
+        legacy.forEach(key => localStorage.removeItem(key));
+        location.reload();
       });
     },
     export() {
-      main.innerHTML = `<h1>Export</h1>${guide("Sauvegarder et récupérer les données","Télécharge un fichier CSV pour ouvrir un tableau dans Excel, ou une sauvegarde JSON pour conserver l’ensemble des données.","Pour restaurer, sélectionne une sauvegarde JSON : elle remplacera les données présentes sur cet appareil.")}<div class="bar"><button id="dp" class="btn" type="button">Joueurs (CSV)</button><button id="dm" class="btn" type="button">Matchs (CSV)</button><button id="dr" class="btn" type="button">Présences (CSV)</button><button id="dt" class="btn" type="button">Entraînements (CSV)</button><button id="dl" class="btn" type="button">Charges par caractéristique (CSV)</button><button id="dc" class="btn" type="button">Contacts (CSV)</button><button id="dj" class="btn alt" type="button">Sauvegarde (JSON)</button></div><h2>Restaurer une sauvegarde</h2><input type="file" id="imp" accept=".json,application/json" aria-label="Fichier de sauvegarde"><p id="msg" class="note" role="status"></p>`;
+      main.innerHTML = `<h1>Export</h1>${guide("Exporter et sauvegarder les données","Les CSV sont des extractions par module : le CSV Joueurs contient le profil et les coordonnées, sans les notes médicales. Le JSON conserve les formulaires structurés, les feuilles de match, évaluations, préparations, entraîneurs et historiques.","Le JSON peut contenir des données personnelles et médicales : protège ce fichier. Les fichiers PDF et images joints restent dans le navigateur et ne sont pas intégrés à la sauvegarde JSON ; télécharge-les séparément avant de changer d’appareil.")}<div class="bar"><button id="dp" class="btn" type="button">Joueurs (CSV)</button><button id="dm" class="btn" type="button">Matchs (CSV)</button><button id="dr" class="btn" type="button">Présences (CSV)</button><button id="dt" class="btn" type="button">Entraînements (CSV)</button><button id="dl" class="btn" type="button">Charges par caractéristique (CSV)</button><button id="dc" class="btn" type="button">Contacts (CSV)</button><button id="dj" class="btn alt" type="button">Sauvegarde (JSON)</button></div><h2>Restaurer une sauvegarde</h2><input type="file" id="imp" accept=".json,application/json" aria-label="Fichier de sauvegarde"><p id="msg" class="note" role="status"></p>`;
       const idn = id => (P.find(p => p.id === id) || {}).name;
-      $("dp").addEventListener("click", () => download("joueurs.csv", csv([["Catégorie", "N°", "Joueur", "Poste", "Statut", "Buts", "Passes", "Jaunes", "Rouges", "Minutes"], ...P.map(p => [p.cat, p.num, p.name, p.pos, p.status, p.g, p.a, p.y, p.r, p.m])]), "text/csv", 1));
-      $("dm").addEventListener("click", () => download("matchs.csv", csv([["Date", "Heure", "Catégorie", "Compétition", "Adversaire", "Lieu", "Nos buts", "Buts adverses"], ...M.map(m => [m.date, m.time, m.cat, m.comp, m.opp, m.home ? "Domicile" : "Extérieur", m.sf ?? "", m.sa ?? ""])]), "text/csv", 1));
-      $("dr").addEventListener("click", () => { const att = store.get("attendance", {}), legacy = store.get("pres", {}), rows = []; Object.keys(att).sort().forEach(k => { const [kind, c, d] = k.split("|"); Object.entries(att[k]).forEach(([id, status]) => { if (idn(+id)) rows.push([d, kind, c, idn(+id), status]); }); }); Object.keys(legacy).sort().forEach(k => { const [c, d] = k.split("|"); legacy[k].forEach(id => { if (idn(id) && !Object.keys(att).some(a => a.endsWith("|" + c + "|" + d))) rows.push([d, "Ancienne feuille", c, idn(id), "Présent"]); }); }); download("presences.csv", csv([["Date", "Type", "Catégorie", "Joueur", "Statut"], ...rows]), "text/csv", 1); });
-      $("dt").addEventListener("click", () => download("entrainements.csv", csv([["Jour", "Début", "Durée (min)", "Catégorie", "Installation"], ...T.map(t => [t.day, t.time, t.dur, t.cat, t.venue])]), "text/csv", 1));
+      $("dp").addEventListener("click", () => download("joueurs.csv", csv([["Catégorie", "Équipe", "N°", "Joueur", "Poste", "Statut", "Date de naissance", "Lieu de naissance", "N° licence", "Pied fort", "Poste secondaire", "Taille (cm)", "Poids (kg)", "Adresse", "Code postal", "Ville", "Parent 1", "Téléphone parent 1", "E-mail parent 1", "Parent 2", "Téléphone parent 2", "E-mail parent 2", "Contact urgence", "Téléphone urgence", "Notes", "Buts", "Passes", "Jaunes", "Rouges", "Minutes"], ...P.map(p => [p.cat, p.team, p.num, p.name, p.pos, p.status, p.birthDate, p.birthPlace, p.licenseNumber, p.strongFoot, p.secondaryPos, p.heightCm, p.weightKg, p.address, p.postalCode, p.city, p.parent1Name, p.parent1Phone, p.parent1Email, p.parent2Name, p.parent2Phone, p.parent2Email, p.emergencyName, p.emergencyPhone, p.notes, p.g, p.a, p.y, p.r, p.m])]), "text/csv", 1));
+      $("dm").addEventListener("click", () => download("matchs.csv", csv([["Date", "Heure", "Catégorie", "Équipe", "Compétition", "Adversaire", "Lieu", "Nos buts", "Buts adverses"], ...M.map(m => [m.date, m.time, m.cat, m.team, m.comp, m.opp, m.home ? "Domicile" : "Extérieur", m.sf ?? "", m.sa ?? ""])]), "text/csv", 1));
+      $("dr").addEventListener("click", () => { const att = store.get("attendance", {}), legacy = store.get("pres", {}), rows = []; Object.keys(att).sort().forEach(k => { const parts = k.split("|"), kind = parts[0], cat = parts[1], team = parts.length === 4 ? parts[2] : "Toutes les équipes", date = parts[parts.length - 1]; Object.entries(att[k] || {}).forEach(([id, status]) => { if (idn(+id)) rows.push([date, kind, cat, team, idn(+id), status]); }); }); Object.keys(legacy).sort().forEach(k => { const [cat, date] = k.split("|"); const covered = Object.keys(att).some(a => { const p = a.split("|"); return p[1] === cat && p[p.length - 1] === date; }); if (!covered && Array.isArray(legacy[k])) legacy[k].forEach(id => { if (idn(id)) rows.push([date, "Ancienne feuille", cat, "Toutes les équipes", idn(id), "Présent"]); }); }); download("presences.csv", csv([["Date", "Type", "Catégorie", "Équipe", "Joueur", "Statut"], ...rows]), "text/csv", 1); });
+      $("dt").addEventListener("click", () => download("entrainements.csv", csv([["Jour", "Début", "Durée (min)", "Catégorie", "Équipe", "Installation"], ...T.map(t => [t.day, t.time, t.dur, t.cat, t.team, t.venue])]), "text/csv", 1));
       $("dl").addEventListener("click", () => { const plans = store.get("trainingPlans", {}), loads = store.get("trainingLoad", {}), history = store.get("trainingLoadHistory", []), qualities = [["vitesse","Vitesse"],["endurance","Endurance"],["force","Force"],["explosivite","Explosivité"],["coordination","Coordination / agilité"],["mobilite","Mobilité / souplesse"],["controle","Contrôle / conduite"],["dribble","Dribble"],["passes","Passes / conservation"],["finition","Finition / tir"],["defense","Défense / duel"],["tactique","Tactique / placement"],["collectif","Jeu collectif / transitions"],["mental","Mental / concentration"],["gardien","Spécifique gardien"]]; const rows = [["Date", "Catégorie", "Jour", "Heure", "Caractéristique", "Durée (min)", "Entraîneur", "Objectif"]]; const entries = Array.isArray(history) ? history.slice() : []; const seen = new Set(entries.map(e => String(e.id) + "|" + e.date)); Object.keys(loads).forEach(id => { const p = plans[id] || {}, t = T.find(x => String(x.id) === String(id)); if (t && p.date && !seen.has(String(id) + "|" + p.date)) entries.push({ id, date: p.date, cat: t.cat, day: t.day, time: t.time, data: loads[id], coach: p.coach || "", objective: p.objective || "" }); }); entries.forEach(e => { qualities.forEach(q => { const n = Number((e.data || {})[q[0]] || 0); if (n > 0) rows.push([e.date || "", e.cat || "", e.day || "", e.time || "", q[1], n, e.coach || "", e.objective || ""]); }); }); download("charges-par-caracteristique.csv", csv(rows), "text/csv", 1); });
       $("dc").addEventListener("click", () => download("contacts.csv", csv([["Nom", "Rôle", "Catégorie", "Téléphone", "E-mail"], ...C.map(c => [c.name, c.role, c.cat || "Toutes", c.phone, c.email])]), "text/csv", 1));
-      $("dj").addEventListener("click", () => download("sauvegarde-" + today() + ".json", JSON.stringify({ v: 5, club, players: P, matches: M, trainings: T, contacts: C, pres: store.get("pres", {}), attendance: store.get("attendance", {}), conv: store.get("conv", {}), docs: store.get("docs", {}), evaluations: store.get("evaluations", {}), matchDetails: store.get("matchDetails", {}), trainingPlans: store.get("trainingPlans", {}), trainingLoad: store.get("trainingLoad", {}), trainingLoadHistory: store.get("trainingLoadHistory", []), trainingSessions: store.get("trainingSessions", []), playerJourney: store.get("playerJourney", {}), playerInjuries: store.get("playerInjuries", {}), playerGoals: store.get("playerGoals", {}) }, null, 1), "application/json", 0));
+      $("dj").addEventListener("click", () => download("sauvegarde-" + today() + ".json", JSON.stringify({ v: 6, club, coaches: store.get("coaches", {items:[]}), seasonHistory: store.get("seasonHistory", []), players: P, matches: M, trainings: T, contacts: C, pres: store.get("pres", {}), attendance: store.get("attendance", {}), conv: store.get("conv", {}), docs: store.get("docs", {}), evaluations: store.get("evaluations", {}), matchDetails: store.get("matchDetails", {}), trainingPlans: store.get("trainingPlans", {}), trainingLoad: store.get("trainingLoad", {}), trainingLoadHistory: store.get("trainingLoadHistory", []), trainingSessions: store.get("trainingSessions", []), playerJourney: store.get("playerJourney", {}), playerInjuries: store.get("playerInjuries", {}), playerGoals: store.get("playerGoals", {}) }, null, 1), "application/json", 0));
       $("imp").addEventListener("change", async e => {
         const file = e.target.files[0]; if (!file) return;
         try {
           const j = JSON.parse(await file.text()); if (!Array.isArray(j.players) || !Array.isArray(j.matches)) throw 0;
-          if (!confirm("Remplacer toutes les données actuelles par cette sauvegarde ?")) { e.target.value = ""; return; }
-          store.set("players", j.players.map(cleanP)); store.set("matches", j.matches.map(cleanM)); store.set("trainings", Array.isArray(j.trainings) ? j.trainings.map(cleanT) : []); store.set("contacts", Array.isArray(j.contacts) ? j.contacts.map(cleanC) : seedContacts());
+          if (!confirm("Remplacer les données actuelles par cette sauvegarde ? Les fichiers joints déjà présents sur cet appareil seront supprimés, car ils ne sont pas inclus dans le JSON.")) { e.target.value = ""; return; }
+          const docsDeleted = await new Promise(resolve => {
+            if (!("indexedDB" in window)) return resolve(true);
+            const req = indexedDB.deleteDatabase("mimouni-foot-documents");
+            req.onsuccess = () => resolve(true);
+            req.onerror = () => resolve(false);
+            req.onblocked = () => resolve(false);
+          });
+          if (!docsDeleted) { $("msg").textContent = "Le stockage des documents est utilisé par un autre onglet. Ferme les autres onglets MIMOUNI Gestion puis recommence."; e.target.value = ""; return; }
+          store.set("documentFiles", []);
+          store.set("players", j.players.map(cleanP)); store.set("matches", j.matches.map(cleanM)); store.set("trainings", Array.isArray(j.trainings) ? j.trainings.map(cleanT) : []); store.set("contacts", Array.isArray(j.contacts) ? j.contacts.map(cleanC) : []);
           ["pres", "attendance", "conv", "docs", "evaluations", "matchDetails", "trainingPlans", "trainingLoad", "playerJourney", "playerInjuries", "playerGoals"].forEach(k => store.set(k, j[k] && typeof j[k] === "object" && !Array.isArray(j[k]) ? j[k] : {}));
           store.set("trainingLoadHistory", Array.isArray(j.trainingLoadHistory) ? j.trainingLoadHistory : []);
           store.set("trainingSessions", Array.isArray(j.trainingSessions) ? j.trainingSessions : []);
+          store.set("coaches", Array.isArray(j.coaches) ? {items:j.coaches} : (j.coaches && typeof j.coaches === "object" ? j.coaches : {items:[]}));
+          store.set("seasonHistory", Array.isArray(j.seasonHistory) ? j.seasonHistory : []);
           if (typeof j.club === "string") store.set("club", sp(j.club).slice(0, 40) || DEF_CLUB);
           location.reload();
         } catch (_) { $("msg").textContent = "Fichier invalide."; e.target.value = ""; }
@@ -795,6 +816,6 @@ ${sec("Derniers résultats", "matchs.html", last.length ? tbl(["Date", "Cat.", "
   window.addEventListener("online", updateStatus); window.addEventListener("offline", updateStatus);
   // Mise en cache pour utilisation hors connexion (PWA)
   if ("serviceWorker" in navigator && location.protocol === "https:") {
-    window.addEventListener("load", () => navigator.serviceWorker.register("./service-worker.js").catch(() => {}), { once: true });
+    window.addEventListener("load", () => { navigator.serviceWorker.getRegistrations().then(regs => Promise.all(regs.filter(reg => [reg.active, reg.waiting, reg.installing].some(worker => worker && new URL(worker.scriptURL).pathname.endsWith("/sw.js"))).map(reg => reg.unregister()))).then(() => navigator.serviceWorker.register("./service-worker.js")).catch(() => {}); }, { once: true });
   }
 })();
