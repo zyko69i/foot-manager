@@ -11,7 +11,7 @@ new MutationObserver(attach).observe(host,{childList:true,subtree:true});attach(
 host.addEventListener("click",function(e){var b=e.target.closest("[data-plan]");if(b)open(Number(b.dataset.plan));});
 function open(id){
 var ts=read("trainings",[]),t=ts.find(function(x){return x.id===id;});if(!t){alert("Créneau introuvable.");return;}
-var ps=read("players",[]).filter(function(p){return p.cat===t.cat;}).sort(function(a,b){return (a.num||999)-(b.num||999);}),db=read("trainingPlans",{}),old=db[id]||{},selected=new Set(old.players||[]);
+var ps=read("players",[]).filter(function(p){return p.cat===t.cat&&(t.team==="Toutes les équipes"||p.team===t.team);}).sort(function(a,b){return (a.num||999)-(b.num||999);}),db=read("trainingPlans",{}),old=db[id]||{},selected=new Set(old.players||[]);
 var dlg=document.createElement("dialog");dlg.className="tp-dialog";dlg.dataset.trainingId=id;
 var exercises=["Échauffement","Conduite de balle","Passes et contrôles","Conservation / jeu réduit","Finition","Défense / pressing","Vitesse et coordination","Retour au calme","Autre"];
 var field=function(label,name,value,wide,placeholder){return '<label class="tp-field'+(wide?" tp-wide":"")+'">'+label+'<textarea name="'+name+'" maxlength="1000" placeholder="'+(placeholder||"")+'">'+esc(value||"")+'</textarea></label>';};
