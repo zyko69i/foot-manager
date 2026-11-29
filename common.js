@@ -3,6 +3,7 @@
   const CATS = []; for (let a = 6; a <= 18; a++) CATS.push("U" + a);
   const TEAM_NAMES = Array.from({length:6},(_,i)=>"Équipe "+(i+1));
   const TEAM_LIMIT = 20;
+  const TEAM_OPTIONS = ["Toutes les équipes", ...TEAM_NAMES];
   const STAT = ["Actif","Blessé","Suspendu"], POS = ["Gardien","Défenseur","Milieu","Attaquant","Non défini"], COMP = ["Championnat","Coupe","Amical","Tournoi"];
   const DOCS = ["Licence","Certificat médical","Autorisation parentale","Règlement signé"], MAX_CONVOC = 14, DEF_CLUB = "MIMOUNI Soccer Stats";
   const DAYS = ["Lundi","Mardi","Mercredi","Jeudi","Vendredi","Samedi","Dimanche"], ROLES = ["Président","Entraîneur","Responsable catégorie","Secrétaire","Trésorier","Médecin","Mairie","Urgence","Autre"];
@@ -47,10 +48,10 @@
 
   // ---------- Données : nettoyage, migration, valeurs de départ ----------
   const cleanP = (p, i) => ({ id: Number.isInteger(p.id) ? p.id : i, cat: CATS.includes(p.cat) ? p.cat : "U6", team: TEAM_NAMES.includes(p.team) ? p.team : "", name: sp(p.name).slice(0, 60) || "Joueur", status: STAT.includes(p.status) ? p.status : "Actif", pos: POS.includes(p.pos) ? p.pos : "Non défini", num: p.num >= 1 && p.num <= 99 ? Math.trunc(p.num) : null, g: int(p.g, 999), a: int(p.a, 999), m: int(p.m, 9999), y: int(p.y, 99), r: int(p.r, 99) });
-  const cleanM = (m, i) => { const ok = m.sf != null && m.sf !== "" && m.sa != null && m.sa !== ""; return { id: Number.isInteger(m.id) ? m.id : i, date: validDate(m.date) ? m.date : today(), time: /^\d{2}:\d{2}$/.test(m.time || "") ? m.time : "", cat: CATS.includes(m.cat) ? m.cat : "U13", team: TEAM_NAMES.includes(m.team) ? m.team : "Équipe 1", opp: sp(m.opp).slice(0, 60) || "Adversaire", home: m.home !== false, comp: COMP.includes(m.comp) ? m.comp : "Championnat", sf: ok ? int(m.sf, 99) : null, sa: ok ? int(m.sa, 99) : null }; };
+  const cleanM = (m, i) => { const ok = m.sf != null && m.sf !== "" && m.sa != null && m.sa !== ""; return { id: Number.isInteger(m.id) ? m.id : i, date: validDate(m.date) ? m.date : today(), time: /^\d{2}:\d{2}$/.test(m.time || "") ? m.time : "", cat: CATS.includes(m.cat) ? m.cat : "U13", team: TEAM_OPTIONS.includes(m.team) ? m.team : "Toutes les équipes", opp: sp(m.opp).slice(0, 60) || "Adversaire", home: m.home !== false, comp: COMP.includes(m.comp) ? m.comp : "Championnat", sf: ok ? int(m.sf, 99) : null, sa: ok ? int(m.sa, 99) : null }; };
   const hm = s => /^\d{2}:\d{2}$/.test(s || "") ? +s.slice(0, 2) * 60 + +s.slice(3) : null;
   const fm = m => String(Math.floor(m / 60)).padStart(2, "0") + ":" + String(m % 60).padStart(2, "0");
-  const cleanT = (t, i) => ({ id: Number.isInteger(t.id) ? t.id : i, day: DAYS.includes(t.day) ? t.day : "Lundi", time: hm(t.time) === null ? "18:00" : t.time, dur: Math.min(Math.max(int(t.dur, 300), 15), 300), venue: VENUES.some(v => v.n === t.venue) ? t.venue : VENUES[0].n, cat: CATS.includes(t.cat) ? t.cat : "U6", team: TEAM_NAMES.includes(t.team) ? t.team : "Équipe 1" });
+  const cleanT = (t, i) => ({ id: Number.isInteger(t.id) ? t.id : i, day: DAYS.includes(t.day) ? t.day : "Lundi", time: hm(t.time) === null ? "18:00" : t.time, dur: Math.min(Math.max(int(t.dur, 300), 15), 300), venue: VENUES.some(v => v.n === t.venue) ? t.venue : VENUES[0].n, cat: CATS.includes(t.cat) ? t.cat : "U6", team: TEAM_OPTIONS.includes(t.team) ? t.team : "Toutes les équipes" });
   const cleanC = (c, i) => ({ id: Number.isInteger(c.id) ? c.id : i, name: sp(c.name).slice(0, 60) || "Contact", role: ROLES.includes(c.role) ? c.role : "Autre", cat: CATS.includes(c.cat) ? c.cat : "", phone: PH.test(sp(c.phone)) ? sp(c.phone) : "", email: EM.test(sp(c.email)) ? sp(c.email).slice(0, 80) : "" });
   const seedContacts = () => [{ id: 0, name: "SAMU", role: "Urgence", cat: "", phone: "15", email: "" }, { id: 1, name: "Pompiers", role: "Urgence", cat: "", phone: "18", email: "" }, { id: 2, name: "Numéro d'urgence européen", role: "Urgence", cat: "", phone: "112", email: "" }];
   function fillNums(list) { CATS.forEach(c => { const used = new Set(list.filter(p => p.cat === c && p.num).map(p => p.num)); list.filter(p => p.cat === c && !p.num).forEach(p => { let n = 1; while (used.has(n)) n++; p.num = n; used.add(n); }); }); }
@@ -119,8 +120,8 @@
     const count=P.filter(p=>p!==cur&&p.cat===o.cat&&p.team===o.team).length;if(count>=TEAM_LIMIT)return o.team+" est déjà complète (20 joueurs maximum).";
     const nu = P.find(p => p !== cur && p.cat === o.cat && p.team===o.team && p.num === +o.num); return nu ? "Le n° " + o.num + " est déjà pris par " + nu.name + " dans " + o.team + "." : "";
   };
-  const MF = [{ n: "date", l: "Date", t: "date", r: 1 }, { n: "time", l: "Heure (facultatif)", t: "time" }, { n: "cat", l: "Catégorie", t: "select", o: CATS }, { n: "team", l: "Équipe", t: "select", o: TEAM_NAMES }, { n: "comp", l: "Compétition", t: "select", o: COMP }, { n: "opp", l: "Adversaire", t: "text", r: 1, w: 1 }, { n: "home", l: "Lieu", t: "select", o: ["Domicile", "Extérieur"] }, { n: "sf", l: "Nos buts (vide si à jouer)", t: "number", x: 99 }, { n: "sa", l: "Buts adverses", t: "number", x: 99 }];
-  const ml = o => ({ date: o.date, time: o.time || "", cat: o.cat, team: TEAM_NAMES.includes(o.team)?o.team:"Équipe 1", comp: o.comp, opp: sp(o.opp), home: o.home === "Domicile", sf: o.sf === "" ? null : int(o.sf, 99), sa: o.sa === "" ? null : int(o.sa, 99) });
+  const MF = [{ n: "date", l: "Date", t: "date", r: 1 }, { n: "time", l: "Heure (facultatif)", t: "time" }, { n: "cat", l: "Catégorie", t: "select", o: CATS }, { n: "team", l: "Équipe", t: "select", o: TEAM_OPTIONS }, { n: "comp", l: "Compétition", t: "select", o: COMP }, { n: "opp", l: "Adversaire", t: "text", r: 1, w: 1 }, { n: "home", l: "Lieu", t: "select", o: ["Domicile", "Extérieur"] }, { n: "sf", l: "Nos buts (vide si à jouer)", t: "number", x: 99 }, { n: "sa", l: "Buts adverses", t: "number", x: 99 }];
+  const ml = o => ({ date: o.date, time: o.time || "", cat: o.cat, team: TEAM_OPTIONS.includes(o.team)?o.team:"Équipe 1", comp: o.comp, opp: sp(o.opp), home: o.home === "Domicile", sf: o.sf === "" ? null : int(o.sf, 99), sa: o.sa === "" ? null : int(o.sa, 99) });
   const vM = cur => o => {
     if (!validDate(o.date)) return "Date invalide."; if (!norm(o.opp)) return "L'adversaire est obligatoire.";
     if ((o.sf === "") !== (o.sa === "")) return "Renseigne les deux scores, ou laisse-les vides.";
@@ -401,7 +402,7 @@ ${sec("Derniers résultats", "matchs.html", last.length ? tbl(["Date", "Cat.", "
       const draw = () => {
         const pd = M.filter(done), c = r => pd.filter(m => res(m) === r).length, t = today();
         $("sum").textContent = pd.length + " joué" + (pd.length > 1 ? "s" : "") + " : " + c("V") + " victoire(s), " + c("N") + " nul(s), " + c("D") + " défaite(s) · " + pd.reduce((s, m) => s + m.sf, 0) + " buts marqués, " + pd.reduce((s, m) => s + m.sa, 0) + " encaissés";
-        $("tbl").innerHTML = M.length ? tbl(["Date", "Cat.", "Équipe", "Adversaire", "Compétition", "Lieu", "Score", ""], [...M].sort((a, b) => (b.date + b.time).localeCompare(a.date + a.time)).map(m => `<tr class="match-row" data-match-id="${m.id}" tabindex="0" role="button"><td>${fdate(m.date)}${m.time ? " " + m.time : ""}</td><td>${m.cat}</td><td>${esc(m.opp)}</td><td>${m.comp}</td><td>${m.home ? "Domicile" : "Extérieur"}</td><td>${done(m) ? `${m.sf} - ${m.sa} ${bd(RB[res(m)]).replace(RB[res(m)] + "</span>", res(m) + "</span>")}` : m.date < t ? "Score à saisir" : "À jouer"}</td><td class="act"><button type="button" class="lnk" data-e="${m.id}">Modifier</button><button type="button" class="lnk del" data-d="${m.id}">Supprimer</button></td></tr>`).join("")) : `<p class="note">Aucun match. Ajoute le premier avec le bouton ci-dessus.</p>`;
+        $("tbl").innerHTML = M.length ? tbl(["Date", "Cat.", "Équipe", "Adversaire", "Compétition", "Lieu", "Score", ""], [...M].sort((a, b) => (b.date + b.time).localeCompare(a.date + a.time)).map(m => `<tr class="match-row" data-match-id="${m.id}" tabindex="0" role="button"><td>${fdate(m.date)}${m.time ? " " + m.time : ""}</td><td>${m.cat}</td><td>${esc(m.team)}</td><td>${esc(m.opp)}</td><td>${m.comp}</td><td>${m.home ? "Domicile" : "Extérieur"}</td><td>${done(m) ? `${m.sf} - ${m.sa} ${bd(RB[res(m)]).replace(RB[res(m)] + "</span>", res(m) + "</span>")}` : m.date < t ? "Score à saisir" : "À jouer"}</td><td class="act"><button type="button" class="lnk" data-e="${m.id}">Modifier</button><button type="button" class="lnk del" data-d="${m.id}">Supprimer</button></td></tr>`).join("")) : `<p class="note">Aucun match. Ajoute le premier avec le bouton ci-dessus.</p>`;
       };
       $("add").addEventListener("click", () => dialog("Ajouter un match", MF, { date: today(), time: "", cat: "U13", team: "Équipe 1", comp: "Championnat", home: "Domicile", sf: "", sa: "" }, vM(null), o => { M.push({ id: nextId(M), ...ml(o) }); saveM(); draw(); toast("Match ajouté."); }));
       $("tbl").addEventListener("click", e => {
@@ -636,10 +637,10 @@ ${sec("Derniers résultats", "matchs.html", last.length ? tbl(["Date", "Cat.", "
       draw();
     },
     terrains() {
-      const TF = [{ n: "day", l: "Jour", t: "select", o: DAYS }, { n: "time", l: "Heure de début", t: "time", r: 1 }, { n: "dur", l: "Durée (min)", t: "number", mn: 15, x: 300, r: 1 }, { n: "cat", l: "Catégorie", t: "select", o: CATS }, { n: "venue", l: "Installation", t: "select", o: VENUES.map(v => v.n), w: 1 }];
+      const TF = [{ n: "day", l: "Jour", t: "select", o: DAYS }, { n: "time", l: "Heure de début", t: "time", r: 1 }, { n: "dur", l: "Durée (min)", t: "number", mn: 15, x: 300, r: 1 }, { n: "cat", l: "Catégorie", t: "select", o: CATS }, { n: "team", l: "Équipe", t: "select", o: TEAM_OPTIONS }, { n: "venue", l: "Installation", t: "select", o: VENUES.map(v => v.n), w: 1 }];
       const gym = v => v === "Gymnase", u = (c, v) => gym(v) ? 6 : 6 / SPLIT(c), end = t => hm(t.time) + t.dur;
       const place = t => gym(t.venue) ? "Salle entière" : SPLIT(t.cat) === 1 ? "Terrain entier" : "1/" + SPLIT(t.cat) + " de terrain";
-      const pt = o => ({ day: o.day, time: o.time, dur: Math.min(Math.max(int(o.dur, 300), 15), 300), cat: o.cat, venue: o.venue });
+      const pt = o => ({ day: o.day, time: o.time, dur: Math.min(Math.max(int(o.dur, 300), 15), 300), cat: o.cat, team: TEAM_OPTIONS.includes(o.team)?o.team:"Équipe 1", venue: o.venue });
       const vT = cur => o => {
         const s = hm(o.time); if (s === null) return "Heure invalide.";
         const e = s + Math.min(Math.max(int(o.dur, 300), 15), 300); if (e > 1440) return "L'entraînement doit se terminer avant minuit.";
@@ -656,10 +657,10 @@ ${sec("Derniers résultats", "matchs.html", last.length ? tbl(["Date", "Cat.", "
       const draw = () => {
         const L = T.filter(t => $("fv").value === "Toutes" || t.venue === $("fv").value).sort((a, b) => DAYS.indexOf(a.day) - DAYS.indexOf(b.day) || a.time.localeCompare(b.time) || a.venue.localeCompare(b.venue));
         $("count").textContent = L.length + " entraînement" + (L.length > 1 ? "s" : "");
-        $("tbl").innerHTML = L.length ? tbl(["Jour", "Horaire", "Cat.", "Installation", "Place", ""], L.map(t => `<tr class="training-row" data-training-id="${t.id}" tabindex="0" role="button"><td>${t.day}</td><td>${t.time}–${fm(end(t))}</td><td>${t.cat}</td><td>${t.venue}</td><td>${place(t)}</td><td class="act"><button type="button" class="lnk" data-e="${t.id}">Modifier</button><button type="button" class="lnk del" data-d="${t.id}">Supprimer</button></td></tr>`).join("")) : `<p class="note">Aucun entraînement planifié. Ajoute le premier avec le bouton ci-dessus.</p>`;
+        $("tbl").innerHTML = L.length ? tbl(["Jour", "Horaire", "Cat.", "Équipe", "Installation", "Place", ""], L.map(t => `<tr class="training-row" data-training-id="${t.id}" tabindex="0" role="button"><td>${t.day}</td><td>${t.time}–${fm(end(t))}</td><td>${t.cat}</td><td>${esc(t.team)}</td><td>${t.venue}</td><td>${place(t)}</td><td class="act"><button type="button" class="lnk" data-e="${t.id}">Modifier</button><button type="button" class="lnk del" data-d="${t.id}">Supprimer</button></td></tr>`).join("")) : `<p class="note">Aucun entraînement planifié. Ajoute le premier avec le bouton ci-dessus.</p>`;
       };
       $("fv").addEventListener("change", draw);
-      $("add").addEventListener("click", () => dialog("Ajouter un entraînement", TF, { day: "Lundi", time: "18:00", dur: 90, cat: "U13", venue: VENUES[0].n }, vT(null), o => { T.push({ id: nextId(T), ...pt(o) }); saveT(); draw(); toast("Entraînement ajouté."); }));
+      $("add").addEventListener("click", () => dialog("Ajouter un entraînement", TF, { day: "Lundi", time: "18:00", dur: 90, cat: "U13", team: "Équipe 1", venue: VENUES[0].n }, vT(null), o => { T.push({ id: nextId(T), ...pt(o) }); saveT(); draw(); toast("Entraînement ajouté."); }));
       $("tbl").addEventListener("click", e => {
         const row=e.target.closest("tr[data-training-id]"); if(row&&!e.target.closest("button,a,input,select")){const prep=row.querySelector("[data-plan]");if(prep){prep.click();return;}}
         const b = e.target.closest("button"); if (!b) return;
