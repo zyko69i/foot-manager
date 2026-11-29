@@ -150,7 +150,8 @@
         keys.forEach(k=>nativeSet.call(localStorage,"fm-backup-"+oldClub+"-"+k,localStorage.getItem(k)));
         keys.forEach(k=>nativeRemove.call(localStorage,k));
       }
-      const changed=await refreshShared();
+      let changed=await refreshShared();
+      if(profile.role==="coach")["contacts","docs","documentFiles"].forEach(k=>{if(localStorage.getItem(k)!==null){nativeRemove.call(localStorage,k);changed=true;}});
       nativeSet.call(localStorage,"fm-cloud-club",profile.club_id);
       nativeSet.call(localStorage,"fm-cloud-role",profile.role);
       nativeSet.call(localStorage,"fm-cloud-categories",JSON.stringify(assignedCategories));
