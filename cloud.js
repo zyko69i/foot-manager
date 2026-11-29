@@ -159,7 +159,7 @@
       nativeSet.call(localStorage,"fm-cloud-role",profile.role);
       nativeSet.call(localStorage,"fm-cloud-categories",JSON.stringify(assignedCategories));
       ready=true;
-      status("Connecté · "+profile.full_name+" · "+({admin:"Administrateur",secretary:"Secrétariat",coach:"Entraîneur"}[profile.role]||profile.role));
+      status("Connecté · "+profile.full_name+" · "+({admin:"Web Master",secretary:"Secrétariat",coach:"Entraîneur"}[profile.role]||profile.role));
       if(profile.role==="admin"&&(await client.from("club_shared_data").select("data_key",{count:"exact",head:true}).eq("club_id",profile.club_id)).count===0)await syncAll();
       if(channel)client.removeChannel(channel);
       channel=client.channel("foot-manager-club-"+profile.club_id)
@@ -214,7 +214,7 @@
     const style=document.createElement("style");
     style.textContent=`
       #fm-cloud-open{position:fixed;right:14px;bottom:48px;z-index:110;border:0;border-radius:999px;padding:10px 15px;background:#102b46;color:#fff;font:650 13px system-ui;box-shadow:0 5px 18px #102b4640;cursor:pointer}
-      #fm-cloud-dialog{width:min(470px,calc(100vw - 28px));max-height:88vh;overflow:auto;border:0;border-radius:20px;padding:22px;box-shadow:0 20px 70px #0005;color:#183247}#fm-cloud-dialog[open]{position:fixed;inset:0;width:100vw;height:100dvh;max-width:none;max-height:none;margin:0;border-radius:0;padding:24px;display:flex;flex-direction:column;justify-content:center;align-items:center;background:radial-gradient(circle at 85% 12%,#1d6b99 0,transparent 35%),linear-gradient(135deg,#102b46,#0b1c2d)}#fm-cloud-dialog[open]>*{width:min(470px,100%);margin-left:auto;margin-right:auto}#fm-cloud-dialog[open] h2{color:#102b46}#fm-cloud-dialog[open]>p{color:#607080}#fm-cloud-dialog[open] #fm-cloud-status{color:#1769a0}#fm-cloud-dialog[open] #fm-cloud-status[data-error="1"]{color:#b3261e}
+      #fm-cloud-dialog{width:min(470px,calc(100vw - 28px));max-height:88vh;overflow:auto;border:0;border-radius:20px;padding:22px;box-shadow:0 20px 70px #0005;color:#183247}#fm-cloud-dialog[open]{position:fixed;inset:0;width:100vw;height:100dvh;max-width:none;max-height:none;margin:0;border-radius:0;padding:24px;display:flex;flex-direction:column;justify-content:center;align-items:center;background:radial-gradient(circle at 85% 12%,#1d6b99 0,transparent 35%),linear-gradient(135deg,#102b46,#0b1c2d)}#fm-cloud-dialog[open]>*{width:min(470px,100%);margin-left:auto;margin-right:auto}#fm-cloud-dialog[open] h2,#fm-cloud-dialog[open] h3{color:#fff}#fm-cloud-dialog[open]>p{color:#d7e8f4}#fm-cloud-dialog[open] label{color:#e8f3fa}#fm-cloud-dialog[open] .fm-note{color:#c6d9e8}#fm-cloud-dialog[open] #fm-cloud-user{color:#fff}#fm-cloud-dialog[open] #fm-cloud-status{color:#9be5ff}#fm-cloud-dialog[open] #fm-cloud-status[data-error="1"]{color:#ffb5b5}
       #fm-cloud-dialog::backdrop{background:#102b4680;backdrop-filter:blur(3px)}
       #fm-cloud-dialog h2{margin:0 0 8px;font-size:21px}#fm-cloud-dialog p{font-size:13px;line-height:1.5;color:#607080}
       #fm-cloud-dialog label{display:block;font-size:13px;margin:12px 0 5px}#fm-cloud-dialog input{width:100%;box-sizing:border-box;padding:12px;border:1px solid #d5e0e8;border-radius:10px;font:inherit}
