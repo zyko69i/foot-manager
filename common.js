@@ -816,6 +816,6 @@ ${sec("Derniers résultats", "matchs.html", last.length ? tbl(["Date", "Cat.", "
   window.addEventListener("online", updateStatus); window.addEventListener("offline", updateStatus);
   // Mise en cache pour utilisation hors connexion (PWA)
   if ("serviceWorker" in navigator && location.protocol === "https:") {
-    window.addEventListener("load", () => navigator.serviceWorker.register("./service-worker.js").catch(() => {}), { once: true });
+    window.addEventListener("load", () => { navigator.serviceWorker.getRegistrations().then(regs => Promise.all(regs.filter(reg => [reg.active, reg.waiting, reg.installing].some(worker => worker && new URL(worker.scriptURL).pathname.endsWith("/sw.js"))).map(reg => reg.unregister()))).then(() => navigator.serviceWorker.register("./service-worker.js")).catch(() => {}); }, { once: true });
   }
 })();
