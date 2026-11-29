@@ -86,3 +86,63 @@ button, .btn, .lnk, nav a { touch-action: manipulation; }
 .guide-icon{flex:0 0 30px;width:30px;height:30px;display:grid;place-items:center;border-radius:10px;background:#e0f3fb;color:#1689b8;font-size:17px}
 .guide-copy{min-width:0}.guide-copy strong{display:block;font-size:14px;color:#183d5b;margin:1px 0 3px}.guide-copy p{font-size:13px;line-height:1.5;color:#4e6574}.guide-copy small{display:block;margin-top:5px;font-size:12px;line-height:1.45;color:#1680a9}
 @media(max-width:640px){.guide{padding:12px;gap:10px;margin-bottom:18px}.guide-icon{width:28px;height:28px;flex-basis:28px}}
+
+
+/* FOOT MANAGER — système visuel partagé */
+:root{
+  --fm-navy:#102b46;--fm-blue:#1769a0;--fm-cyan:#2FAEE0;
+  --fm-bg:#f3f7fb;--fm-surface:#fff;--fm-line:#dfe8f0;
+  --fm-text:#172b3d;--fm-muted:#647789;
+  --fm-green:#16834a;--fm-green-bg:#e8f8ef;
+  --fm-amber:#a96908;--fm-amber-bg:#fff5df;
+  --fm-red:#bd4552;--fm-red-bg:#fff0f1;
+  --fm-purple:#7652b5;--fm-purple-bg:#f3edff;
+  --fm-teal:#078b91;--fm-teal-bg:#e5f8f7;
+  --fm-shadow:0 6px 20px rgba(16,43,70,.07);
+}
+body{background:var(--fm-bg);color:var(--fm-text)}
+header{background:var(--fm-navy);color:#fff;border-bottom:0;box-shadow:0 3px 14px rgba(16,43,70,.12)}
+.logo,.nav-header span{color:var(--fm-cyan)}
+.floating-burger{color:var(--fm-blue);border-color:var(--fm-line)}
+nav{background:var(--fm-navy);box-shadow:8px 0 30px rgba(8,25,42,.2)}
+.nav-header{border-color:rgba(255,255,255,.13)}
+nav a{color:#dce8f2}
+nav a:hover,nav a.active{background:rgba(47,174,224,.15);color:#71d5ff;border-left:3px solid var(--fm-cyan);padding-left:25px}
+main{max-width:1120px}
+h1{color:var(--fm-navy);font-weight:800;letter-spacing:-.025em}
+h2{color:var(--fm-navy);font-weight:750}
+.stat,.row,.tw,.card,.panel,.tile,.kpi{box-shadow:var(--fm-shadow)}
+.stat,.row,.tw{border-color:var(--fm-line)}
+.stat{border-radius:18px}
+.stat .num{color:var(--fm-blue)}
+.tw{border-radius:16px;background:var(--fm-surface)}
+table{border-collapse:separate;border-spacing:0}
+th{background:#edf3f8;color:#496174;font-size:12px;font-weight:750;text-transform:uppercase;letter-spacing:.045em}
+td{color:#263d50}
+tbody tr:nth-child(even) td{background:#f8fbfd}
+tbody tr:hover td{background:#eaf5fc}
+tr:last-child td{border-bottom:0}
+.badge{display:inline-flex;align-items:center;gap:5px;border-radius:999px;padding:5px 11px;font-size:12px;font-weight:750;background:var(--fm-green-bg);color:var(--fm-green);white-space:nowrap}
+.badge.Actif,.badge.V,.badge.present,.badge.Present,.badge.ok{background:var(--fm-green-bg);color:var(--fm-green)}
+.badge.Blessé,.badge.D,.badge.absent,.badge.Absent,.badge.del{background:var(--fm-red-bg);color:var(--fm-red)}
+.badge.Suspendu,.badge.retard,.badge.Retard,.badge.warning{background:var(--fm-amber-bg);color:var(--fm-amber)}
+.badge.N,.badge.excuse,.badge.Excusé,.badge.info{background:#e8f2ff;color:var(--fm-blue)}
+.btn{background:var(--fm-blue);border-radius:11px;box-shadow:0 4px 10px rgba(23,105,160,.14);transition:transform .15s,filter .15s}
+.btn:hover{filter:brightness(1.08);transform:translateY(-1px)}
+.btn.alt{background:#fff;color:var(--fm-blue);border-color:#b9d8eb}
+.lnk{color:var(--fm-blue);font-weight:650}
+.lnk.del{color:var(--fm-red)}
+input,select,textarea{border-color:#cbd8e3!important;border-radius:10px!important;color:var(--fm-text)}
+input:focus,select:focus,textarea:focus{outline:3px solid rgba(47,174,224,.18);border-color:var(--fm-cyan)!important}
+.guide{background:linear-gradient(110deg,#eaf5fc,#f8fbfd);border-color:#d3e7f3;border-left-color:var(--fm-cyan)}
+.guide-icon{background:#d9f1fb;color:var(--fm-blue)}
+/* Couleurs constantes des familles de données */
+.color-blue{--tag:#1769a0;--tag-bg:#e8f2ff}
+.color-green{--tag:#16834a;--tag-bg:#e8f8ef}
+.color-orange{--tag:#a96908;--tag-bg:#fff5df}
+.color-red{--tag:#bd4552;--tag-bg:#fff0f1}
+.color-purple{--tag:#7652b5;--tag-bg:#f3edff}
+.color-teal{--tag:#078b91;--tag-bg:#e5f8f7}
+.color-tag{display:inline-flex;align-items:center;padding:5px 10px;border-radius:999px;background:var(--tag-bg);color:var(--tag);font-size:12px;font-weight:750}
+.kpi{border-radius:18px}
+@media(max-width:640px){main{padding-top:24px}.tw{border-radius:13px}th,td{padding:10px 11px}}
