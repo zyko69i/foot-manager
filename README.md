@@ -31,19 +31,5 @@ Depuis Terrains et entraînements, le bouton « Préparer séance » ouvre une f
 Chaque préparation de séance permet de ventiler le temps réellement consacré à 15 caractéristiques physiques, techniques, tactiques et mentales, par pas de 15 minutes (15, 30, 45, 60 minutes, etc.). Chaque ventilation est historisée par date afin de conserver les séances successives d'un même créneau. Le tableau de bord propose un filtre par catégorie, les volumes et leur répartition sur 7, 30 ou 90 jours, ou sur tout l'historique, ainsi qu'une vue des huit dernières semaines et des points à examiner (qualités très concentrées, peu représentées ou séances sans ventilation). Les repères de répartition servent à guider l'analyse de l'éducateur ; ils ne mesurent pas la charge physiologique individuelle et ne constituent pas un diagnostic médical ou sportif. L'historique est exportable en CSV et inclus dans les sauvegardes/restaurations JSON.
 
 
-## Synchronisation cloud (Supabase)
-Le projet Supabase indépendant `foot-manager` est hébergé dans la région Paris (eu-west-3). Les données applicatives sont synchronisées par compte dans `public.club_data` (JSONB par clé), avec Row Level Security : chaque compte ne peut lire et modifier que ses propres données. Le bucket privé `player-documents` est créé avec une limite de 20 Mo par fichier et des politiques d'accès par utilisateur.
-
-Au premier lancement après déploiement, ouvrir le bouton « Cloud », créer un compte avec une adresse e-mail et un mot de passe de 8 caractères minimum, puis confirmer l'adresse e-mail si Supabase le demande. La première synchronisation importe les données locales de cet appareil ; lors d'une connexion ultérieure, les données cloud sont restaurées et les nouvelles modifications sont synchronisées automatiquement.
-
-Important : les nouveaux fichiers ajoutés depuis Documents pendant une session Cloud sont envoyés dans le bucket privé puis conservés localement pour le mode hors connexion. Les fichiers ajoutés avant l'activation du cloud restent uniquement dans IndexedDB sur leur appareil : il faut les ajouter à nouveau pour les transférer. Conserver une sauvegarde JSON avant toute première connexion cloud.
-
-## Comptes du club et synchronisation partagée
-Au premier lancement, la fenêtre Cloud propose de créer l'espace du club avec un compte administrateur. Le responsable choisit de conserver les données locales de cet appareil ou de démarrer avec un club vide. Les données du club sont ensuite synchronisées dans un espace partagé Supabase, séparé par club et protégé par RLS. L'administrateur peut inviter des comptes depuis « Comptes & accès » :
-- **Administrateur** : gestion complète du club et des accès.
-- **Secrétariat** : gestion des informations administratives et accès à toutes les catégories.
-- **Entraîneur** : accès limité aux catégories qui lui sont affectées. Les données synchronisées des catégories sont isolées côté base de données.
-Les invitations sont envoyées par e-mail ; chaque collaborateur définit son propre mot de passe. Aucun mot de passe n'est partagé par le club.
-
 ## Équipes et sous-groupes
 Chaque catégorie U6 à U18 peut être répartie en six sous-groupes maximum : Équipe 1 à Équipe 6. Chaque équipe est limitée à **20 joueurs**. L'affectation est choisie dans la fiche joueur et réutilisée dans les feuilles de match, les convocations, l'appel des présences et la planification des entraînements. Les anciennes rencontres et séances sans équipe restent visibles en « Toutes les équipes ». Les anciens joueurs sans équipe sont répartis automatiquement dans les premières équipes disponibles.
