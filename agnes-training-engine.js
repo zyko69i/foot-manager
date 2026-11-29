@@ -63,7 +63,8 @@ note.textContent="Contexte : "+t.cat+" · "+t.team+" · "+count+" joueur(s) pris
 results.querySelectorAll("[data-agnes-use]").forEach(function(b){b.addEventListener("click",function(){
 var x=CATALOG.find(function(v){return v.id===b.dataset.agnesUse;});if(!x)return;
 function set(name,value){var el=d.querySelector('[name="'+name+'"]');if(el)el.value=value;}
-var duration=Number(t.dur)||90,warm=Math.max(3,Math.round(duration*.15)),game=Math.max(3,Math.round(duration*.2)),cool=Math.max(2,Math.round(duration*.08)),main=Math.max(1,duration-warm-game-cool);
+var duration=Number(t.dur)||90,warm=Math.round(duration*.15),main=Math.round(duration*.55),game=Math.round(duration*.2),cool=duration-warm-main-game;
+set("warmMin",String(warm));set("mainMin",String(main));set("gameMin",String(game));set("coolMin",String(cool));
 set("objective",x.objective);set("intensity",x.intensity);
 set("warm","Mise en route progressive avec ballon : conduite libre, mobilité dynamique et changements de direction. Durée indicative : "+warm+" min.");
 set("main","["+x.title+"]\n"+x.main+"\n\nDurée indicative : "+main+" min. Adapter les dimensions, les rotations et les consignes à la réussite du groupe.");
