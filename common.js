@@ -791,7 +791,7 @@ ${sec("Derniers résultats", "matchs.html", last.length ? tbl(["Date", "Cat.", "
         if (seed.global.coaches) store.set("coaches", seed.global.coaches);
         $("msg").textContent = "Données de démonstration restaurées. Synchronisation Cloud en cours…";
         resetButton.disabled = true;
-        setTimeout(() => location.reload(), 1200);
+        setTimeout(() => location.reload(), 2200);
       });
     },
     export() {
