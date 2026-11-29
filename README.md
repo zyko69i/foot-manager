@@ -46,4 +46,4 @@ Au premier lancement, la fenêtre Cloud propose de créer l'espace du club avec 
 Les invitations sont envoyées par e-mail ; chaque collaborateur définit son propre mot de passe. Aucun mot de passe n'est partagé par le club.
 
 ## Équipes et sous-groupes
-Chaque catégorie U6 à U18 peut être répartie en six sous-groupes maximum : Équipe 1 à Équipe 6. Chaque équipe est limitée à **20 joueurs**. L'affectation est choisie dans la fiche joueur ; les anciens joueurs sans équipe sont répartis automatiquement dans les premières équipes disponibles.
+Chaque catégorie U6 à U18 peut être répartie en six sous-groupes maximum : Équipe 1 à Équipe 6. Chaque équipe est limitée à **20 joueurs**. L'affectation est choisie dans la fiche joueur et réutilisée dans les feuilles de match, les convocations, l'appel des présences et la planification des entraînements. Les anciennes rencontres et séances sans équipe restent visibles en « Toutes les équipes ». Les anciens joueurs sans équipe sont répartis automatiquement dans les premières équipes disponibles.
