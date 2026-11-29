@@ -247,7 +247,7 @@
         <label for="fm-cloud-password">Mot de passe (8 caractères minimum)</label><input id="fm-cloud-password" type="password" minlength="8" autocomplete="current-password" required>
         <div class="fm-actions"><button type="submit">Se connecter</button><button type="button" class="secondary" id="fm-cloud-create">Créer l’espace du club</button></div>
       </form>
-      <form id="fm-cloud-setup">
+      <form id="fm-cloud-setup" hidden>
         <h3>Créer mon compte administrateur</h3><p>Choisis ton adresse e-mail et ton propre mot de passe. Ce sera ton accès Web Master.</p><label for="fm-cloud-owner">Nom du responsable</label><input id="fm-cloud-owner" required maxlength="120">
         <label for="fm-cloud-club">Nom du club</label><input id="fm-cloud-club" required maxlength="120" value="MIMOUNI Soccer Stats">
         <label for="fm-cloud-signup-email">Adresse e-mail</label><input id="fm-cloud-signup-email" type="email" autocomplete="email" required><label for="fm-cloud-signup-password">Choisis ton mot de passe (8 caractères minimum)</label><input id="fm-cloud-signup-password" type="password" minlength="8" autocomplete="new-password" required><label style="display:flex;align-items:flex-start;gap:9px;margin-top:14px"><input id="fm-cloud-keep" type="checkbox" checked style="width:auto;margin-top:2px"> Conserver les données déjà présentes sur cet appareil</label><p class="fm-note">Décoche cette case pour créer un club vide. Les données locales seront remplacées seulement après validation du compte.</p>
@@ -286,7 +286,13 @@
         return;
       }
       const {data,error}=await client.auth.signUp({email,password,options:{emailRedirectTo:"https://foot-manager.onrender.com/",data:{full_name}}});
-      if(error){status(error.message,true);return;}
+      if(error){
+        const msg=String(error.message||"");
+        if(error.status===429||/rate.?limit|too many requests|quota/i.test(msg)){
+          status("Limite temporaire de créations de comptes atteinte chez Supabase. Ne recrée pas le compte : reviens à « J’ai déjà un compte » et connecte-toi avec l’adresse existante. Réessaie la création plus tard si nécessaire.",true);
+        }else status(msg,true);
+        return;
+      }
       nativeSet.call(localStorage,"fm-pending-club-setup",JSON.stringify({full_name,club_name,empty}));
       if(data.session&&data.user){user=data.user;try{if(empty)clearLocalClubData(club_name);await bootstrapClub(full_name,club_name);nativeRemove.call(localStorage,"fm-pending-club-setup");await hydrate(data.user);}catch(err){status(err.message,true);}}
       else status("Compte créé. Confirme ton adresse e-mail, puis reconnecte-toi : la création du club se terminera automatiquement.");
@@ -307,8 +313,13 @@
     if(error){status("Connexion cloud indisponible : "+error.message,true);return;}
     if(data.session)await hydrate(data.session.user);
     else{
-      status("Connexion obligatoire pour accéder aux données du club.");
-      const d=document.getElementById("fm-cloud-dialog");if(d&&!d.open)d.showModal();
+      status("Connecte-toi avec le compte Web Master déjà créé. Ne crée pas un deuxième compte.");
+      const d=document.getElementById("fm-cloud-dialog");
+      if(d){
+        d.querySelector("#fm-cloud-form").hidden=false;
+        d.querySelector("#fm-cloud-setup").hidden=true;
+        if(!d.open)d.showModal();
+      }
     }
     window.addEventListener("online",()=>syncAll().catch(e=>status(e.message,true)));
   }
