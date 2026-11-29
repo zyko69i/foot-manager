@@ -178,14 +178,14 @@
     finally{hydrating=false;}
   }
   async function inviteStaff(payload){
-    if(!ready||profile?.role!=="admin")throw new Error("Seul l’administrateur peut créer des comptes.");
+    if(!ready||profile?.role!=="admin")throw new Error("Seul le Web Master peut créer des comptes.");
     const {data,error}=await client.functions.invoke("invite-club-user",{body:{action:"create",...payload}});
     if(error)throw error;
     if(data?.error)throw new Error(data.error);
     return data;
   }
   async function listStaff(){
-    if(!ready||profile?.role!=="admin")throw new Error("Accès réservé à l’administrateur.");
+    if(!ready||profile?.role!=="admin")throw new Error("Accès réservé au Web Master.");
     const {data,error}=await client.functions.invoke("invite-club-user",{body:{action:"list"}});
     if(error)throw error;if(data?.error)throw new Error(data.error);return data.staff||[];
   }
@@ -242,12 +242,13 @@
         <h3>Finaliser la création du club</h3><label for="fm-cloud-owner">Nom du responsable</label><input id="fm-cloud-owner" required maxlength="120">
         <label for="fm-cloud-club">Nom du club</label><input id="fm-cloud-club" required maxlength="120" value="MIMOUNI Soccer Stats">
         <label style="display:flex;align-items:flex-start;gap:9px;margin-top:14px"><input id="fm-cloud-keep" type="checkbox" checked style="width:auto;margin-top:2px"> Conserver les données déjà présentes sur cet appareil</label><p class="fm-note">Décoche cette case pour créer un club vide. Les données locales seront remplacées seulement après validation du compte.</p>
-        <div class="fm-actions"><button type="submit">Créer mon espace cloud</button></div>
+        <div class="fm-actions"><button type="submit">Créer mon espace cloud</button><button type="button" class="secondary" id="fm-cloud-back">Retour à la connexion</button></div>
       </form>
       <p id="fm-cloud-status" role="status">Vérification de la connexion…</p>
     `;
     document.body.appendChild(d);
     d.addEventListener("cancel",e=>{if(!ready)e.preventDefault();});
+    d.querySelector("#fm-cloud-back").addEventListener("click",()=>{d.querySelector("#fm-cloud-setup").hidden=true;d.querySelector("#fm-cloud-form").hidden=false;status("Connecte-toi ou finalise la création du club.");});
     d.querySelector("#fm-cloud-sync").addEventListener("click",()=>syncAll().catch(e=>status(e.message,true)));
     d.querySelector("#fm-cloud-out").addEventListener("click",async()=>{
       ready=false;if(channel){await client.removeChannel(channel);channel=null;}
