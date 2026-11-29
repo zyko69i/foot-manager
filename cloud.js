@@ -310,5 +310,5 @@
     createDownloadUrl(path){if(!user||!ready)return Promise.reject(new Error("Connecte-toi au cloud."));return client.storage.from(BUCKET).createSignedUrl(path,60);},
     removeFile(path){if(!user||!ready)return Promise.reject(new Error("Connecte-toi au cloud."));return client.storage.from(BUCKET).remove([path]);}
   };
-  if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",init,{once:true});else init();
+  if(document.readyState==="complete")init();else document.addEventListener("DOMContentLoaded",init,{once:true});
 })();
