@@ -126,7 +126,7 @@
         }
       }
       if(!profile){status("Compte connecté. Termine la création du club dans cette fenêtre.",true);showSetup();return;}
-      if(!profile.active){status("Ce compte a été désactivé par l’administrateur du club.",true);return;}
+      if(!profile.active){status("Ce compte a été désactivé par l’administrateur du club.",true);await client.auth.signOut();return;}
       const {data:allCats,error:catErr}=await client.from("club_categories").select("id,code,label").eq("club_id",profile.club_id).eq("active",true).order("code");
       if(catErr)throw catErr;
       clubCategories=(allCats||[]).map(x=>x.code);
