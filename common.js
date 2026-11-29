@@ -773,10 +773,26 @@ ${sec("Derniers résultats", "matchs.html", last.length ? tbl(["Date", "Cat.", "
       draw();
     },
     parametres() {
-      main.innerHTML = `<h1>Paramètres</h1>${guide("Personnaliser le club","Modifie le nom affiché dans l’application puis enregistre.","Attention : « Réinitialiser les données » remplace les données actuelles par les données d’exemple.")}<label class="field">Nom du club<input type="text" id="club" maxlength="40"></label><button id="save" class="btn" type="button">Enregistrer</button> <button id="reset" class="btn alt" type="button">Réinitialiser les données</button><p id="msg" class="note" role="status"></p>`;
+      main.innerHTML = `<h1>Paramètres</h1>${guide("Personnaliser le club","Modifie le nom affiché dans l’application puis enregistre.","La remise à zéro restaure uniquement le jeu de démonstration sur 10 saisons. Les comptes, les accès et les documents du club sont conservés.")}<label class="field">Nom du club<input type="text" id="club" maxlength="40"></label><button id="save" class="btn" type="button">Enregistrer</button> <button id="reset" class="btn alt" type="button">Réinitialiser les données de test (10 saisons)</button><p id="msg" class="note" role="status"></p>`;
       $("club").value = club;
       $("save").addEventListener("click", () => { const v = sp($("club").value) || DEF_CLUB; if (store.set("club", v)) { $("logo").textContent = v; $("navname").textContent = v; $("msg").textContent = "Enregistré sur cet appareil."; } });
-      $("reset").addEventListener("click", () => { if (confirm("Remplacer tous les joueurs, matchs, présences, convocations et documents par les données d'exemple ?")) { ["players", "matches", "pres", "attendance", "conv", "docs", "trainings", "contacts", "evaluations", "matchDetails", "trainingPlans", "trainingLoad", "trainingLoadHistory", "trainingSessions", "playerJourney", "playerInjuries", "playerGoals"].forEach(k => store.del(k)); loadAll(true); $("msg").textContent = "Données réinitialisées."; } });
+      const resetButton = $("reset");
+      if (localStorage.getItem("fm-cloud-role") !== "admin") resetButton.hidden = true;
+      resetButton.addEventListener("click", () => {
+        const seed = store.get("demoSeed", null);
+        if (!seed || !seed.categories || !seed.global) { $("msg").textContent = "Le jeu de démonstration n’est pas encore chargé depuis le Cloud."; return; }
+        if (!confirm("Restaurer les données fictives sur 10 saisons ? Les joueurs et statistiques de démonstration seront remplacés. Les comptes d’accès, profils Auth, contacts et documents ne seront pas supprimés.")) return;
+        const cats = Object.values(seed.categories);
+        const arrays = ["players","matches","trainings","trainingSessions","trainingLoadHistory"];
+        const maps = ["playerJourney","evaluations","playerGoals","playerInjuries"];
+        arrays.forEach(key => store.set(key, cats.flatMap(group => Array.isArray(group[key]) ? group[key] : [])));
+        maps.forEach(key => store.set(key, Object.assign({}, ...cats.map(group => group[key] && typeof group[key] === "object" ? group[key] : {}))));
+        if (Array.isArray(seed.global.seasonHistory)) store.set("seasonHistory", seed.global.seasonHistory);
+        if (seed.global.coaches) store.set("coaches", seed.global.coaches);
+        $("msg").textContent = "Données de démonstration restaurées. Synchronisation Cloud en cours…";
+        resetButton.disabled = true;
+        setTimeout(() => location.reload(), 1200);
+      });
     },
     export() {
       main.innerHTML = `<h1>Export</h1>${guide("Sauvegarder et récupérer les données","Télécharge un fichier CSV pour ouvrir un tableau dans Excel, ou une sauvegarde JSON pour conserver l’ensemble des données.","Pour restaurer, sélectionne une sauvegarde JSON : elle remplacera les données présentes sur cet appareil.")}<div class="bar"><button id="dp" class="btn" type="button">Joueurs (CSV)</button><button id="dm" class="btn" type="button">Matchs (CSV)</button><button id="dr" class="btn" type="button">Présences (CSV)</button><button id="dt" class="btn" type="button">Entraînements (CSV)</button><button id="dl" class="btn" type="button">Charges par caractéristique (CSV)</button><button id="dc" class="btn" type="button">Contacts (CSV)</button><button id="dj" class="btn alt" type="button">Sauvegarde (JSON)</button></div><h2>Restaurer une sauvegarde</h2><input type="file" id="imp" accept=".json,application/json" aria-label="Fichier de sauvegarde"><p id="msg" class="note" role="status"></p>`;
