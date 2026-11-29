@@ -646,7 +646,7 @@ ${sec("Derniers résultats", "matchs.html", last.length ? tbl(["Date", "Cat.", "
         const s = hm(o.time); if (s === null) return "Heure invalide.";
         const e = s + Math.min(Math.max(int(o.dur, 300), 15), 300); if (e > 1440) return "L'entraînement doit se terminer avant minuit.";
         const ov = t => t !== cur && t.day === o.day && hm(t.time) < e && end(t) > s;
-        const mine = T.find(t => ov(t) && t.cat === o.cat); if (mine) return o.cat + " a déjà un entraînement sur ce créneau (" + mine.venue + ", " + mine.time + ").";
+        const mine = T.find(t => ov(t) && t.cat === o.cat && t.team === o.team); if (mine) return o.cat + " a déjà un entraînement sur ce créneau (" + mine.venue + ", " + mine.time + ").";
         const same = T.filter(t => ov(t) && t.venue === o.venue), pts = [s, ...same.map(t => hm(t.time)).filter(x => x > s && x < e)];
         if (pts.some(p => u(o.cat, o.venue) + same.filter(t => hm(t.time) <= p && end(t) > p).reduce((a, t) => a + u(t.cat, t.venue), 0) > 6)) return o.venue + " est complet sur ce créneau (" + same.map(t => t.cat).join(", ") + ").";
         return "";
