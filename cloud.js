@@ -233,22 +233,22 @@
       <h2>Connexion · Foot Manager</h2>
       <p>Accès sécurisé au club. Connecte-toi avec ton identifiant et ton mot de passe. Le Web Master crée les comptes des entraîneurs et du secrétariat.</p>
       <div id="fm-cloud-account" hidden><div id="fm-cloud-user"></div><div class="fm-actions"><button type="button" id="fm-cloud-sync">Synchroniser maintenant</button><button type="button" class="secondary" id="fm-cloud-out">Déconnexion</button></div><p><a id="fm-cloud-manage" href="comptes.html" hidden>Gérer les comptes du club →</a></p></div>
-      <form id="fm-cloud-form">
+      <form id="fm-cloud-form" hidden>
         <label for="fm-cloud-email">Adresse e-mail</label><input id="fm-cloud-email" type="email" autocomplete="email" required>
         <label for="fm-cloud-password">Mot de passe (8 caractères minimum)</label><input id="fm-cloud-password" type="password" minlength="8" autocomplete="current-password" required>
         <div class="fm-actions"><button type="submit">Se connecter</button><button type="button" class="secondary" id="fm-cloud-create">Créer l’espace du club</button></div>
       </form>
-      <form id="fm-cloud-setup" hidden>
-        <h3>Finaliser la création du club</h3><label for="fm-cloud-owner">Nom du responsable</label><input id="fm-cloud-owner" required maxlength="120">
+      <form id="fm-cloud-setup">
+        <h3>Créer mon compte administrateur</h3><p>Choisis ton adresse e-mail et ton propre mot de passe. Ce sera ton accès Web Master.</p><label for="fm-cloud-owner">Nom du responsable</label><input id="fm-cloud-owner" required maxlength="120">
         <label for="fm-cloud-club">Nom du club</label><input id="fm-cloud-club" required maxlength="120" value="MIMOUNI Soccer Stats">
-        <label style="display:flex;align-items:flex-start;gap:9px;margin-top:14px"><input id="fm-cloud-keep" type="checkbox" checked style="width:auto;margin-top:2px"> Conserver les données déjà présentes sur cet appareil</label><p class="fm-note">Décoche cette case pour créer un club vide. Les données locales seront remplacées seulement après validation du compte.</p>
-        <div class="fm-actions"><button type="submit">Créer mon espace cloud</button><button type="button" class="secondary" id="fm-cloud-back">Retour à la connexion</button></div>
+        <label for="fm-cloud-signup-email">Adresse e-mail</label><input id="fm-cloud-signup-email" type="email" autocomplete="email" required><label for="fm-cloud-signup-password">Choisis ton mot de passe (8 caractères minimum)</label><input id="fm-cloud-signup-password" type="password" minlength="8" autocomplete="new-password" required><label style="display:flex;align-items:flex-start;gap:9px;margin-top:14px"><input id="fm-cloud-keep" type="checkbox" checked style="width:auto;margin-top:2px"> Conserver les données déjà présentes sur cet appareil</label><p class="fm-note">Décoche cette case pour créer un club vide. Les données locales seront remplacées seulement après validation du compte.</p>
+        <div class="fm-actions"><button type="submit">Créer mon compte et mon club</button><button type="button" class="secondary" id="fm-cloud-login-toggle">J’ai déjà un compte</button></div>
       </form>
       <p id="fm-cloud-status" role="status">Vérification de la connexion…</p>
     `;
     document.body.appendChild(d);
     d.addEventListener("cancel",e=>{if(!ready)e.preventDefault();});
-    d.querySelector("#fm-cloud-back").addEventListener("click",()=>{d.querySelector("#fm-cloud-setup").hidden=true;d.querySelector("#fm-cloud-form").hidden=false;status("Connecte-toi ou finalise la création du club.");});
+    d.querySelector("#fm-cloud-login-toggle").addEventListener("click",()=>{d.querySelector("#fm-cloud-setup").hidden=true;d.querySelector("#fm-cloud-form").hidden=false;status("Connexion à un compte existant.");});
     d.querySelector("#fm-cloud-sync").addEventListener("click",()=>syncAll().catch(e=>status(e.message,true)));
     d.querySelector("#fm-cloud-out").addEventListener("click",async()=>{
       ready=false;if(channel){await client.removeChannel(channel);channel=null;}
@@ -269,7 +269,7 @@
     });
     d.querySelector("#fm-cloud-setup").addEventListener("submit",async e=>{
       e.preventDefault();const full_name=d.querySelector("#fm-cloud-owner").value.trim(),club_name=d.querySelector("#fm-cloud-club").value.trim();
-      const email=d.querySelector("#fm-cloud-email").value.trim(),password=d.querySelector("#fm-cloud-password").value,empty=!d.querySelector("#fm-cloud-keep").checked;
+      const email=d.querySelector("#fm-cloud-signup-email").value.trim(),password=d.querySelector("#fm-cloud-signup-password").value,empty=!d.querySelector("#fm-cloud-keep").checked;
       if(!full_name||!club_name){status("Renseigne le nom du responsable et du club.",true);return;}
       status("Création du compte et de l’espace club…");
       if(user){
