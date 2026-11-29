@@ -79,7 +79,7 @@
       else values[row.data_key]={...(old&&typeof old==="object"?old:{}),...(next&&typeof next==="object"?next:{})};
     }
     if(profile?.role==="coach"){
-      CATEGORY_KEYS.forEach(k=>{if(!(k in values))values[k]=["players","matches"].includes(k)?{}:undefined;});
+      CATEGORY_KEYS.forEach(k=>{if(!(k in values))values[k]=["players","matches","trainings","trainingLoadHistory"].includes(k)?[]:{};});
       if(!Array.isArray(values.players))values.players=[];
       if(!Array.isArray(values.matches))values.matches=[];
       ["evaluations","playerJourney","playerGoals","playerInjuries","attendance","pres","conv","matchDetails","trainingPlans","trainingLoad"].forEach(k=>{if(!values[k])values[k]={};});
@@ -193,7 +193,7 @@
     if(profile&&ready){
       account.hidden=false;form.hidden=true;setup.hidden=true;
       d.querySelector("#fm-cloud-user").textContent=profile.full_name+" · "+profile.role+" · "+(user.email||"");
-      d.querySelector("#fm-cloud-open").textContent="☁️ Connecté";
+      const openButton=document.getElementById("fm-cloud-open");if(openButton)openButton.textContent="☁️ Connecté";
       const link=d.querySelector("#fm-cloud-manage");if(link)link.hidden=profile.role!=="admin";
     }
   }
