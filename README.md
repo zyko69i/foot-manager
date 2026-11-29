@@ -39,7 +39,7 @@ Au premier lancement après déploiement, ouvrir le bouton « Cloud », créer u
 Important : les nouveaux fichiers ajoutés depuis Documents pendant une session Cloud sont envoyés dans le bucket privé puis conservés localement pour le mode hors connexion. Les fichiers ajoutés avant l'activation du cloud restent uniquement dans IndexedDB sur leur appareil : il faut les ajouter à nouveau pour les transférer. Conserver une sauvegarde JSON avant toute première connexion cloud.
 
 ## Comptes du club et synchronisation partagée
-Au premier lancement, la fenêtre Cloud propose de créer l'espace du club avec un compte administrateur. Les données du club sont ensuite synchronisées dans un espace partagé Supabase, séparé par club et protégé par RLS. L'administrateur peut inviter des comptes depuis « Comptes & accès » :
+Au premier lancement, la fenêtre Cloud propose de créer l'espace du club avec un compte administrateur. Le responsable choisit de conserver les données locales de cet appareil ou de démarrer avec un club vide. Les données du club sont ensuite synchronisées dans un espace partagé Supabase, séparé par club et protégé par RLS. L'administrateur peut inviter des comptes depuis « Comptes & accès » :
 - **Administrateur** : gestion complète du club et des accès.
 - **Secrétariat** : gestion des informations administratives et accès à toutes les catégories.
 - **Entraîneur** : accès limité aux catégories qui lui sont affectées. Les données synchronisées des catégories sont isolées côté base de données.
