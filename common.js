@@ -229,7 +229,7 @@ ${sec("Derniers résultats", "matchs.html", last.length ? tbl(["Date", "Cat.", "
       draw();
     },
     accounts() {
-      main.innerHTML = '<h1>Mode local</h1>'+guide("Un seul appareil","Foot Manager enregistre maintenant les données dans le navigateur de cet appareil, sans connexion ni synchronisation externe.","Les comptes individuels et les droits d’accès sécurisés ne sont pas disponibles sans serveur. Toute personne utilisant ce navigateur peut consulter et modifier les données. Utilise Export pour créer régulièrement une sauvegarde JSON.")+'<section class="sec"><h2>Stockage de cet appareil</h2><p class="note">Les joueurs, les matchs, les entraînements, les évaluations, les documents et l’historique sont enregistrés localement. Les documents sont conservés dans le stockage du navigateur.</p><p class="note">Les anciennes données déjà présentes dans l’espace distant Supabase ne sont pas supprimées, mais l’application ne s’y connecte plus.</p><a class="btn" href="export.html">Ouvrir les sauvegardes et exports</a></section>';
+      main.innerHTML = '<h1>Mode local</h1>'+guide("Un seul appareil","Foot Manager enregistre maintenant les données dans le navigateur de cet appareil, sans connexion ni synchronisation externe.","Les comptes individuels et les droits d’accès sécurisés ne sont pas disponibles sans serveur. Toute personne utilisant ce navigateur peut consulter et modifier les données. Utilise Export pour créer régulièrement une sauvegarde JSON.")+'<section class="sec"><h2>Stockage de cet appareil</h2><p class="note">Les joueurs, les matchs, les entraînements, les évaluations, les documents et l’historique sont enregistrés localement. Les documents sont conservés dans le stockage du navigateur.</p><p class="note">Les anciennes données déjà présentes dans l’ancien espace distant restent conservées, mais l’application ne s’y connecte plus.</p><a class="btn" href="export.html">Ouvrir les sauvegardes et exports</a></section>';
     },
     "fiche-joueur"() {
       main.className = "player-profile";
@@ -504,7 +504,7 @@ ${sec("Derniers résultats", "matchs.html", last.length ? tbl(["Date", "Cat.", "
       const expired = x => x.expiry && x.expiry < today();
       const nearExpiry = x => x.expiry && x.expiry >= today() && x.expiry <= new Date(Date.now() + 30 * 86400000).toISOString().slice(0, 10);
       main.innerHTML = "<h1>Documents des joueurs</h1>" +
-        guide("Gérer les dossiers joueurs","Ajoute les licences, certificats et autorisations. Consulte les fichiers, suis les dates d’expiration et repère les pièces manquantes.","Connecte-toi avec le bouton Cloud pour envoyer les nouveaux fichiers dans ton espace privé. Les anciens fichiers locaux doivent être ajoutés à nouveau pour être transférés.") +
+        guide("Gérer les dossiers joueurs","Ajoute les licences, certificats et autorisations. Consulte les fichiers, suis les dates d’expiration et repère les pièces manquantes.","Les nouveaux fichiers sont conservés sur cet appareil. Les anciens fichiers distants doivent être ajoutés à nouveau pour être transférés.") +
         "<section class='kpis' id='doc-kpis'></section>" +
         "<section class='sec'><div class='sh'><h2>Ajouter un document</h2></div>" +
         "<form id='doc-form' class='doc-form'>" +
@@ -602,7 +602,7 @@ ${sec("Derniers résultats", "matchs.html", last.length ? tbl(["Date", "Cat.", "
           const db = await openDB();
           const record = await new Promise((resolve,reject) => { const req = db.transaction("files","readonly").objectStore("files").get(id); req.onsuccess = () => resolve(req.result); req.onerror = () => reject(req.error); });
           db.close();
-          if (!record || !record.blob) { toast(meta.storagePath ? "Connecte-toi au cloud pour ouvrir ce document." : "Fichier introuvable sur cet appareil."); return; }
+          if (!record || !record.blob) { toast(meta.storagePath ? "Ce fichier est encore dans l’ancien espace distant. Réimporte-le pour le conserver sur cet appareil." : "Fichier introuvable sur cet appareil."); return; }
           const url = URL.createObjectURL(record.blob), a = document.createElement("a"); a.href = url; a.target = "_blank"; a.rel = "noopener"; a.download = meta.name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(url), 60000);
         } catch (_) { toast("Impossible d’ouvrir ce document."); }
       });
