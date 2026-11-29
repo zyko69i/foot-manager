@@ -106,6 +106,12 @@
     if(error)throw error;
     return data;
   }
+  function clearLocalClubData(clubName){
+    localKeys().forEach(k=>nativeRemove.call(localStorage,k));
+    ["players","matches","trainings","contacts"].forEach(k=>nativeSet.call(localStorage,k,JSON.stringify([])));
+    nativeSet.call(localStorage,"club",JSON.stringify(clubName||"MIMOUNI Soccer Stats"));
+    ["fm-cloud-club","fm-cloud-role","fm-cloud-categories","fm-cloud-rendered-role"].forEach(k=>nativeRemove.call(localStorage,k));
+  }
   async function bootstrapClub(name,clubName){
     const {data,error}=await client.rpc("bootstrap_foot_manager_club",{club_name:clubName,admin_full_name:name});
     if(error)throw error;
@@ -120,6 +126,7 @@
       if(!profile){
         const pending=getLocal("fm-pending-club-setup",null);
         if(pending?.full_name&&pending?.club_name){
+          if(pending.empty)clearLocalClubData(pending.club_name);
           await bootstrapClub(pending.full_name,pending.club_name);
           nativeRemove.call(localStorage,"fm-pending-club-setup");
           profile=await getProfile();
@@ -229,6 +236,7 @@
       <form id="fm-cloud-setup" hidden>
         <h3>Finaliser la création du club</h3><label for="fm-cloud-owner">Nom du responsable</label><input id="fm-cloud-owner" required maxlength="120">
         <label for="fm-cloud-club">Nom du club</label><input id="fm-cloud-club" required maxlength="120" value="MIMOUNI Soccer Stats">
+        <label style="display:flex;align-items:flex-start;gap:9px;margin-top:14px"><input id="fm-cloud-keep" type="checkbox" checked style="width:auto;margin-top:2px"> Conserver les données déjà présentes sur cet appareil</label><p class="fm-note">Décoche cette case pour créer un club vide. Les données locales seront remplacées seulement après validation du compte.</p>
         <div class="fm-actions"><button type="submit">Créer mon espace cloud</button></div>
       </form>
       <p id="fm-cloud-status" role="status">Vérification de la connexion…</p>
@@ -256,17 +264,17 @@
     });
     d.querySelector("#fm-cloud-setup").addEventListener("submit",async e=>{
       e.preventDefault();const full_name=d.querySelector("#fm-cloud-owner").value.trim(),club_name=d.querySelector("#fm-cloud-club").value.trim();
-      const email=d.querySelector("#fm-cloud-email").value.trim(),password=d.querySelector("#fm-cloud-password").value;
+      const email=d.querySelector("#fm-cloud-email").value.trim(),password=d.querySelector("#fm-cloud-password").value,empty=!d.querySelector("#fm-cloud-keep").checked;
       if(!full_name||!club_name){status("Renseigne le nom du responsable et du club.",true);return;}
       status("Création du compte et de l’espace club…");
       if(user){
-        try{await bootstrapClub(full_name,club_name);await hydrate(user);}catch(err){status(err.message,true);}
+        try{if(empty)clearLocalClubData(club_name);await bootstrapClub(full_name,club_name);await hydrate(user);}catch(err){status(err.message,true);}
         return;
       }
       const {data,error}=await client.auth.signUp({email,password,options:{emailRedirectTo:"https://foot-manager-umber.vercel.app/",data:{full_name}}});
       if(error){status(error.message,true);return;}
-      nativeSet.call(localStorage,"fm-pending-club-setup",JSON.stringify({full_name,club_name}));
-      if(data.session&&data.user){user=data.user;try{await bootstrapClub(full_name,club_name);nativeRemove.call(localStorage,"fm-pending-club-setup");await hydrate(data.user);}catch(err){status(err.message,true);}}
+      nativeSet.call(localStorage,"fm-pending-club-setup",JSON.stringify({full_name,club_name,empty}));
+      if(data.session&&data.user){user=data.user;try{if(empty)clearLocalClubData(club_name);await bootstrapClub(full_name,club_name);nativeRemove.call(localStorage,"fm-pending-club-setup");await hydrate(data.user);}catch(err){status(err.message,true);}}
       else status("Compte créé. Confirme ton adresse e-mail, puis reconnecte-toi : la création du club se terminera automatiquement.");
     });
   }
