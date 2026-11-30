@@ -19,9 +19,18 @@
   <div class="bar">
     <button class="btn" onclick="FootManagerAuth.setCurrentUser({role:'admin', name:'Admin'})">Admin (tout voir)</button>
     <button class="btn alt" onclick="FootManagerAuth.setCurrentUser({role:'secretariat', name:'Secrétariat'})">Secrétariat</button>
-    <button class="btn alt" onclick="FootManagerAuth.setCurrentUser({role:'entraineur', name:'Entraîneur', categories:['U10']})">Entraîneur</button>
+    <button class="btn alt" onclick="setCoach()">Entraîneur</button>
   </div>
   <p class="note">Après le choix, retourne au tableau de bord pour voir le menu filtré.</p>
+  <p id="status" class="note"></p>
 </main>
+<script>
+function setCoach() {
+  const cat = prompt('Catégorie de l\'entraîneur (ex: U10, U12) :', 'U10');
+  if (!cat) return;
+  FootManagerAuth.setCurrentUser({ role: 'entraineur', name: 'Entraîneur ' + cat, categories: [cat] });
+  document.getElementById('status').textContent = 'Rôle défini : Entraîneur de ' + cat;
+}
+</script>
 </body>
 </html>
