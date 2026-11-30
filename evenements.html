@@ -8,7 +8,43 @@
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#2FAEE0">
 <link rel="stylesheet" href="assets/css/style.css">
+<script src="assets/js/auth.js" defer></script>
+<script src="assets/js/modules/roles-nav.js" defer></script>
 <script src="assets/js/common.js" defer></script>
 </head>
-<body data-page="evenements"></body>
+<body data-page="evenements">
+<main>
+  <h1>Événements & Stages</h1>
+  <p class="note">Gestion des stages, tournois et événements spéciaux.</p>
+  <div class="bar">
+    <button class="btn" onclick="addEvent()">+ Ajouter un événement</button>
+  </div>
+  <div id="events-list" class="tw"></div>
+</main>
+<script>
+function loadEvents() {
+  const list = JSON.parse(localStorage.getItem('events') || '[]');
+  const container = document.getElementById('events-list');
+  if (!list.length) {
+    container.innerHTML = '<p class="note">Aucun événement enregistré.</p>';
+    return;
+  }
+  container.innerHTML = '<table><thead><tr><th>Nom</th><th>Date</th><th>Type</th><th>Catégories</th><th>Participants</th></tr></thead><tbody>' +
+    list.map(e => `<tr><td>${e.name}</td><td>${e.date}</td><td>${e.type}</td><td>${e.categories}</td><td>${e.participants || 0}</td></tr>`).join('') +
+    '</tbody></table>';
+}
+function addEvent() {
+  const name = prompt('Nom de l\'événement :');
+  if (!name) return;
+  const date = prompt('Date (YYYY-MM-DD) :') || new Date().toISOString().slice(0,10);
+  const type = prompt('Type (Stage / Tournoi / Autre) :') || 'Stage';
+  const categories = prompt('Catégories concernées :') || 'Toutes';
+  const list = JSON.parse(localStorage.getItem('events') || '[]');
+  list.push({ name, date, type, categories, participants: 0 });
+  localStorage.setItem('events', JSON.stringify(list));
+  loadEvents();
+}
+document.addEventListener('DOMContentLoaded', loadEvents);
+</script>
+</body>
 </html>
