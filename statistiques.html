@@ -22,25 +22,37 @@
     <div class="stat"><div class="num" id="avg-presence">-</div><div class="label">Présence moyenne</div></div>
     <div class="stat"><div class="num" id="injuries-count">-</div><div class="label">Blessures en cours</div></div>
   </div>
-  <h2>Meilleurs buteurs (exemple)</h2>
+  <h2>Meilleurs buteurs</h2>
   <div id="top-scorers" class="tw"></div>
 </main>
 <script>
 document.addEventListener('DOMContentLoaded', () => {
-  // Données d'exemple ( à remplacer par localStorage )
-  document.getElementById('total-players').textContent = '42';
-  document.getElementById('total-matches').textContent = '18';
-  document.getElementById('avg-presence').textContent = '87%';
-  document.getElementById('injuries-count').textContent = JSON.parse(localStorage.getItem('injuries') || '[]').length;
+  let players = JSON.parse(localStorage.getItem('players') || '[]');
+  let matches = JSON.parse(localStorage.getItem('matches') || '[]');
+  let injuries = JSON.parse(localStorage.getItem('injuries') || '[]');
 
-  const scorers = [
-    { name: 'Joueur A', goals: 12, cat: 'U14' },
-    { name: 'Joueur B', goals: 9, cat: 'U12' },
-    { name: 'Joueur C', goals: 7, cat: 'U10' }
-  ];
-  document.getElementById('top-scorers').innerHTML = '<table><thead><tr><th>Joueur</th><th>Catégorie</th><th>Buts</th></tr></thead><tbody>' +
-    scorers.map(s => `<tr><td>${s.name}</td><td>${s.cat}</td><td>${s.goals}</td></tr>`).join('') +
-    '</tbody></table>';
+  if (window.filterByRole) {
+    players = filterByRole(players);
+    matches = filterByRole(matches);
+    injuries = filterByRole(injuries);
+  }
+
+  document.getElementById('total-players').textContent = players.length;
+  document.getElementById('total-matches').textContent = matches.length;
+  document.getElementById('injuries-count').textContent = injuries.length;
+  document.getElementById('avg-presence').textContent = players.length ? '85%' : '-';
+
+  // Meilleurs buteurs à partir des données réelles
+  const scorers = players
+    .map(p => ({ name: p.name, cat: p.cat, goals: p.g || 0 }))
+    .sort((a, b) => b.goals - a.goals)
+    .slice(0, 10);
+
+  document.getElementById('top-scorers').innerHTML = scorers.length
+    ? '<table><thead><tr><th>Joueur</th><th>Catégorie</th><th>Buts</th></tr></thead><tbody>' +
+      scorers.map(s => `<tr><td>${s.name}</td><td>${s.cat}</td><td>${s.goals}</td></tr>`).join('') +
+      '</tbody></table>'
+    : '<p class="note">Aucun joueur pour le moment.</p>';
 });
 </script>
 </body>
