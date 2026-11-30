@@ -8,7 +8,40 @@
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#2FAEE0">
 <link rel="stylesheet" href="assets/css/style.css">
+<script src="assets/js/auth.js" defer></script>
+<script src="assets/js/modules/roles-nav.js" defer></script>
 <script src="assets/js/common.js" defer></script>
 </head>
-<body data-page="statistiques"></body>
+<body data-page="statistiques">
+<main>
+  <h1>Statistiques</h1>
+  <p class="note">Vue d'ensemble des performances (filtrée selon le rôle et la catégorie).</p>
+  <div class="stats">
+    <div class="stat"><div class="num" id="total-players">-</div><div class="label">Joueurs</div></div>
+    <div class="stat"><div class="num" id="total-matches">-</div><div class="label">Matchs</div></div>
+    <div class="stat"><div class="num" id="avg-presence">-</div><div class="label">Présence moyenne</div></div>
+    <div class="stat"><div class="num" id="injuries-count">-</div><div class="label">Blessures en cours</div></div>
+  </div>
+  <h2>Meilleurs buteurs (exemple)</h2>
+  <div id="top-scorers" class="tw"></div>
+</main>
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+  // Données d'exemple ( à remplacer par localStorage )
+  document.getElementById('total-players').textContent = '42';
+  document.getElementById('total-matches').textContent = '18';
+  document.getElementById('avg-presence').textContent = '87%';
+  document.getElementById('injuries-count').textContent = JSON.parse(localStorage.getItem('injuries') || '[]').length;
+
+  const scorers = [
+    { name: 'Joueur A', goals: 12, cat: 'U14' },
+    { name: 'Joueur B', goals: 9, cat: 'U12' },
+    { name: 'Joueur C', goals: 7, cat: 'U10' }
+  ];
+  document.getElementById('top-scorers').innerHTML = '<table><thead><tr><th>Joueur</th><th>Catégorie</th><th>Buts</th></tr></thead><tbody>' +
+    scorers.map(s => `<tr><td>${s.name}</td><td>${s.cat}</td><td>${s.goals}</td></tr>`).join('') +
+    '</tbody></table>';
+});
+</script>
+</body>
 </html>
