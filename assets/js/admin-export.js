@@ -1,4 +1,4 @@
-// Export complet pour l'administrateur (durable, sans perte)
+// Export / Import complet pour l'administrateur (durable, sans perte)
 (function() {
   async function exportAll() {
     if (!window.supabase) {
@@ -7,11 +7,9 @@
     }
 
     try {
-      // Récupère la file de sync
       const { data: queue, error: e1 } = await supabase.from('sync_queue').select('*').order('created_at', { ascending: false });
       if (e1) throw e1;
 
-      // Récupère aussi les données locales importantes
       const local = {
         players: JSON.parse(localStorage.getItem('players') || '[]'),
         matches: JSON.parse(localStorage.getItem('matches') || '[]'),
@@ -35,12 +33,33 @@
       a.click();
       URL.revokeObjectURL(url);
 
-      alert('Export réussi. Tu peux l\'importer dans ta base locale.');
+      alert('Export réussi.');
     } catch (e) {
       console.error(e);
       alert('Erreur lors de l\'export : ' + e.message);
     }
   }
 
-  window.AdminExport = { exportAll };
+  function importAll(file) {
+    const reader = new FileReader();
+    reader.onload = function(e) {
+      try {
+        const data = JSON.parse(e.target.result);
+        if (!data.localData) throw new Error('Format invalide');
+
+        // Restaure les données locales
+        Object.keys(data.localData).forEach(key => {
+          localStorage.setItem(key, JSON.stringify(data.localData[key]));
+        });
+
+        alert('Import réussi. Recharge la page pour voir les données.');
+        location.reload();
+      } catch (err) {
+        alert('Erreur d\'import : ' + err.message);
+      }
+    };
+    reader.readAsText(file);
+  }
+
+  window.AdminExport = { exportAll, importAll };
 })();
