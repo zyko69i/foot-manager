@@ -2,8 +2,8 @@
 (function() {
   const ROLES = {
     admin: { name: 'Administrateur', canSeeAll: true },
-    secretariat: { name: 'Secrétariat', pages: ['documents', 'contacts', 'export', 'cotisations', 'journal'] },
-    entraineur: { name: 'Entraîneur', filterByCategory: true, pages: ['index', 'categories', 'fiche-joueur', 'presences', 'terrains', 'matchs', 'calendrier', 'blessures'] }
+    secretariat: { name: 'Secrétariat', pages: ['documents', 'contacts', 'export', 'cotisations', 'journal', 'mon-compte'] },
+    entraineur: { name: 'Entraîneur', filterByCategory: true, pages: ['index', 'categories', 'fiche-joueur', 'presences', 'terrains', 'matchs', 'calendrier', 'blessures', 'mon-compte'] }
   };
 
   function getCurrentUser() {
@@ -48,5 +48,19 @@
     return true;
   }
 
-  window.FootManagerAuth = { getCurrentUser, setCurrentUser, canAccess, getAllowedCategories, login, ROLES };
+  function changeCode(oldCode, newCode) {
+    const user = getCurrentUser();
+    if (!user) return { ok: false, error: 'Non connecté' };
+    const accounts = JSON.parse(localStorage.getItem('accounts') || '[]');
+    const idx = accounts.findIndex(a => a.login === user.login);
+    if (idx === -1) return { ok: false, error: 'Compte introuvable' };
+    if (accounts[idx].code !== oldCode) return { ok: false, error: 'Ancien code incorrect' };
+    if (!newCode || newCode.length < 4) return { ok: false, error: 'Le nouveau code doit faire au moins 4 caractères' };
+    accounts[idx].code = newCode;
+    localStorage.setItem('accounts', JSON.stringify(accounts));
+    if (window.logAndSync) logAndSync('changement_code', { login: user.login });
+    return { ok: true };
+  }
+
+  window.FootManagerAuth = { getCurrentUser, setCurrentUser, canAccess, getAllowedCategories, login, changeCode, ROLES };
 })();
