@@ -1,5 +1,5 @@
 (function(){
-const $=id=>document.getElementById(id), esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&","<":"<",">":">",'"':""","'":"&#39;"}[c]));
+const $=id=>document.getElementById(id), esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&","<":"<",">":">",'"':"&quot;","'":"&#39;"}[c]));
 const read=()=>{try{return JSON.parse(localStorage.getItem("seasonHistory")||"[]")}catch(e){return []}};
 function render(){const data=read().slice().sort((a,b)=>a.year-b.year);if(!data.length){$("season-app").innerHTML="<p>Aucun historique de saison enregistré. Les bilans apparaîtront ici lorsque tu auras saisi des données réelles.</p>";return;}
 const selected=Number($("season-select")?.value||data[data.length-1].year),s=data.find(x=>x.year===selected)||data[data.length-1],cats=s.categories||[];
