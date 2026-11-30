@@ -17,9 +17,12 @@
     });
     localStorage.setItem(SYNC_KEY, JSON.stringify(pending));
     updateSyncBadge();
-    // Si admin, on peut déclencher une alerte
     if (window.FootManagerAuth && FootManagerAuth.getCurrentUser()?.role === 'admin') {
       showAdminAlert(pending.length);
+    }
+    // Tentative de sync immédiate si en ligne
+    if (navigator.onLine && window.FootManagerSupabase) {
+      window.FootManagerSupabase.syncPending();
     }
   }
 
@@ -38,7 +41,13 @@
       badge.style.cssText = 'position:fixed;bottom:20px;right:20px;background:#2FAEE0;color:#fff;padding:8px 14px;border-radius:20px;font-size:13px;font-weight:600;z-index:999;cursor:pointer;box-shadow:0 4px 12px rgba(0,0,0,.15);';
       document.body.appendChild(badge);
       badge.addEventListener('click', () => {
-        if (count > 0) alert(count + ' modification(s) en attente de synchronisation.');
+        if (count > 0) {
+          if (confirm(count + ' modification(s) en attente. Synchroniser maintenant ?')) {
+            if (window.FootManagerSupabase) window.FootManagerSupabase.syncPending();
+          }
+        } else {
+          alert('Tout est synchronisé.');
+        }
       });
     }
     badge.textContent = count > 0 ? `🔄 ${count} à synchroniser` : '✅ Synchronisé';
@@ -51,7 +60,6 @@
     }
   }
 
-  // Expose
   window.FootManagerSync = {
     addPending,
     clearPending,
@@ -59,11 +67,13 @@
     updateSyncBadge
   };
 
-  // Init
   document.addEventListener('DOMContentLoaded', updateSyncBadge);
   window.addEventListener('storage', e => { if (e.key === SYNC_KEY) updateSyncBadge(); });
+  window.addEventListener('online', () => {
+    console.log('En ligne — tentative de sync');
+    if (window.FootManagerSupabase) window.FootManagerSupabase.syncPending();
+  });
 
-  // Demander la permission de notification pour l'admin
   if (Notification.permission === 'default') {
     Notification.requestPermission();
   }
