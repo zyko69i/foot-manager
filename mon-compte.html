@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Mon compte – MIMOUNI Soccer Stats</title>
+<link rel="icon" href="assets/images/favicon.svg" type="image/svg+xml">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#2FAEE0">
+<link rel="stylesheet" href="assets/css/style.css">
+<script src="assets/js/theme.js" defer></script>
+<script src="assets/js/auth.js" defer></script>
+<script src="assets/js/sync.js" defer></script>
+<script src="assets/js/modules/roles-nav.js" defer></script>
+<script src="assets/js/common.js" defer></script>
+</head>
+<body data-page="mon-compte">
+<main>
+  <h1>🔐 Mon compte</h1>
+  <p class="note" id="user-info">Chargement...</p>
+
+  <div class="bar">
+    <button class="btn alt" onclick="location.href='index.html'">← Retour</button>
+    <button class="btn" onclick="logout()">Se déconnecter</button>
+  </div>
+
+  <h2>Changer mon code</h2>
+  <form id="change-code-form" onsubmit="changeMyCode(event)" style="max-width:400px; background:var(--card); padding:20px; border-radius:16px; box-shadow:var(--shadow);">
+    <label class="field">Ancien code<input name="oldCode" required autocomplete="current-password"></label>
+    <label class="field">Nouveau code<input name="newCode" required minlength="4" autocomplete="new-password"></label>
+    <label class="field">Confirmer le nouveau code<input name="confirmCode" required minlength="4" autocomplete="new-password"></label>
+    <div class="acts">
+      <button type="submit" class="btn">Mettre à jour</button>
+    </div>
+    <p id="change-msg" class="note" style="margin-top:12px;"></p>
+  </form>
+</main>
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+  const user = window.FootManagerAuth && FootManagerAuth.getCurrentUser();
+  const info = document.getElementById('user-info');
+  if (!user) {
+    info.textContent = 'Vous n\'êtes pas connecté.';
+    location.href = 'login.html';
+    return;
+  }
+  info.textContent = `Connecté en tant que ${user.name} (${user.role}${user.categorie ? ' – ' + user.categorie : ''})`;
+});
+
+function logout() {
+  localStorage.removeItem('currentUser');
+  location.href = 'login.html';
+}
+
+function changeMyCode(e) {
+  e.preventDefault();
+  const form = e.target;
+  const oldCode = form.oldCode.value.trim();
+  const newCode = form.newCode.value.trim();
+  const confirm = form.confirmCode.value.trim();
+  const msg = document.getElementById('change-msg');
+
+  if (newCode !== confirm) {
+    msg.textContent = 'Les nouveaux codes ne correspondent pas.';
+    msg.style.color = 'var(--danger)';
+    return;
+  }
+
+  const result = window.FootManagerAuth.changeCode(oldCode, newCode);
+  if (result.ok) {
+    msg.textContent = 'Code mis à jour avec succès.';
+    msg.style.color = 'var(--success)';
+    form.reset();
+  } else {
+    msg.textContent = result.error || 'Erreur';
+    msg.style.color = 'var(--danger)';
+  }
+}
+</script>
+</body>
+</html>
