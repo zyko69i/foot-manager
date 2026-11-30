@@ -26,7 +26,7 @@
 * { margin:0; padding:0; box-sizing:border-box; font-family:'Segoe UI',system-ui,sans-serif; }
 body { background:var(--bg); color:var(--text); line-height:1.5; transition:background .3s, color .3s; }
 
-header { background:linear-gradient(135deg, #2FAEE0, #1a8bc4); color:#fff; height:72px; display:flex; align-items:center; padding:0 32px 0 88px; box-shadow:0 2px 12px rgba(47,174,224,.3); }
+header { background:linear-gradient(135deg, #2FAEE0, #1a8bc4); color:#fff; height:72px; display:flex; align-items:center; padding:0 24px 0 88px; box-shadow:0 2px 12px rgba(47,174,224,.3); }
 .logo { font-weight:800; font-size:22px; letter-spacing:-0.5px; }
 
 .floating-burger { position:fixed; top:12px; left:20px; width:48px; height:48px; background:#fff; border:1px solid var(--border); border-radius:50%; box-shadow:var(--shadow); display:flex; align-items:center; justify-content:center; font-size:24px; color:var(--primary); cursor:pointer; z-index:100; transition:transform .2s, box-shadow .2s; }
@@ -80,8 +80,9 @@ label.field input, label.field select, label.field textarea { margin-top:6px; }
 .row { display:flex; align-items:center; gap:12px; padding:14px 16px; background:var(--card); border:1px solid var(--border); border-radius:12px; margin-bottom:10px; box-shadow:0 1px 3px rgba(0,0,0,.03); transition:transform .2s; }
 .row:hover { transform:translateX(4px); }
 
-.empty { text-align:center; padding:40px 20px; color:var(--text-muted); }
-.empty .icon { font-size:48px; margin-bottom:12px; opacity:.6; }
+.empty { text-align:center; padding:48px 20px; color:var(--text-muted); background:var(--card); border-radius:var(--radius); border:1px dashed var(--border); margin:16px 0; }
+.empty .icon { font-size:52px; margin-bottom:16px; opacity:.55; }
+.empty p { font-size:15px; }
 
 dialog { border:0; border-radius:20px; padding:28px; width:min(92vw,440px); box-shadow:0 20px 60px rgba(0,0,0,.25); background:var(--card); color:var(--text); }
 dialog::backdrop { background:rgba(0,0,0,.5); }
@@ -92,9 +93,13 @@ dialog h2 { margin:0 0 20px; color:var(--primary); }
 .theme-toggle:hover { transform:scale(1.1); }
 
 @media (max-width: 640px) {
+  header { padding:0 16px 0 72px; height:64px; }
+  .logo { font-size:18px; }
   main { padding:24px 16px 80px; }
   h1 { font-size:24px; }
   .stats { grid-template-columns:repeat(2,1fr); gap:12px; }
   .bar { flex-direction:column; align-items:stretch; }
   .btn { width:100%; }
+  #user-badge { font-size:13px !important; gap:6px !important; }
+  #user-badge span { display:none; }
 }
