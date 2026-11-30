@@ -3,43 +3,56 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Journal des modifications – MIMOUNI Soccer Stats</title>
+<title>Journal & Sync – MIMOUNI Soccer Stats</title>
 <link rel="icon" href="assets/images/favicon.svg" type="image/svg+xml">
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#2FAEE0">
 <link rel="stylesheet" href="assets/css/style.css">
 <script src="assets/js/auth.js" defer></script>
+<script src="assets/js/sync.js" defer></script>
+<script src="assets/js/supabase.js" defer></script>
 <script src="assets/js/modules/roles-nav.js" defer></script>
 <script src="assets/js/common.js" defer></script>
 </head>
 <body data-page="journal">
 <main>
-  <h1>Journal des modifications</h1>
-  <p class="note">Historique des actions (visible principalement par l'admin).</p>
+  <h1>Journal & Synchronisation</h1>
+  <p class="note">Historique des actions et éléments en attente de sync (admin).</p>
+  <div class="bar">
+    <button class="btn" onclick="if(window.FootManagerSupabase) FootManagerSupabase.syncPending()">Synchroniser maintenant</button>
+  </div>
+  <h2>En attente de synchronisation</h2>
+  <div id="pending-list" class="tw"></div>
+  <h2>Journal local</h2>
   <div id="journal-list" class="tw"></div>
 </main>
 <script>
+function loadPending() {
+  const pending = window.FootManagerSync ? FootManagerSync.getPending() : [];
+  const container = document.getElementById('pending-list');
+  if (!pending.length) {
+    container.innerHTML = '<p class="note">Rien en attente.</p>';
+    return;
+  }
+  container.innerHTML = '<table><thead><tr><th>Date</th><th>Utilisateur</th><th>Action</th></tr></thead><tbody>' +
+    pending.slice().reverse().map(p => `<tr><td>${new Date(p.timestamp).toLocaleString('fr-FR')}</td><td>${p.user?.name || p.user?.role || '-'}</td><td>${JSON.stringify(p.action).slice(0, 80)}</td></tr>`).join('') +
+    '</tbody></table>';
+}
 function loadJournal() {
   const list = JSON.parse(localStorage.getItem('journal') || '[]');
   const container = document.getElementById('journal-list');
   if (!list.length) {
-    container.innerHTML = '<p class="note">Aucune action enregistrée pour le moment.</p>';
+    container.innerHTML = '<p class="note">Aucune action enregistrée.</p>';
     return;
   }
   container.innerHTML = '<table><thead><tr><th>Date</th><th>Utilisateur</th><th>Action</th><th>Détails</th></tr></thead><tbody>' +
     list.slice().reverse().map(j => `<tr><td>${j.date}</td><td>${j.user}</td><td>${j.action}</td><td>${j.details}</td></tr>`).join('') +
     '</tbody></table>';
 }
-// Exemple d'ajout automatique
-function addLog(action, details) {
-  const user = (window.FootManagerAuth && FootManagerAuth.getCurrentUser()) || { name: 'Inconnu' };
-  const list = JSON.parse(localStorage.getItem('journal') || '[]');
-  list.push({ date: new Date().toLocaleString('fr-FR'), user: user.name || user.role, action, details });
-  localStorage.setItem('journal', JSON.stringify(list));
-}
-document.addEventListener('DOMContentLoaded', loadJournal);
-// Expose pour les autres pages
-window.addJournalLog = addLog;
+document.addEventListener('DOMContentLoaded', () => {
+  loadPending();
+  loadJournal();
+});
 </script>
 </body>
 </html>
