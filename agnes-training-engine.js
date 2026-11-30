@@ -20,7 +20,7 @@ function proposalHistory(){var h=read(KEY,[]);return Array.isArray(h)?h:[];}
 function recordProposal(entry){var h=proposalHistory();h.push(entry);if(h.length>500)h=h.slice(-500);try{localStorage.setItem(KEY,JSON.stringify(h));return true;}catch(e){return false;}}
 function markProposalSelected(proposalId,exerciseId){var h=proposalHistory(),p=h.find(function(x){return x.id===proposalId;});if(!p)return;p.status="selected";p.selectedExerciseId=exerciseId;p.selectedAt=new Date().toISOString();try{localStorage.setItem(KEY,JSON.stringify(h));}catch(e){}}
 
-function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){return {"&":"&","<":"<",">":">",'"':""","'":"&#39;"}[c];});}
+function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){return {"&":"&","<":"<",">":">",'"':'&quot;',"'":"&#39;"}[c];});}
 function age(cat){var n=Number(String(cat||"").replace("U",""));return Number.isFinite(n)?n:0;}
 function initDialog(d){
 if(d.dataset.agnesReady==="1")return;
