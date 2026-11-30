@@ -55,7 +55,7 @@
   }
 
   function showAdminAlert(count) {
-    if (count > 0 && Notification.permission === 'granted') {
+    if (count > 0 && typeof Notification !== 'undefined' && Notification.permission === 'granted') {
       new Notification('Foot Manager', { body: count + ' modification(s) à synchroniser' });
     }
   }
@@ -74,7 +74,7 @@
     if (window.FootManagerSupabase) window.FootManagerSupabase.syncPending();
   });
 
-  if (Notification.permission === 'default') {
+  if (typeof Notification !== 'undefined' && Notification.permission === 'default') {
     Notification.requestPermission();
   }
 })();
