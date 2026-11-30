@@ -16,7 +16,11 @@ var CATALOG=[
 {id:"duels-protection",theme:"technique",title:"Protéger et ressortir du duel",ages:[8,18],min:4,players:"Paires",space:"12 × 10 m",objective:"Protéger le ballon, utiliser son corps et ressortir en conduite.",main:"Par deux, un attaquant protège le ballon dans une zone pendant cinq secondes puis ressort par une porte. Le défenseur cherche à intercepter sans pousser ni accrocher. Inverser les rôles.",game:"1 contre 1 vers deux mini-portes ; varier l'orientation de départ.",equipment:"Ballons, plots, chasubles.",safety:"Interdire les contacts dangereux et réduire la durée des duels chez les plus jeunes.",intensity:"Modérée"}
 ];
 function read(k,d){try{var x=localStorage.getItem(k);return x===null?d:JSON.parse(x);}catch(e){return d;}}
-function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];});}
+function proposalHistory(){var h=read(KEY,[]);return Array.isArray(h)?h:[];}
+function recordProposal(entry){var h=proposalHistory();h.push(entry);if(h.length>500)h=h.slice(-500);try{localStorage.setItem(KEY,JSON.stringify(h));return true;}catch(e){return false;}}
+function markProposalSelected(proposalId,exerciseId){var h=proposalHistory(),p=h.find(function(x){return x.id===proposalId;});if(!p)return;p.status="selected";p.selectedExerciseId=exerciseId;p.selectedAt=new Date().toISOString();try{localStorage.setItem(KEY,JSON.stringify(h));}catch(e){}}
+
+function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){return {"&":"&","<":"<",">":">",'"':""","'":"&#39;"}[c];});}
 function age(cat){var n=Number(String(cat||"").replace("U",""));return Number.isFinite(n)?n:0;}
 function initDialog(d){
 if(d.dataset.agnesReady==="1")return;
@@ -46,22 +50,33 @@ return used.slice(0,12);
 }
 function render(d,t,holder){
 var id=d.dataset.trainingId,players=Array.prototype.slice.call(d.querySelectorAll("[data-player]:checked"));
-var count=players.length||read("players",[]).filter(function(p){return p.cat===t.cat&&(t.team==="Toutes les équipes"||p.team===t.team);}).length;
+var roster=read("players",[]).filter(function(p){return p.cat===t.cat&&(t.team==="Toutes les équipes"||p.team===t.team);});
+var count=players.length||roster.length,selectionMode=players.length?"selection":"full-team";
+
 var n=age(t.cat),recent=historyFor(t,id),hay=recent.map(function(x){return (x.main+" "+x.game+" "+x.objective).toLowerCase();}).join(" ");
 var eligible=CATALOG.filter(function(x){return n>=x.ages[0]&&n<=x.ages[1]&&count>=x.min;}).map(function(x){
 var penalty=hay.indexOf(x.title.toLowerCase())>=0?100:0;
 var themeCount=recent.filter(function(r){return (r.main+" "+r.game).toLowerCase().indexOf(x.theme)>=0;}).length;
 return {item:x,score:penalty+themeCount*4};
 }).sort(function(a,b){return a.score-b.score;});
+var shown=proposalHistory().filter(function(p){return p.category===t.cat&&p.team===t.team;}).slice(-12);
 var selected=[],themes={};
 eligible.forEach(function(x){if(selected.length<3&&!themes[x.item.theme]){selected.push(x.item);themes[x.item.theme]=true;}});
 eligible.forEach(function(x){if(selected.length<3&&selected.indexOf(x.item)<0)selected.push(x.item);});
+selected.sort(function(a,b){
+var aRecent=shown.filter(function(p){return (p.exerciseIds||[]).indexOf(a.id)>=0;}).length;
+var bRecent=shown.filter(function(p){return (p.exerciseIds||[]).indexOf(b.id)>=0;}).length;
+return aRecent-bRecent;
+});
+var proposalId="agnes-"+Date.now()+"-"+Math.random().toString(36).slice(2,8);
+recordProposal({id:proposalId,trainingId:String(id),createdAt:new Date().toISOString(),category:t.cat,team:t.team,effectivePlayerCount:count,selectionMode:selectionMode,exerciseIds:selected.map(function(x){return x.id;}),status:"proposed",selectedExerciseId:null});
 var results=holder.querySelector("[data-agnes-results]"),note=holder.querySelector("[data-agnes-note]");
 if(!selected.length){results.innerHTML='<p style="font-size:13px">Aucune proposition ne correspond aux critères actuels. Vérifie le nombre de joueurs sélectionnés ou la catégorie de la séance.</p>';note.textContent="Aucune donnée n'a été modifiée.";return;}
 results.innerHTML=selected.map(function(x,i){return '<article style="background:#fff;border:1px solid #dbe7ef;border-radius:10px;padding:12px"><div style="display:flex;justify-content:space-between;gap:8px;align-items:flex-start"><strong>'+ (i+1)+'. '+esc(x.title)+'</strong><span style="font-size:11px;color:#176b9b">'+esc(x.theme)+'</span></div><p style="font-size:12px;color:#52697a;margin:5px 0">'+esc(x.objective)+'</p><p style="font-size:12px;margin:5px 0"><b>Organisation :</b> '+esc(x.players)+' · '+esc(x.space)+' · Intensité '+esc(x.intensity)+'</p><button type="button" class="btn" data-agnes-use="'+esc(x.id)+'">Choisir cet exercice</button></article>';}).join("");
-note.textContent="Contexte : "+t.cat+" · "+t.team+" · "+count+" joueur(s) pris en compte · "+recent.length+" préparation(s) antérieure(s) consultée(s). Les propositions proviennent de la bibliothèque pédagogique locale ; ce premier moteur n'appelle pas encore de modèle d'IA.";
+note.textContent="Contexte : "+t.cat+" · "+t.team+" · "+count+" joueur(s) pris en compte ("+(selectionMode==="selection"?"sélection cochée":"effectif complet, sélection facultative")+") · "+recent.length+" préparation(s) enregistrée(s) consultée(s). Les propositions sont mémorisées séparément des séances réalisées ; moteur pédagogique local, sans IA générative pour le moment.";
 results.querySelectorAll("[data-agnes-use]").forEach(function(b){b.addEventListener("click",function(){
 var x=CATALOG.find(function(v){return v.id===b.dataset.agnesUse;});if(!x)return;
+markProposalSelected(proposalId,x.id);
 function set(name,value){var el=d.querySelector('[name="'+name+'"]');if(el)el.value=value;}
 var duration=Number(t.dur)||90,warm=Math.round(duration*.15),main=Math.round(duration*.55),game=Math.round(duration*.2),cool=duration-warm-main-game;
 set("warmMin",String(warm));set("mainMin",String(main));set("gameMin",String(game));set("coolMin",String(cool));
