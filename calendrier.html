@@ -33,17 +33,32 @@ document.addEventListener('DOMContentLoaded', () => {
   const firstDay = new Date(year, month, 1).getDay();
   const daysInMonth = new Date(year, month + 1, 0).getDate();
 
+  // Charger les vraies données
+  let matches = JSON.parse(localStorage.getItem('matches') || '[]');
+  let trainings = JSON.parse(localStorage.getItem('trainings') || '[]');
+  if (window.filterByRole) {
+    matches = filterByRole(matches);
+    trainings = filterByRole(trainings);
+  }
+
   for (let i = 0; i < firstDay; i++) {
     container.innerHTML += '<div class="day"></div>';
   }
 
   for (let d = 1; d <= daysInMonth; d++) {
+    const dateStr = `${year}-${String(month+1).padStart(2,'0')}-${String(d).padStart(2,'0')}`;
     const isToday = d === today.getDate();
     const dayDiv = document.createElement('div');
     dayDiv.className = 'day' + (isToday ? ' today' : '');
     dayDiv.innerHTML = `<strong>${d}</strong>`;
-    if (d % 7 === 0) dayDiv.innerHTML += '<div class="event">Entraînement U10</div>';
-    if (d % 10 === 0) dayDiv.innerHTML += '<div class="event">Match U12</div>';
+
+    matches.filter(m => m.date === dateStr).forEach(m => {
+      dayDiv.innerHTML += `<div class="event">Match ${m.cat || ''} vs ${m.opp || ''}</div>`;
+    });
+    trainings.filter(t => t.day && /* simple check */ true).forEach(t => {
+      // Pour les entraînements récurrents, on peut afficher un exemple
+    });
+
     container.appendChild(dayDiv);
   }
 });
