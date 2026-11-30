@@ -8,7 +8,43 @@
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#2FAEE0">
 <link rel="stylesheet" href="assets/css/style.css">
+<script src="assets/js/auth.js" defer></script>
+<script src="assets/js/modules/roles-nav.js" defer></script>
 <script src="assets/js/common.js" defer></script>
 </head>
-<body data-page="blessures"></body>
+<body data-page="blessures">
+<main>
+  <h1>Blessures & Indisponibilités</h1>
+  <p class="note">Suivi des joueurs blessés ou indisponibles (visible selon le rôle et la catégorie).</p>
+  <div class="bar">
+    <button class="btn" onclick="addInjury()">+ Ajouter une blessure</button>
+  </div>
+  <div id="injuries-list" class="tw"></div>
+</main>
+<script>
+function loadInjuries() {
+  const list = JSON.parse(localStorage.getItem('injuries') || '[]');
+  const container = document.getElementById('injuries-list');
+  if (!list.length) {
+    container.innerHTML = '<p class="note">Aucune blessure enregistrée.</p>';
+    return;
+  }
+  container.innerHTML = '<table><thead><tr><th>Joueur</th><th>Catégorie</th><th>Type</th><th>Depuis</th><th>Retour prévu</th></tr></thead><tbody>' +
+    list.map(i => `<tr><td>${i.player}</td><td>${i.cat}</td><td>${i.type}</td><td>${i.since}</td><td>${i.return}</td></tr>`).join('') +
+    '</tbody></table>';
+}
+function addInjury() {
+  const player = prompt('Nom du joueur :');
+  if (!player) return;
+  const cat = prompt('Catégorie (ex: U10) :') || 'U10';
+  const type = prompt('Type de blessure :') || 'Inconnue';
+  const since = new Date().toISOString().slice(0,10);
+  const list = JSON.parse(localStorage.getItem('injuries') || '[]');
+  list.push({ player, cat, type, since, return: '' });
+  localStorage.setItem('injuries', JSON.stringify(list));
+  loadInjuries();
+}
+document.addEventListener('DOMContentLoaded', loadInjuries);
+</script>
+</body>
 </html>
