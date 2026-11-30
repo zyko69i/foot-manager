@@ -22,6 +22,10 @@
   <div class="bar">
     <button class="btn" onclick="if(window.FootManagerSupabase) FootManagerSupabase.syncPending()">Synchroniser maintenant</button>
     <button class="btn alt" onclick="if(window.AdminExport) AdminExport.exportAll()">Exporter tout (JSON)</button>
+    <label class="btn alt" style="cursor:pointer">
+      Importer un export
+      <input type="file" accept=".json" style="display:none" onchange="if(this.files[0] && window.AdminExport) AdminExport.importAll(this.files[0])">
+    </label>
   </div>
   <h2>En attente de synchronisation</h2>
   <div id="pending-list" class="tw"></div>
