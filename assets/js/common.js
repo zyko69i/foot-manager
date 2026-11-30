@@ -1,7 +1,4 @@
-// common.js - version assets avec intégration des rôles
-// Le contenu complet original est conservé à la racine pour le moment.
-// Cette version permet le chargement des modules et le filtrage par rôle.
-
+// common.js - version assets avec intégration des rôles et de la sync
 console.log('common.js loaded from assets/js');
 
 if (window.FootManagerAuth) {
@@ -17,5 +14,13 @@ window.filterByRole = function(items, categoryKey = 'cat') {
   return items.filter(item => allowed.includes(item[categoryKey]));
 };
 
-// Pour brancher les nouvelles pages sur les vraies données, utiliser localStorage + filterByRole()
-// Exemple : const players = filterByRole(JSON.parse(localStorage.getItem('players') || '[]'));
+// Helper pour enregistrer une action et la mettre en file de sync
+window.logAndSync = function(action, details) {
+  if (window.addJournalLog) window.addJournalLog(action, details);
+  if (window.FootManagerSync) {
+    FootManagerSync.addPending({ type: action, details });
+  }
+};
+
+// Exemple d'utilisation dans les pages :
+// logAndSync('ajout_joueur', { name: 'Dupont', cat: 'U10' });
