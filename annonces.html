@@ -8,7 +8,48 @@
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#2FAEE0">
 <link rel="stylesheet" href="assets/css/style.css">
+<script src="assets/js/auth.js" defer></script>
+<script src="assets/js/modules/roles-nav.js" defer></script>
 <script src="assets/js/common.js" defer></script>
 </head>
-<body data-page="annonces"></body>
+<body data-page="annonces">
+<main>
+  <h1>Annonces</h1>
+  <p class="note">Messages internes au club ou par catégorie.</p>
+  <div class="bar">
+    <button class="btn" onclick="addAnnouncement()">+ Nouvelle annonce</button>
+  </div>
+  <div id="announcements-list"></div>
+</main>
+<script>
+function loadAnnouncements() {
+  const list = JSON.parse(localStorage.getItem('announcements') || '[]');
+  const container = document.getElementById('announcements-list');
+  if (!list.length) {
+    container.innerHTML = '<p class="note">Aucune annonce.</p>';
+    return;
+  }
+  container.innerHTML = list.slice().reverse().map(a => `
+    <div class="row">
+      <div>
+        <strong>${a.title}</strong>
+        <p class="note">${a.message}</p>
+        <small>${a.date} · ${a.author}</small>
+      </div>
+    </div>
+  `).join('');
+}
+function addAnnouncement() {
+  const title = prompt('Titre :');
+  if (!title) return;
+  const message = prompt('Message :') || '';
+  const user = (window.FootManagerAuth && FootManagerAuth.getCurrentUser()) || { name: 'Admin' };
+  const list = JSON.parse(localStorage.getItem('announcements') || '[]');
+  list.push({ title, message, date: new Date().toLocaleString('fr-FR'), author: user.name || user.role });
+  localStorage.setItem('announcements', JSON.stringify(list));
+  loadAnnouncements();
+}
+document.addEventListener('DOMContentLoaded', loadAnnouncements);
+</script>
+</body>
 </html>
