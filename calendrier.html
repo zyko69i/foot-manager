@@ -8,7 +8,45 @@
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#2FAEE0">
 <link rel="stylesheet" href="assets/css/style.css">
+<script src="assets/js/auth.js" defer></script>
+<script src="assets/js/modules/roles-nav.js" defer></script>
 <script src="assets/js/common.js" defer></script>
+<style>
+.calendar { display: grid; grid-template-columns: repeat(7, 1fr); gap: 8px; margin-top: 20px; }
+.day { background: #fff; border: 1px solid #e1ebf2; border-radius: 12px; padding: 12px; min-height: 80px; }
+.day.today { border-color: #2FAEE0; background: #eaf5fc; }
+.event { font-size: 12px; background: #e8f2ff; color: #1769a0; padding: 4px 6px; border-radius: 6px; margin-top: 4px; }
+</style>
 </head>
-<body data-page="calendrier"></body>
+<body data-page="calendrier">
+<main>
+  <h1>Calendrier unifié</h1>
+  <p class="note">Vue des entraînements, matchs et événements (filtrée selon le rôle).</p>
+  <div id="calendar-container" class="calendar"></div>
+</main>
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+  const container = document.getElementById('calendar-container');
+  const today = new Date();
+  const year = today.getFullYear();
+  const month = today.getMonth();
+  const firstDay = new Date(year, month, 1).getDay();
+  const daysInMonth = new Date(year, month + 1, 0).getDate();
+
+  for (let i = 0; i < firstDay; i++) {
+    container.innerHTML += '<div class="day"></div>';
+  }
+
+  for (let d = 1; d <= daysInMonth; d++) {
+    const isToday = d === today.getDate();
+    const dayDiv = document.createElement('div');
+    dayDiv.className = 'day' + (isToday ? ' today' : '');
+    dayDiv.innerHTML = `<strong>${d}</strong>`;
+    if (d % 7 === 0) dayDiv.innerHTML += '<div class="event">Entraînement U10</div>';
+    if (d % 10 === 0) dayDiv.innerHTML += '<div class="event">Match U12</div>';
+    container.appendChild(dayDiv);
+  }
+});
+</script>
+</body>
 </html>
