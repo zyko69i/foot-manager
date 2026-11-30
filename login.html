@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Connexion – MIMOUNI Soccer Stats</title>
+<link rel="icon" href="assets/images/favicon.svg" type="image/svg+xml">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#2FAEE0">
+<link rel="stylesheet" href="assets/css/style.css">
+<script src="assets/js/theme.js" defer></script>
+<script src="assets/js/auth.js" defer></script>
+</head>
+<body>
+<main style="max-width:400px; margin:80px auto;">
+  <h1 style="text-align:center">Connexion</h1>
+  <p class="note" style="text-align:center">Entre ton identifiant et ton code</p>
+  <form onsubmit="doLogin(event)">
+    <label class="field">Identifiant<input name="login" required placeholder="prenom.nom"></label>
+    <label class="field">Code<input name="code" required></label>
+    <button type="submit" class="btn" style="width:100%">Se connecter</button>
+  </form>
+  <p id="error" class="note" style="color:var(--danger); text-align:center;"></p>
+</main>
+<script>
+function doLogin(e) {
+  e.preventDefault();
+  const form = e.target;
+  const login = form.login.value.trim().toLowerCase();
+  const code = form.code.value.trim();
+  if (window.FootManagerAuth && FootManagerAuth.login(login, code)) {
+    location.href = 'index.html';
+  } else {
+    document.getElementById('error').textContent = 'Identifiant ou code incorrect';
+  }
+}
+</script>
+</body>
+</html>
