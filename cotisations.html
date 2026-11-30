@@ -9,6 +9,8 @@
 <meta name="theme-color" content="#2FAEE0">
 <link rel="stylesheet" href="assets/css/style.css">
 <script src="assets/js/auth.js" defer></script>
+<script src="assets/js/sync.js" defer></script>
+<script src="assets/js/supabase.js" defer></script>
 <script src="assets/js/modules/roles-nav.js" defer></script>
 <script src="assets/js/common.js" defer></script>
 </head>
@@ -23,7 +25,8 @@
 </main>
 <script>
 function loadPayments() {
-  const list = JSON.parse(localStorage.getItem('payments') || '[]');
+  let list = JSON.parse(localStorage.getItem('payments') || '[]');
+  if (window.filterByRole) list = filterByRole(list);
   const container = document.getElementById('payments-list');
   if (!list.length) {
     container.innerHTML = '<p class="note">Aucun paiement enregistré.</p>';
@@ -44,6 +47,7 @@ function addPayment() {
   const list = JSON.parse(localStorage.getItem('payments') || '[]');
   list.push({ player, cat, type, amount, status, date });
   localStorage.setItem('payments', JSON.stringify(list));
+  if (window.logAndSync) logAndSync('ajout_paiement', { player, cat, type, amount });
   loadPayments();
 }
 document.addEventListener('DOMContentLoaded', loadPayments);
