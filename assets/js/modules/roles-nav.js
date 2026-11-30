@@ -3,16 +3,27 @@
   function filterNav() {
     if (!window.FootManagerAuth) return;
     const user = FootManagerAuth.getCurrentUser();
-    if (!user || user.role === 'admin') return; // Admin voit tout
+    if (!user || user.role === 'admin') {
+      // Admin voit tout
+      document.querySelectorAll('nav a').forEach(link => link.style.display = '');
+      return;
+    }
 
     const navLinks = document.querySelectorAll('nav a');
     navLinks.forEach(link => {
       const href = link.getAttribute('href') || '';
-      const page = href.replace('.html', '');
+      const page = href.replace('.html', '').replace('./', '');
       if (!FootManagerAuth.canAccess(page)) {
         link.style.display = 'none';
+      } else {
+        link.style.display = '';
       }
     });
+
+    // Pour les entraîneurs : on peut ajouter un indicateur de catégorie
+    if (user.role === 'entraineur' && user.categories) {
+      console.log('Entraîneur limité aux catégories :', user.categories);
+    }
   }
 
   document.addEventListener('DOMContentLoaded', filterNav);
