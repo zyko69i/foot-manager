@@ -2,8 +2,8 @@
 (function() {
   const ROLES = {
     admin: { name: 'Administrateur', canSeeAll: true },
-    secretariat: { name: 'Secrétariat', pages: ['documents', 'contacts', 'export', 'cotisations'] },
-    entraineur: { name: 'Entraîneur', filterByCategory: true }
+    secretariat: { name: 'Secrétariat', pages: ['documents', 'contacts', 'export', 'cotisations', 'journal'] },
+    entraineur: { name: 'Entraîneur', filterByCategory: true, pages: ['index', 'categories', 'fiche-joueur', 'presences', 'terrains', 'matchs', 'calendrier', 'blessures'] }
   };
 
   function getCurrentUser() {
@@ -26,5 +26,12 @@
     return true;
   }
 
-  window.FootManagerAuth = { getCurrentUser, setCurrentUser, canAccess, ROLES };
+  function getAllowedCategories() {
+    const user = getCurrentUser();
+    if (!user || user.role === 'admin') return null; // toutes
+    if (user.role === 'entraineur' && user.categories) return user.categories;
+    return null;
+  }
+
+  window.FootManagerAuth = { getCurrentUser, setCurrentUser, canAccess, getAllowedCategories, ROLES };
 })();
