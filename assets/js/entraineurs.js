@@ -1,5 +1,5 @@
 (function(){
-const $=id=>document.getElementById(id),esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&","<":"<",">":">",'"':""","'":"&#39;"}[c]));
+const $=id=>document.getElementById(id),esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&","<":"<",">":">",'"':"&quot;","'":"&#39;"}[c]));
 const cats=Array.from({length:13},(_,i)=>"U"+(i+6));let selected=null;
 function db(){try{const x=JSON.parse(localStorage.getItem("coaches")||"{}");return Array.isArray(x)?{items:x}:x}catch(e){return {items:[]}}}
 function save(x){localStorage.setItem("coaches",JSON.stringify({items:x.items||[]}));}
