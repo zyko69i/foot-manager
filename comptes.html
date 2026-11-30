@@ -3,14 +3,25 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Comptes du club – MIMOUNI Soccer Stats</title>
+<title>Comptes & Rôles – MIMOUNI Soccer Stats</title>
 <link rel="icon" href="assets/images/favicon.svg" type="image/svg+xml">
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#2FAEE0">
-<meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-status-bar-style" content="default">
 <link rel="stylesheet" href="assets/css/style.css">
+<script src="assets/js/auth.js" defer></script>
+<script src="assets/js/modules/roles-nav.js" defer></script>
 <script src="assets/js/common.js" defer></script>
 </head>
-<body data-page="accounts"></body>
+<body data-page="accounts">
+<main>
+  <h1>Comptes et rôles</h1>
+  <p>Choisis ton rôle pour tester le filtrage du menu :</p>
+  <div class="bar">
+    <button class="btn" onclick="FootManagerAuth.setCurrentUser({role:'admin', name:'Admin'})">Admin (tout voir)</button>
+    <button class="btn alt" onclick="FootManagerAuth.setCurrentUser({role:'secretariat', name:'Secrétariat'})">Secrétariat</button>
+    <button class="btn alt" onclick="FootManagerAuth.setCurrentUser({role:'entraineur', name:'Entraîneur', categories:['U10']})">Entraîneur</button>
+  </div>
+  <p class="note">Après le choix, retourne au tableau de bord pour voir le menu filtré.</p>
+</main>
+</body>
 </html>
