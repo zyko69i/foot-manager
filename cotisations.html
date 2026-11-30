@@ -8,7 +8,45 @@
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#2FAEE0">
 <link rel="stylesheet" href="assets/css/style.css">
+<script src="assets/js/auth.js" defer></script>
+<script src="assets/js/modules/roles-nav.js" defer></script>
 <script src="assets/js/common.js" defer></script>
 </head>
-<body data-page="cotisations"></body>
+<body data-page="cotisations">
+<main>
+  <h1>Cotisations & Licences</h1>
+  <p class="note">Suivi des paiements (principalement pour le secrétariat et l'admin).</p>
+  <div class="bar">
+    <button class="btn" onclick="addPayment()">+ Ajouter un paiement</button>
+  </div>
+  <div id="payments-list" class="tw"></div>
+</main>
+<script>
+function loadPayments() {
+  const list = JSON.parse(localStorage.getItem('payments') || '[]');
+  const container = document.getElementById('payments-list');
+  if (!list.length) {
+    container.innerHTML = '<p class="note">Aucun paiement enregistré.</p>';
+    return;
+  }
+  container.innerHTML = '<table><thead><tr><th>Joueur</th><th>Catégorie</th><th>Type</th><th>Montant</th><th>Statut</th><th>Date</th></tr></thead><tbody>' +
+    list.map(p => `<tr><td>${p.player}</td><td>${p.cat}</td><td>${p.type}</td><td>${p.amount} €</td><td><span class="badge ${p.status}">${p.status}</span></td><td>${p.date}</td></tr>`).join('') +
+    '</tbody></table>';
+}
+function addPayment() {
+  const player = prompt('Nom du joueur :');
+  if (!player) return;
+  const cat = prompt('Catégorie :') || 'U10';
+  const type = prompt('Type (Cotisation / Licence) :') || 'Cotisation';
+  const amount = prompt('Montant (€) :') || '50';
+  const status = prompt('Statut (Payé / En attente) :') || 'Payé';
+  const date = new Date().toISOString().slice(0,10);
+  const list = JSON.parse(localStorage.getItem('payments') || '[]');
+  list.push({ player, cat, type, amount, status, date });
+  localStorage.setItem('payments', JSON.stringify(list));
+  loadPayments();
+}
+document.addEventListener('DOMContentLoaded', loadPayments);
+</script>
+</body>
 </html>
