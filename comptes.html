@@ -3,11 +3,12 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Comptes & Rôles – MIMOUNI Soccer Stats</title>
+<title>Gestion des comptes – MIMOUNI Soccer Stats</title>
 <link rel="icon" href="assets/images/favicon.svg" type="image/svg+xml">
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#2FAEE0">
 <link rel="stylesheet" href="assets/css/style.css">
+<script src="assets/js/theme.js" defer></script>
 <script src="assets/js/auth.js" defer></script>
 <script src="assets/js/sync.js" defer></script>
 <script src="assets/js/modules/roles-nav.js" defer></script>
@@ -15,23 +16,99 @@
 </head>
 <body data-page="accounts">
 <main>
-  <h1>Comptes et rôles</h1>
-  <p class="note">Choisis ton rôle pour tester le filtrage du menu et les droits d'accès.</p>
+  <h1>👤 Gestion des comptes</h1>
+  <p class="note">Crée les comptes des entraîneurs et du secrétariat.</p>
+
   <div class="bar">
-    <button class="btn" onclick="FootManagerAuth.setCurrentUser({role:'admin', name:'Admin'})">Administrateur</button>
-    <button class="btn alt" onclick="FootManagerAuth.setCurrentUser({role:'secretariat', name:'Secrétariat'})">Secrétariat</button>
-    <button class="btn alt" onclick="setCoach()">Entraîneur</button>
+    <button class="btn" onclick="showCreateForm()">+ Créer un compte</button>
   </div>
-  <p class="note">Après le choix, retourne au tableau de bord pour voir le menu filtré.</p>
-  <p id="status" class="note"></p>
+
+  <div id="create-form" style="display:none; background:var(--card); padding:20px; border-radius:16px; margin-bottom:24px; box-shadow:var(--shadow);">
+    <h2>Nouveau compte</h2>
+    <form id="account-form" onsubmit="createAccount(event)">
+      <label class="field">Nom<input name="nom" required></label>
+      <label class="field">Prénom<input name="prenom" required></label>
+      <label class="field">Date de naissance<input name="naissance" type="date" required></label>
+      <label class="field">Téléphone<input name="telephone" type="tel" required></label>
+      <label class="field">Rôle
+        <select name="role" required>
+          <option value="entraineur">Entraîneur</option>
+          <option value="secretariat">Secrétariat</option>
+        </select>
+      </label>
+      <label class="field">Catégorie (pour entraîneur)<input name="categorie" placeholder="U10, U12..."></label>
+      <div class="acts">
+        <button type="submit" class="btn">Créer le compte</button>
+        <button type="button" class="btn alt" onclick="hideCreateForm()">Annuler</button>
+      </div>
+    </form>
+  </div>
+
+  <h2>Comptes existants</h2>
+  <div id="accounts-list" class="tw"></div>
 </main>
+
 <script>
-function setCoach() {
-  const cat = prompt('Catégorie de l\'entraîneur (ex: U10, U12) :', 'U10');
-  if (!cat) return;
-  FootManagerAuth.setCurrentUser({ role: 'entraineur', name: 'Entraîneur ' + cat, categories: [cat] });
-  document.getElementById('status').textContent = 'Rôle défini : Entraîneur de ' + cat;
+function showCreateForm() { document.getElementById('create-form').style.display = 'block'; }
+function hideCreateForm() { document.getElementById('create-form').style.display = 'none'; }
+
+function getAccounts() {
+  return JSON.parse(localStorage.getItem('accounts') || '[]');
 }
+function saveAccounts(list) {
+  localStorage.setItem('accounts', JSON.stringify(list));
+  if (window.logAndSync) logAndSync('gestion_comptes', { count: list.length });
+}
+
+function createAccount(e) {
+  e.preventDefault();
+  const form = e.target;
+  const data = Object.fromEntries(new FormData(form));
+  const login = (data.prenom + '.' + data.nom).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/\s+/g, '');
+  const code = Math.random().toString(36).slice(2, 8).toUpperCase();
+
+  const account = {
+    id: Date.now().toString(),
+    nom: data.nom,
+    prenom: data.prenom,
+    naissance: data.naissance,
+    telephone: data.telephone,
+    role: data.role,
+    categorie: data.categorie || '',
+    login,
+    code,
+    createdAt: new Date().toISOString()
+  };
+
+  const list = getAccounts();
+  list.push(account);
+  saveAccounts(list);
+
+  alert(`Compte créé !\nIdentifiant : ${login}\nCode temporaire : ${code}\n\nEnvoie ces informations à la personne.`);
+  form.reset();
+  hideCreateForm();
+  renderAccounts();
+}
+
+function renderAccounts() {
+  const list = getAccounts();
+  const container = document.getElementById('accounts-list');
+  if (!list.length) {
+    container.innerHTML = '<div class="empty"><div class="icon">👤</div><p>Aucun compte créé</p></div>';
+    return;
+  }
+  container.innerHTML = '<table><thead><tr><th>Nom</th><th>Rôle</th><th>Identifiant</th><th>Code</th><th>Téléphone</th></tr></thead><tbody>' +
+    list.map(a => `<tr>
+      <td>${a.prenom} ${a.nom}</td>
+      <td>${a.role}${a.categorie ? ' (' + a.categorie + ')' : ''}</td>
+      <td><code>${a.login}</code></td>
+      <td><code>${a.code}</code></td>
+      <td>${a.telephone}</td>
+    </tr>`).join('') +
+    '</tbody></table>';
+}
+
+document.addEventListener('DOMContentLoaded', renderAccounts);
 </script>
 </body>
 </html>
