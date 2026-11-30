@@ -22,5 +22,16 @@ window.logAndSync = function(action, details) {
   }
 };
 
-// Exemple d'utilisation dans les pages :
-// logAndSync('ajout_joueur', { name: 'Dupont', cat: 'U10' });
+// Affiche un indicateur utilisateur + lien Mon compte dans le header si présent
+document.addEventListener('DOMContentLoaded', () => {
+  const user = window.FootManagerAuth && FootManagerAuth.getCurrentUser();
+  if (!user) return;
+  const header = document.querySelector('header');
+  if (header && !document.getElementById('user-badge')) {
+    const badge = document.createElement('div');
+    badge.id = 'user-badge';
+    badge.style.cssText = 'margin-left:auto; display:flex; align-items:center; gap:12px; font-size:14px;';
+    badge.innerHTML = `<span>${user.name}</span> <a href="mon-compte.html" style="color:#fff; text-decoration:underline;">Mon compte</a>`;
+    header.appendChild(badge);
+  }
+});
