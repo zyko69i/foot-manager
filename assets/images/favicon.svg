@@ -1,5 +1,10 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
-  <circle cx="32" cy="32" r="30" fill="#FFFFFF" stroke="#2FAEE0" stroke-width="3"/>
-  <polygon points="32,8 34.5,15 42,15 36,19.5 38.5,26.5 32,22 25.5,26.5 28,19.5 22,15 29.5,15" fill="#BEA064"/>
-  <text x="32" y="42" font-family="Arial Black, Impact, sans-serif" font-size="28" font-weight="900" fill="#2FAEE0" text-anchor="middle">M</text>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" role="img" aria-label="Football crest">
+<defs><linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#102a4a"/><stop offset="1" stop-color="#071426"/></linearGradient><linearGradient id="gold" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f1d28b"/><stop offset="1" stop-color="#b88c3b"/></linearGradient></defs>
+<path d="M64 5 111 19v42c0 29-19 50-47 61C36 111 17 90 17 61V19L64 5Z" fill="url(#bg)" stroke="url(#gold)" stroke-width="5"/>
+<path d="M29 28h70v39c0 19-14 32-35 42-21-10-35-23-35-42V28Z" fill="none" stroke="#2faee0" stroke-width="2" opacity=".55"/>
+<circle cx="64" cy="53" r="17" fill="#fff"/>
+<path d="m64 38 6 8-3 10h-10l-3-10 6-8Zm-10 8-8 5 3 10 9-3m12-12 8 5-3 10-9-3m-9 3-6 8 9 7 8-7-6-8" fill="#0b1d35"/>
+<path d="M39 82h50M44 88h40M50 94h28" stroke="url(#gold)" stroke-width="2" stroke-linecap="round"/>
+<path d="M34 72h60" stroke="#2faee0" stroke-width="2"/>
+<circle cx="64" cy="15" r="4" fill="url(#gold)"/>
 </svg>
