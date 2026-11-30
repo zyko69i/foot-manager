@@ -8,6 +8,7 @@
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#2FAEE0">
 <link rel="stylesheet" href="assets/css/style.css">
+<script src="assets/js/theme.js" defer></script>
 <script src="assets/js/auth.js" defer></script>
 <script src="assets/js/sync.js" defer></script>
 <script src="assets/js/supabase.js" defer></script>
@@ -17,13 +18,13 @@
 </head>
 <body data-page="journal">
 <main>
-  <h1>Journal & Synchronisation</h1>
+  <h1>📝 Journal & Synchronisation</h1>
   <p class="note">Historique des actions et éléments en attente de sync (admin).</p>
   <div class="bar">
-    <button class="btn" onclick="if(window.FootManagerSupabase) FootManagerSupabase.syncPending()">Synchroniser maintenant</button>
-    <button class="btn alt" onclick="if(window.AdminExport) AdminExport.exportAll()">Exporter tout (JSON)</button>
+    <button class="btn" onclick="if(window.FootManagerSupabase) FootManagerSupabase.syncPending()">🔄 Synchroniser</button>
+    <button class="btn alt" onclick="if(window.AdminExport) AdminExport.exportAll()">📥 Exporter</button>
     <label class="btn alt" style="cursor:pointer">
-      Importer un export
+      📤 Importer
       <input type="file" accept=".json" style="display:none" onchange="if(this.files[0] && window.AdminExport) AdminExport.importAll(this.files[0])">
     </label>
   </div>
@@ -37,7 +38,7 @@ function loadPending() {
   const pending = window.FootManagerSync ? FootManagerSync.getPending() : [];
   const container = document.getElementById('pending-list');
   if (!pending.length) {
-    container.innerHTML = '<p class="note">Rien en attente.</p>';
+    container.innerHTML = '<div class="empty"><div class="icon">✅</div><p>Rien en attente de synchronisation</p></div>';
     return;
   }
   container.innerHTML = '<table><thead><tr><th>Date</th><th>Utilisateur</th><th>Action</th></tr></thead><tbody>' +
@@ -48,7 +49,7 @@ function loadJournal() {
   const list = JSON.parse(localStorage.getItem('journal') || '[]');
   const container = document.getElementById('journal-list');
   if (!list.length) {
-    container.innerHTML = '<p class="note">Aucune action enregistrée.</p>';
+    container.innerHTML = '<div class="empty"><div class="icon">📝</div><p>Aucune action enregistrée pour le moment</p></div>';
     return;
   }
   container.innerHTML = '<table><thead><tr><th>Date</th><th>Utilisateur</th><th>Action</th><th>Détails</th></tr></thead><tbody>' +
