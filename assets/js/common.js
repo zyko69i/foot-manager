@@ -22,7 +22,7 @@ window.logAndSync = function(action, details) {
   }
 };
 
-// Affiche un indicateur utilisateur + lien Mon compte dans le header si présent
+// Affiche un indicateur utilisateur + lien Mon compte + déconnexion dans le header
 document.addEventListener('DOMContentLoaded', () => {
   const user = window.FootManagerAuth && FootManagerAuth.getCurrentUser();
   if (!user) return;
@@ -30,8 +30,18 @@ document.addEventListener('DOMContentLoaded', () => {
   if (header && !document.getElementById('user-badge')) {
     const badge = document.createElement('div');
     badge.id = 'user-badge';
-    badge.style.cssText = 'margin-left:auto; display:flex; align-items:center; gap:12px; font-size:14px;';
-    badge.innerHTML = `<span>${user.name}</span> <a href="mon-compte.html" style="color:#fff; text-decoration:underline;">Mon compte</a>`;
+    badge.style.cssText = 'margin-left:auto; display:flex; align-items:center; gap:10px; font-size:14px;';
+    badge.innerHTML = `
+      <span>${user.name}</span>
+      <a href="mon-compte.html" style="color:#fff; text-decoration:underline; font-size:13px;">Mon compte</a>
+      <button id="logout-btn" type="button" style="background:rgba(255,255,255,.15); border:0; color:#fff; padding:6px 10px; border-radius:8px; cursor:pointer; font-size:13px;">Déconnexion</button>
+    `;
     header.appendChild(badge);
+    document.getElementById('logout-btn').addEventListener('click', () => {
+      if (confirm('Se déconnecter ?')) {
+        localStorage.removeItem('currentUser');
+        location.href = 'login.html';
+      }
+    });
   }
 });
