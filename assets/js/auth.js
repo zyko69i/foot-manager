@@ -28,10 +28,25 @@
 
   function getAllowedCategories() {
     const user = getCurrentUser();
-    if (!user || user.role === 'admin') return null; // toutes
+    if (!user || user.role === 'admin') return null;
     if (user.role === 'entraineur' && user.categories) return user.categories;
+    if (user.role === 'entraineur' && user.categorie) return [user.categorie];
     return null;
   }
 
-  window.FootManagerAuth = { getCurrentUser, setCurrentUser, canAccess, getAllowedCategories, ROLES };
+  function login(login, code) {
+    const accounts = JSON.parse(localStorage.getItem('accounts') || '[]');
+    const account = accounts.find(a => a.login === login && a.code === code);
+    if (!account) return false;
+    setCurrentUser({
+      role: account.role,
+      name: account.prenom + ' ' + account.nom,
+      login: account.login,
+      categories: account.categorie ? [account.categorie] : [],
+      categorie: account.categorie
+    });
+    return true;
+  }
+
+  window.FootManagerAuth = { getCurrentUser, setCurrentUser, canAccess, getAllowedCategories, login, ROLES };
 })();
