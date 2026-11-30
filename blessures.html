@@ -15,7 +15,7 @@
 <body data-page="blessures">
 <main>
   <h1>Blessures & Indisponibilités</h1>
-  <p class="note">Suivi des joueurs blessés ou indisponibles (visible selon le rôle et la catégorie).</p>
+  <p class="note">Suivi des joueurs blessés ou indisponibles (filtré selon le rôle et la catégorie).</p>
   <div class="bar">
     <button class="btn" onclick="addInjury()">+ Ajouter une blessure</button>
   </div>
@@ -23,10 +23,11 @@
 </main>
 <script>
 function loadInjuries() {
-  const list = JSON.parse(localStorage.getItem('injuries') || '[]');
+  let list = JSON.parse(localStorage.getItem('injuries') || '[]');
+  if (window.filterByRole) list = filterByRole(list, 'cat');
   const container = document.getElementById('injuries-list');
   if (!list.length) {
-    container.innerHTML = '<p class="note">Aucune blessure enregistrée.</p>';
+    container.innerHTML = '<p class="note">Aucune blessure enregistrée pour tes catégories.</p>';
     return;
   }
   container.innerHTML = '<table><thead><tr><th>Joueur</th><th>Catégorie</th><th>Type</th><th>Depuis</th><th>Retour prévu</th></tr></thead><tbody>' +
