@@ -75,7 +75,8 @@
   }
   function purge(id) { // supprime les traces d'un joueur supprimé
     const md = store.get("matchDetails", {}); Object.keys(md).forEach(mid => { if (Array.isArray(md[mid].players)) md[mid].players = md[mid].players.filter(x => x.playerId !== id); }); store.set("matchDetails", md);
-    ["pres", "conv"].forEach(k => { const o = store.get(k, {}); Object.keys(o).forEach(c => { o[c] = o[c].filter(i => i !== id); }); store.set(k, o); });
+    ["pres", "conv"].forEach(k => { const o = store.get(k, {}); Object.keys(o).forEach(c => { o[c] = o[c].filter(i => String(i) !== String(id)); }); store.set(k, o); });
+    const attendance = store.get("attendance", {}); Object.keys(attendance).forEach(k => { if (attendance[k] && typeof attendance[k] === "object" && !Array.isArray(attendance[k])) { delete attendance[k][String(id)]; delete attendance[k][id]; } }); store.set("attendance", attendance);
     const dc = store.get("docs", {}); delete dc[id]; store.set("docs", dc);
     const documentFiles = store.get("documentFiles", []), playerDocumentFiles = documentFiles.filter(x => String(x.playerId) === String(id));
     store.set("documentFiles", documentFiles.filter(x => String(x.playerId) !== String(id)));
