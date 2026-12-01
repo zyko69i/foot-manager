@@ -77,9 +77,33 @@
     const md = store.get("matchDetails", {}); Object.keys(md).forEach(mid => { if (Array.isArray(md[mid].players)) md[mid].players = md[mid].players.filter(x => x.playerId !== id); }); store.set("matchDetails", md);
     ["pres", "conv"].forEach(k => { const o = store.get(k, {}); Object.keys(o).forEach(c => { o[c] = o[c].filter(i => i !== id); }); store.set(k, o); });
     const dc = store.get("docs", {}); delete dc[id]; store.set("docs", dc);
+    const documentFiles = store.get("documentFiles", []), playerDocumentFiles = documentFiles.filter(x => String(x.playerId) === String(id));
+    store.set("documentFiles", documentFiles.filter(x => String(x.playerId) !== String(id)));
     const ev = store.get("evaluations", {}); delete ev[id]; store.set("evaluations", ev);
     ["playerInjuries","playerGoals"].forEach(k => { const x=store.get(k,{}); delete x[id]; store.set(k,x); });
     const journey = journeyDb(); delete journey[id]; store.set("playerJourney", journey);
+  }
+  async function purgeDocumentFiles(id) {
+    const metas = store.get("documentFiles", []).filter(x => String(x.playerId) === String(id));
+    if (!metas.length) return;
+    try {
+      if (!("indexedDB" in window)) return;
+      const db = await new Promise((resolve, reject) => {
+        const req = indexedDB.open("mimouni-foot-documents", 1);
+        req.onsuccess = () => resolve(req.result);
+        req.onerror = () => reject(req.error || new Error("Ouverture du stockage impossible."));
+      });
+      await new Promise((resolve, reject) => {
+        const tx = db.transaction("files", "readwrite"), os = tx.objectStore("files");
+        metas.forEach(meta => os.delete(meta.id));
+        tx.oncomplete = resolve;
+        tx.onerror = () => reject(tx.error);
+      });
+      db.close();
+    } catch (_) {
+      // Les métadonnées ont déjà été retirées ; un éventuel blob résiduel
+      // pourra être nettoyé lors d'une maintenance du stockage.
+    }
   }
   const done = m => m.sf !== null && m.sa !== null;
   const res = m => m.sf > m.sa ? "V" : m.sf < m.sa ? "D" : "N";
@@ -220,7 +244,7 @@ ${sec("Derniers résultats", "matchs.html", last.length ? tbl(["Date", "Cat.", "
         const b = e.target.closest("button"); if (!b) return;
         const id = +(b.dataset.e ?? b.dataset.d), p = P.find(x => x.id === id); if (!p) return;
         if (b.dataset.e !== undefined) dialog("Modifier le joueur", PF, p, vP(p), o => { const previousCategory = p.cat; Object.assign(p, pl(o)); if (previousCategory !== p.cat) recordJourneyEvent(p.id, { date: today(), category: p.cat, type: "category", title: "Passage en " + p.cat, notes: "Changement de catégorie enregistré depuis la fiche joueur." }); saveP(); draw(); });
-        else if (confirm("Supprimer " + p.name + " ?")) { P.splice(P.indexOf(p), 1); saveP(); purge(id); draw(); }
+        else if (confirm("Supprimer " + p.name + " ?")) { P.splice(P.indexOf(p), 1); saveP(); purge(id); purgeDocumentFiles(id); draw(); }
       });
       $("tbl").addEventListener("keydown", e => { const row=e.target.closest("tr[data-player-id]"); if(row&&(e.key==="Enter"||e.key===" ")){e.preventDefault();location.href="progression.html?id="+row.dataset.playerId;} });
       draw();
