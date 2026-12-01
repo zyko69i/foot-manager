@@ -712,7 +712,7 @@ ${sec("Derniers résultats", "matchs.html", last.length ? tbl(["Date", "Cat.", "
         if(b.dataset.e!==undefined)dialog("Modifier l'entraînement",TF,t,vT(t),o=>{
           const next=pt(o), linked=sessions().filter(s=>String(s.trainingId)===String(t.id));
           linked.forEach(s=>{
-            const oldAttendanceKey=s.attendanceKey, nextAttendanceKey=next.cat+"|"+next.team+"|"+s.date;
+            const oldAttendanceKey=s.attendanceKey, nextAttendanceKey="Entraînement|"+next.cat+"|"+next.team+"|"+s.date;
             if(oldAttendanceKey&&oldAttendanceKey!==nextAttendanceKey){
               const attendance=store.get("attendance",{}), sheet=attendance[oldAttendanceKey]||attendance["Entraînement|"+s.cat+"|"+s.team+"|"+s.date];
               if(sheet){attendance[nextAttendanceKey]=sheet;delete attendance[oldAttendanceKey];store.set("attendance",attendance);s.attendanceKey=nextAttendanceKey;}
