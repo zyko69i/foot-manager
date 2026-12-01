@@ -410,7 +410,7 @@ ${sec("Derniers résultats", "matchs.html", last.length ? tbl(["Date", "Cat.", "
         const b = e.target.closest("button"); if (!b) return;
         const id = +(b.dataset.e ?? b.dataset.d), m = M.find(x => x.id === id); if (!m) return;
         if (b.dataset.e !== undefined) dialog("Modifier le match", MF, { ...m, home: m.home ? "Domicile" : "Extérieur", sf: m.sf ?? "", sa: m.sa ?? "" }, vM(m), o => { Object.assign(m, ml(o)); saveM(); draw(); });
-        else if (confirm("Supprimer le match contre " + m.opp + " ?")) { M.splice(M.indexOf(m), 1); saveM(); draw(); }
+        else if (confirm("Supprimer le match contre " + m.opp + " ?")) { M.splice(M.indexOf(m), 1); saveM(); const md = store.get("matchDetails", {}); delete md[m.id]; store.set("matchDetails", md); draw(); }
       });
       draw();
     },
