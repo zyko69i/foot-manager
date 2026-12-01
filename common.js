@@ -708,7 +708,14 @@ ${sec("Derniers résultats", "matchs.html", last.length ? tbl(["Date", "Cat.", "
         if(b.dataset.planNew!==undefined){const t=T.find(x=>String(x.id)===b.dataset.planNew);if(t)openSession(t,null);return;}
         const id=+(b.dataset.e??b.dataset.d),t=T.find(x=>x.id===id);if(!t)return;
         if(b.dataset.e!==undefined)dialog("Modifier l'entraînement",TF,t,vT(t),o=>{Object.assign(t,pt(o));saveT();draw();});
-        else if(confirm("Supprimer cet entraînement ("+t.cat+", "+t.day+" "+t.time+") ?")){T.splice(T.indexOf(t),1);saveT();draw();}
+        else if(confirm("Supprimer cet entraînement ("+t.cat+", "+t.day+" "+t.time+") ?")){
+          const linked=sessions().filter(s=>String(s.trainingId)===String(t.id)),attendance=store.get("attendance",{});
+          linked.forEach(s=>{if(s.attendanceKey)delete attendance[s.attendanceKey];});
+          store.set("attendance",attendance);
+          store.set("trainingSessions",sessions().filter(s=>String(s.trainingId)!==String(t.id)));
+          store.set("trainingLoadHistory",store.get("trainingLoadHistory",[]).filter(s=>String(s.id).split("|")[0]!==String(t.id)));
+          T.splice(T.indexOf(t),1);saveT();draw();toast("Entraînement et séance associée supprimés.");
+        }
       });
       $("session-list").addEventListener("click",e=>{const b=e.target.closest("button[data-plan]");if(!b)return;const session=sessions().find(x=>x.id===b.dataset.plan),t=session&&T.find(x=>String(x.id)===String(session.trainingId));if(session&&t)openSession(t,session);});
       draw();
