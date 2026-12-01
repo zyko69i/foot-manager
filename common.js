@@ -654,6 +654,8 @@ ${sec("Derniers résultats", "matchs.html", last.length ? tbl(["Date", "Cat.", "
         const e = s + Math.min(Math.max(int(o.dur, 300), 15), 300); if (e > 1440) return "L'entraînement doit se terminer avant minuit.";
         const ov = t => t !== cur && t.day === o.day && hm(t.time) < e && end(t) > s;
         const mine = T.find(t => ov(t) && t.cat === o.cat && t.team === o.team); if (mine) return o.cat + " a déjà un entraînement sur ce créneau (" + mine.venue + ", " + mine.time + ").";
+        const linked=T.filter(t=>t===cur).flatMap(t=>sessions().filter(s=>String(s.trainingId)===String(t.id))), maxLoad=linked.reduce((m,s)=>Math.max(m,Object.values(s.qualities||{}).reduce((a,v)=>a+Number(v||0),0)),0);
+        if(maxLoad>e-s) return "La durée est trop courte pour la séance préparée ("+maxLoad+" min de qualités enregistrées).";
         const same = T.filter(t => ov(t) && t.venue === o.venue), pts = [s, ...same.map(t => hm(t.time)).filter(x => x > s && x < e)];
         if (pts.some(p => u(o.cat, o.venue, o.team) + same.filter(t => hm(t.time) <= p && end(t) > p).reduce((a, t) => a + u(t.cat, t.venue, t.team), 0) > 6)) return o.venue + " est complet sur ce créneau (" + same.map(t => t.cat).join(", ") + ").";
         return "";
@@ -707,7 +709,18 @@ ${sec("Derniers résultats", "matchs.html", last.length ? tbl(["Date", "Cat.", "
         const b=e.target.closest("button");if(!b)return;
         if(b.dataset.planNew!==undefined){const t=T.find(x=>String(x.id)===b.dataset.planNew);if(t)openSession(t,null);return;}
         const id=+(b.dataset.e??b.dataset.d),t=T.find(x=>x.id===id);if(!t)return;
-        if(b.dataset.e!==undefined)dialog("Modifier l'entraînement",TF,t,vT(t),o=>{Object.assign(t,pt(o));saveT();draw();});
+        if(b.dataset.e!==undefined)dialog("Modifier l'entraînement",TF,t,vT(t),o=>{
+          const next=pt(o), linked=sessions().filter(s=>String(s.trainingId)===String(t.id));
+          linked.forEach(s=>{
+            const oldAttendanceKey=s.attendanceKey, nextAttendanceKey=next.cat+"|"+next.team+"|"+s.date;
+            if(oldAttendanceKey&&oldAttendanceKey!==nextAttendanceKey){
+              const attendance=store.get("attendance",{}), sheet=attendance[oldAttendanceKey]||attendance["Entraînement|"+s.cat+"|"+s.team+"|"+s.date];
+              if(sheet){attendance[nextAttendanceKey]=sheet;delete attendance[oldAttendanceKey];store.set("attendance",attendance);s.attendanceKey=nextAttendanceKey;}
+            }
+            Object.assign(s,{cat:next.cat,team:next.team,time:next.time,duration:next.dur,venue:next.venue,day:next.day});
+          });
+          Object.assign(t,next);saveT();if(linked.length)store.set("trainingSessions",sessions());draw();
+        });
         else if(confirm("Supprimer cet entraînement ("+t.cat+", "+t.day+" "+t.time+") ?")){
           const linked=sessions().filter(s=>String(s.trainingId)===String(t.id)),attendance=store.get("attendance",{});
           linked.forEach(s=>{if(s.attendanceKey)delete attendance[s.attendanceKey];});
