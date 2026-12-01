@@ -697,7 +697,7 @@ ${sec("Derniers résultats", "matchs.html", last.length ? tbl(["Date", "Cat.", "
         const date=String(fd.get("date")||"");if(!validDate(date)){$("fm-session-error").textContent="Choisis une date valide.";return;}
         const qualities={};QUALITY.forEach(q=>{const n=int(fd.get("q:"+q[0]),300);if(n)qualities[q[0]]=n;});
         const total=Object.values(qualities).reduce((a,b)=>a+b,0);if(total>t.dur){$("fm-session-error").textContent="Le total des qualités ("+total+" min) dépasse la durée du créneau ("+t.dur+" min).";return;}
-        const all=sessions(),id=sessionKey(t.id,date);if(form.dataset.oldSessionId&&form.dataset.oldSessionId!==id){const oldAt=all.findIndex(x=>x.id===form.dataset.oldSessionId);if(oldAt>=0)all.splice(oldAt,1);}const record={id,trainingId:t.id,date,cat:t.cat,team:t.team,day:t.day,time:t.time,duration:t.dur,venue:t.venue,coach:sp(fd.get("coach")).slice(0,80),objective:sp(fd.get("objective")).slice(0,180),exercises:String(fd.get("exercises")||"").trim().slice(0,1800),qualities,updatedAt:new Date().toISOString()};
+        const all=sessions(),id=sessionKey(t.id,date),existing=all.find(x=>x.id===form.dataset.oldSessionId),attendanceKeyFor=(cat,team,d)=>team==="Toutes les équipes"?"Entraînement|"+cat+"|"+d:"Entraînement|"+cat+"|"+team+"|"+d,oldAttendanceKey=existing?.attendanceKey,nextAttendanceKey=attendanceKeyFor(t.cat,t.team,date);if(form.dataset.oldSessionId&&form.dataset.oldSessionId!==id){const oldAt=all.findIndex(x=>x.id===form.dataset.oldSessionId);if(oldAt>=0)all.splice(oldAt,1);}if(oldAttendanceKey&&oldAttendanceKey!==nextAttendanceKey){const attendance=store.get("attendance",{}),sheet=attendance[oldAttendanceKey];if(sheet){attendance[nextAttendanceKey]=sheet;delete attendance[oldAttendanceKey];store.set("attendance",attendance);}}const record={id,trainingId:t.id,date,cat:t.cat,team:t.team,day:t.day,time:t.time,duration:t.dur,venue:t.venue,coach:sp(fd.get("coach")).slice(0,80),objective:sp(fd.get("objective")).slice(0,180),exercises:String(fd.get("exercises")||"").trim().slice(0,1800),qualities,...(oldAttendanceKey?{attendanceKey:nextAttendanceKey}:{}),updatedAt:new Date().toISOString()};
         const at=all.findIndex(x=>x.id===id);if(at>=0)all[at]=record;else all.push(record);
         if(!store.set("trainingSessions",all))return;
         const history=store.get("trainingLoadHistory",[]).filter(x=>x.id!==id);history.push({id,date,cat:t.cat,day:t.day,time:t.time,data:qualities,coach:record.coach,objective:record.objective});store.set("trainingLoadHistory",history);
@@ -712,7 +712,7 @@ ${sec("Derniers résultats", "matchs.html", last.length ? tbl(["Date", "Cat.", "
         if(b.dataset.e!==undefined)dialog("Modifier l'entraînement",TF,t,vT(t),o=>{
           const next=pt(o), linked=sessions().filter(s=>String(s.trainingId)===String(t.id));
           linked.forEach(s=>{
-            const oldAttendanceKey=s.attendanceKey, nextAttendanceKey="Entraînement|"+next.cat+"|"+next.team+"|"+s.date;
+            const oldAttendanceKey=s.attendanceKey, nextAttendanceKey=next.team==="Toutes les équipes"?"Entraînement|"+next.cat+"|"+s.date:"Entraînement|"+next.cat+"|"+next.team+"|"+s.date;
             if(oldAttendanceKey&&oldAttendanceKey!==nextAttendanceKey){
               const attendance=store.get("attendance",{}), sheet=attendance[oldAttendanceKey]||attendance["Entraînement|"+s.cat+"|"+s.team+"|"+s.date];
               if(sheet){attendance[nextAttendanceKey]=sheet;delete attendance[oldAttendanceKey];store.set("attendance",attendance);s.attendanceKey=nextAttendanceKey;}
