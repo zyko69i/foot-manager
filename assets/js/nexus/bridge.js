@@ -7,6 +7,7 @@
     performance:"FootManagerPerformance",admin:"FootManagerAdmin",communication:"FootManagerCommunication"
   };
   function engineFor(id) { return root[ENGINE_KEYS[id]] || null; }
+  var REQUIRED_PAGES = {convoca:"convocations",transport:"transport",effectif:"categories",entrainement:"terrains",coachs:"entraineurs",match:"matchs",performance:"progression",admin:"documents",communication:"convocations"};
   function safeCall(fn) { try { return {ok:true,value:fn()}; } catch (error) { return {ok:false,error:error&&error.message?error.message:String(error)}; } }
   function getStatus() {
     var nexus=root.FootManagerNexus, agents=nexus?nexus.listAgents():[];
