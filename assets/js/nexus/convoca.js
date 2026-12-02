@@ -236,6 +236,11 @@
       var checkbox = event.target.closest("input[data-player]");
       var response = event.target.closest("select[data-response]");
       if (checkbox) {
+        if (!match.value) {
+          checkbox.checked = false;
+          $("cv-selection-msg").textContent = "Ajoute ou sélectionne un match avant de convoquer des joueurs.";
+          return;
+        }
         var id = String(checkbox.dataset.player);
         if (checkbox.checked && selectedPlayers.length >= MAX) {
           checkbox.checked = false;
