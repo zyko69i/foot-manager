@@ -14,7 +14,8 @@
         remoteApiConnected: false,
         note: "Aucun endpoint API Agnès n'a été trouvé dans le dépôt ; aucune connexion distante n'est simulée."
       },
-      execution: "registry-only"
+      convocaEngineDetected: !!root.FootManagerConvoca,
+      execution: root.FootManagerConvoca ? "convoca-local-dashboard" : "registry-only"
     };
   }
 
