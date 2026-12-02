@@ -22,10 +22,12 @@
       coachsStatus: root.FootManagerCoachs ? root.FootManagerCoachs.getStatus() : null,
       matchEngineDetected: !!root.FootManagerMatch,
       matchStatus: root.FootManagerMatch ? root.FootManagerMatch.getStatus() : null,
+      performanceEngineDetected: !!root.FootManagerPerformance,
+      performanceStatus: root.FootManagerPerformance ? root.FootManagerPerformance.getStatus() : null,
       convocaEngineDetected: !!root.FootManagerConvoca,
       transportEngineDetected: !!root.FootManagerTransport,
       transportStatus: root.FootManagerTransport ? root.FootManagerTransport.getStatus() : null,
-      execution: root.FootManagerEffectif || root.FootManagerEntrainement || root.FootManagerCoachs || root.FootManagerMatch || root.FootManagerConvoca || root.FootManagerTransport ? "local-specialist-engines" : "registry-only"
+      execution: root.FootManagerEffectif || root.FootManagerEntrainement || root.FootManagerCoachs || root.FootManagerMatch || root.FootManagerPerformance || root.FootManagerConvoca || root.FootManagerTransport ? "local-specialist-engines" : "registry-only"
     };
   }
 
