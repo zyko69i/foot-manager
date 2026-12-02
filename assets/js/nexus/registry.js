@@ -47,7 +47,7 @@
   }
 
   root.FootManagerNexus = Object.freeze({
-    version: "0.2.0",
+    version: "0.3.0",
     intelligence: "agnes",
     defaultMode: "independent",
     listAgents: listAgents,
