@@ -10,7 +10,7 @@
   function obj(v) { return v&&typeof v==="object"&&!Array.isArray(v)?v:{}; }
   function today() { var d=new Date(); return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0"); }
   function validDate(v) {
-    if(typeof v!=="string"||!/^\d{4}-\\d{2}-\\d{2}$/.test(v)) return false;
+    if(typeof v!=="string"||!/^\d{4}-\d{2}-\d{2}$/.test(v)) return false;
     var d=new Date(v+"T12:00:00"); return !isNaN(d)&&d.toISOString().slice(0,10)===v;
   }
   function escapeHtml(v) { return String(v==null?"":v).replace(/[&<>"']/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;","'":"&#39;"}[c];}); }
@@ -59,7 +59,7 @@
     var contacts=data.contacts, contactNames=new Set(), phones=new Set(), emails=new Set();
     contacts.forEach(function(c) {
       var name=String(c.name||"").trim().toLocaleLowerCase();
-      var phone=String(c.phone||"").replace(/\\D/g,""), email=String(c.email||"").trim().toLowerCase();
+      var phone=String(c.phone||"").replace(/\D/g,""), email=String(c.email||"").trim().toLowerCase();
       if(!name) issue("warning","contact-name-missing","Un contact ne possède pas de nom.");
       if(!phone&&!email) issue("warning","contact-method-missing","Le contact "+(c.name||"sans nom")+" ne possède aucun moyen de contact.");
       if(name&&contactNames.has(name+"|"+String(c.role||""))) issue("warning","duplicate-contact","Contact possiblement dupliqué : "+c.name+".");
