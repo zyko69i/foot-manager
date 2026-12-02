@@ -25,6 +25,23 @@
     });
   };
 
+  root.FootManagerTransport = Object.freeze({
+    version: "1.1.0",
+    getPlan: function (matchId) {
+      var plans = read(PLAN_KEY, {});
+      var value = plans && plans[String(matchId)];
+      return value ? JSON.parse(JSON.stringify(value)) : null;
+    },
+    listPlans: function () {
+      var plans = read(PLAN_KEY, {});
+      return Object.keys(plans || {}).map(function (key) { return JSON.parse(JSON.stringify(plans[key])); });
+    },
+    getStatus: function () {
+      var plans = read(PLAN_KEY, {});
+      return { available: true, mode: "local-read-only", savedPlans: Object.keys(plans || {}).length };
+    }
+  });
+
   function mount() {
     var main = document.querySelector("main");
     if (!main || document.body.dataset.page !== "transport") return;
