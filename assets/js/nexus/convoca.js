@@ -73,7 +73,8 @@
     if (Array.isArray(allowed) && allowed.length) categories = categories.filter(function (cat) { return allowed.includes(cat); });
     if (!categories.length) categories = Array.isArray(allowed) && allowed.length ? allowed.slice() : ["U6", "U7", "U8", "U9", "U10", "U11", "U12", "U13", "U14", "U15", "U16", "U17", "U18"];
 
-    var today = new Date().toISOString().slice(0, 10);
+    var now = new Date();
+    var today = now.getFullYear() + "-" + String(now.getMonth() + 1).padStart(2, "0") + "-" + String(now.getDate()).padStart(2, "0");
     var upcoming = matches.filter(function (m) { return m && m.date && m.date >= today && m.sf == null && m.sa == null; });
     var selectedMatchId = "";
     var selectedPlayers = [];
@@ -167,7 +168,7 @@
       var selected = selectedPlayers.map(function (id) { return players.find(function (p) { return String(p.id) === String(id); }); }).filter(Boolean);
       $("cv-followup").innerHTML = "<table class='cv-table'><thead><tr><th>Joueur</th><th>Réponse</th><th>Contact parent</th><th>Relance</th></tr></thead><tbody>" +
         selected.map(function (p) {
-          var parent = p.parent1Name || "Responsable légal";
+          var parent = p.parent1Name || p.parent2Name || "Responsable légal";
           var phone = p.parent1Phone || p.parent2Phone || "";
           var state = statusFor(p.id);
           var tone = state === "Présent" ? "present" : state === "Absent" ? "absent" : "wait";
@@ -206,7 +207,7 @@
     function messageFor(player) {
       var m = selectedMatch();
       var club = read("club", "MIMOUNI Soccer Stats");
-      return "Bonjour " + (player.parent1Name || "Madame, Monsieur") + ",\n\n" + club + " : " + player.name + " est convoqué(e) pour le match " + (m && m.opp ? "contre " + m.opp : "") + ".\nDate : " + (m ? dateLabel(m.date) : "à confirmer") + "\nHeure : " + (m ? timeLabel(m.time) : "à confirmer") + "\nLieu : " + (m ? (m.home ? "Domicile" : "Extérieur") : "à confirmer") + "\n\nMerci de confirmer sa présence en répondant à ce message.\n\nL'équipe encadrante";
+      return "Bonjour " + (player.parent1Name || player.parent2Name || "Madame, Monsieur") + ",\n\n" + club + " : " + player.name + " est convoqué(e) pour le match " + (m && m.opp ? "contre " + m.opp : "") + ".\nDate : " + (m ? dateLabel(m.date) : "à confirmer") + "\nHeure : " + (m ? timeLabel(m.time) : "à confirmer") + "\nLieu : " + (m ? (m.home ? "Domicile" : "Extérieur") : "à confirmer") + "\n\nMerci de confirmer sa présence en répondant à ce message.\n\nL'équipe encadrante";
     }
 
     cat.innerHTML = categories.map(function (v) { return "<option>" + esc(v) + "</option>"; }).join("");
