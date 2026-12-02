@@ -44,6 +44,8 @@
     if(!agent)return {ok:false,error:"Agent inconnu."};
     if(options.explicitAgnesRequest===true)return {ok:false,agent:agent,status:"blocked",error:"Agnès a été explicitement demandée, mais son API distante n’est pas connectée. Aucun basculement silencieux n’est effectué."};
     if(agentId==="nexus")return payload.action==="workflow"?runWorkflow(payload,options):{ok:true,agent:agent,status:"executed",result:getStatus()};
+    var auth=root.FootManagerAuth, requiredPage=REQUIRED_PAGES[agentId];
+    if(auth&&typeof auth.canAccess==="function"&&requiredPage&&!auth.canAccess(requiredPage))return {ok:false,agent:agent,status:"access-denied",error:"Accès refusé par les droits du compte pour le module "+requiredPage+"."};
     var engine=engineFor(agentId);
     if(!engine)return {ok:false,agent:agent,status:"engine-not-loaded",error:"Le moteur spécialisé n’est pas chargé sur cette page."};
     var action=payload.action||"audit", result;
