@@ -51,6 +51,24 @@
     }
   };
 
+  root.FootManagerConvoca = Object.freeze({
+    version: "1.0.0",
+    getCampaigns: campaigns,
+    getStatus: function () {
+      var all = campaigns(), counts = { "En attente": 0, "Présent": 0, "Absent": 0, "À confirmer": 0 }, selected = 0;
+      Object.keys(all).forEach(function (key) {
+        var campaign = all[key] || {};
+        (Array.isArray(campaign.playerIds) ? campaign.playerIds : []).forEach(function (id) {
+          selected++;
+          var response = campaign.responses && campaign.responses[String(id)];
+          var status = response && STATUS.indexOf(response.status) >= 0 ? response.status : "En attente";
+          counts[status]++;
+        });
+      });
+      return { available: true, campaigns: Object.keys(all).length, selected: selected, present: counts["Présent"], absent: counts["Absent"], pending: counts["En attente"] + counts["À confirmer"] };
+    }
+  });
+
   function mount() {
     var main = document.querySelector("main");
     if (!main || document.body.dataset.page !== "convocations") return;
