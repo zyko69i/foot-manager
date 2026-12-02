@@ -14,10 +14,12 @@
         remoteApiConnected: false,
         note: "Aucun endpoint API Agnès n'a été trouvé dans le dépôt ; aucune connexion distante n'est simulée."
       },
+      effectifEngineDetected: !!root.FootManagerEffectif,
+      effectifStatus: root.FootManagerEffectif ? root.FootManagerEffectif.getStatus() : null,
       convocaEngineDetected: !!root.FootManagerConvoca,
       transportEngineDetected: !!root.FootManagerTransport,
       transportStatus: root.FootManagerTransport ? root.FootManagerTransport.getStatus() : null,
-      execution: root.FootManagerConvoca || root.FootManagerTransport ? "local-specialist-engines" : "registry-only"
+      execution: root.FootManagerEffectif || root.FootManagerConvoca || root.FootManagerTransport ? "local-specialist-engines" : "registry-only"
     };
   }
 
