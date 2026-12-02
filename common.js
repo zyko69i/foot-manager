@@ -1,4 +1,23 @@
 (function () {
+  // Charge le socle NEXUS sur les pages utilisant le moteur commun.
+  // Le chargement est séquentiel pour garantir l'ordre registre -> passerelle.
+  if (!window.__footManagerNexusLoading) {
+    window.__footManagerNexusLoading = true;
+    function loadNexusScript(src, done) {
+      var script = document.createElement("script");
+      script.src = src;
+      script.async = false;
+      script.onload = function () { if (done) done(); };
+      script.onerror = function () {
+        console.error("[NEXUS] Impossible de charger " + src);
+      };
+      document.head.appendChild(script);
+    }
+    loadNexusScript("assets/js/nexus/registry.js", function () {
+      loadNexusScript("assets/js/nexus/bridge.js");
+    });
+  }
+
   const NAV = [["index.html","Tableau de bord"],["entraineurs.html","Fiches entraîneurs"],["fiche-joueur.html","Fiches joueurs"],["categories.html","Catégories"],["progression.html","Progression joueurs"],["saisons.html","Historique des saisons"],["matchs.html","Matchs"],["presences.html","Présences"],["convocations.html","Convocations"],["terrains.html","Terrains & entraînements"],["documents.html","Documents joueurs"],["contacts.html","Contacts"],["export.html","Exports & sauvegardes"],["parametres.html","Paramètres"],["comptes.html","Mode local"]];
   const CATS = []; for (let a = 6; a <= 18; a++) CATS.push("U" + a);
   const TEAM_NAMES = Array.from({length:6},(_,i)=>"Équipe "+(i+1));
