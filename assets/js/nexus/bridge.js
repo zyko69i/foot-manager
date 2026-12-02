@@ -26,10 +26,12 @@
       performanceStatus: root.FootManagerPerformance ? root.FootManagerPerformance.getStatus() : null,
       adminEngineDetected: !!root.FootManagerAdmin,
       adminStatus: root.FootManagerAdmin ? root.FootManagerAdmin.getStatus() : null,
+      communicationEngineDetected: !!root.FootManagerCommunication,
+      communicationStatus: root.FootManagerCommunication ? root.FootManagerCommunication.getStatus() : null,
       convocaEngineDetected: !!root.FootManagerConvoca,
       transportEngineDetected: !!root.FootManagerTransport,
       transportStatus: root.FootManagerTransport ? root.FootManagerTransport.getStatus() : null,
-      execution: root.FootManagerEffectif || root.FootManagerEntrainement || root.FootManagerCoachs || root.FootManagerMatch || root.FootManagerPerformance || root.FootManagerAdmin || root.FootManagerConvoca || root.FootManagerTransport ? "local-specialist-engines" : "registry-only"
+      execution: root.FootManagerEffectif || root.FootManagerEntrainement || root.FootManagerCoachs || root.FootManagerMatch || root.FootManagerPerformance || root.FootManagerAdmin || root.FootManagerCommunication || root.FootManagerConvoca || root.FootManagerTransport ? "local-specialist-engines" : "registry-only"
     };
   }
 
