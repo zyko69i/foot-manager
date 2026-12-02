@@ -16,10 +16,12 @@
       },
       effectifEngineDetected: !!root.FootManagerEffectif,
       effectifStatus: root.FootManagerEffectif ? root.FootManagerEffectif.getStatus() : null,
+      entrainementEngineDetected: !!root.FootManagerEntrainement,
+      entrainementStatus: root.FootManagerEntrainement ? root.FootManagerEntrainement.getStatus() : null,
       convocaEngineDetected: !!root.FootManagerConvoca,
       transportEngineDetected: !!root.FootManagerTransport,
       transportStatus: root.FootManagerTransport ? root.FootManagerTransport.getStatus() : null,
-      execution: root.FootManagerEffectif || root.FootManagerConvoca || root.FootManagerTransport ? "local-specialist-engines" : "registry-only"
+      execution: root.FootManagerEffectif || root.FootManagerEntrainement || root.FootManagerConvoca || root.FootManagerTransport ? "local-specialist-engines" : "registry-only"
     };
   }
 
