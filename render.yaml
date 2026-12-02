@@ -1,0 +1,21 @@
+services:
+  - type: web
+    name: foot-manager-agnes-api
+    runtime: node
+    region: frankfurt
+    plan: free
+    branch: feature/nexus-agents-foundation
+    rootDir: services/agnes-api
+    buildCommand: npm install
+    startCommand: npm start
+    healthCheckPath: /health
+    autoDeployTrigger: off
+    envVars:
+      - key: NVIDIA_API_KEY
+        sync: false
+      - key: NEXUS_API_TOKEN
+        generateValue: true
+      - key: NVIDIA_MODEL
+        value: nvidia/nemotron-3-nano-omni-30b-a3b-reasoning
+      - key: ALLOWED_ORIGINS
+        value: ""

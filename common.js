@@ -1,5 +1,24 @@
 (function () {
-  const NAV = [["index.html","Tableau de bord"],["entraineurs.html","Fiches entraîneurs"],["fiche-joueur.html","Fiches joueurs"],["categories.html","Catégories"],["progression.html","Progression joueurs"],["saisons.html","Historique des saisons"],["matchs.html","Matchs"],["presences.html","Présences"],["convocations.html","Convocations"],["terrains.html","Terrains & entraînements"],["documents.html","Documents joueurs"],["contacts.html","Contacts"],["export.html","Exports & sauvegardes"],["parametres.html","Paramètres"],["comptes.html","Mode local"]];
+  // Charge le socle NEXUS sur les pages utilisant le moteur commun.
+  // Le chargement est séquentiel pour garantir l'ordre registre -> passerelle.
+  if (!window.__footManagerNexusLoading) {
+    window.__footManagerNexusLoading = true;
+    function loadNexusScript(src, done) {
+      var script = document.createElement("script");
+      script.src = src;
+      script.async = false;
+      script.onload = function () { if (done) done(); };
+      script.onerror = function () {
+        console.error("[NEXUS] Impossible de charger " + src);
+      };
+      document.head.appendChild(script);
+    }
+    loadNexusScript("assets/js/nexus/registry.js", function () {
+      loadNexusScript("assets/js/nexus/bridge.js");
+    });
+  }
+
+  const NAV = [["index.html","Tableau de bord"],["entraineurs.html","Fiches entraîneurs"],["fiche-joueur.html","Fiches joueurs"],["categories.html","Catégories"],["progression.html","Progression joueurs"],["saisons.html","Historique des saisons"],["matchs.html","Matchs"],["presences.html","Présences"],["convocations.html","Convocations"],["transport.html","TRANSPORT"],["terrains.html","Terrains & entraînements"],["documents.html","Documents joueurs"],["contacts.html","Contacts"],["export.html","Exports & sauvegardes"],["parametres.html","Paramètres"],["comptes.html","Mode local"]];
   const CATS = []; for (let a = 6; a <= 18; a++) CATS.push("U" + a);
   const TEAM_NAMES = Array.from({length:6},(_,i)=>"Équipe "+(i+1));
   const TEAM_LIMIT = 20;
@@ -742,7 +761,7 @@ ${sec("Derniers résultats", "matchs.html", last.length ? tbl(["Date", "Cat.", "
           $("msg").textContent = "Le stockage des documents est encore utilisé par un autre onglet. Ferme les autres onglets MIMOUNI Gestion puis recommence.";
           return;
         }
-        const keys = ["players","matches","trainings","contacts","coaches","pres","attendance","conv","docs","documentFiles","evaluations","matchDetails","trainingPlans","trainingLoad","trainingLoadHistory","trainingSessions","playerJourney","playerInjuries","playerGoals","seasonHistory","club","presCat","presTeam","convCat","convTeam","docCat"];
+        const keys = ["players","matches","trainings","contacts","coaches","pres","attendance","conv","docs","documentFiles","evaluations","matchDetails","trainingPlans","trainingLoad","trainingLoadHistory","trainingSessions","transportPlans","transportVehicles","playerJourney","playerInjuries","playerGoals","seasonHistory","club","presCat","presTeam","convCat","convTeam","docCat"];
         keys.forEach(key => localStorage.removeItem(key));
         const legacy = [];
         for (let i = 0; i < localStorage.length; i++) {
@@ -762,7 +781,7 @@ ${sec("Derniers résultats", "matchs.html", last.length ? tbl(["Date", "Cat.", "
       $("dt").addEventListener("click", () => download("entrainements.csv", csv([["Jour", "Début", "Durée (min)", "Catégorie", "Équipe", "Installation"], ...T.map(t => [t.day, t.time, t.dur, t.cat, t.team, t.venue])]), "text/csv", 1));
       $("dl").addEventListener("click", () => { const plans = store.get("trainingPlans", {}), loads = store.get("trainingLoad", {}), history = store.get("trainingLoadHistory", []), qualities = [["vitesse","Vitesse"],["endurance","Endurance"],["force","Force"],["explosivite","Explosivité"],["coordination","Coordination / agilité"],["mobilite","Mobilité / souplesse"],["controle","Contrôle / conduite"],["dribble","Dribble"],["passes","Passes / conservation"],["finition","Finition / tir"],["defense","Défense / duel"],["tactique","Tactique / placement"],["collectif","Jeu collectif / transitions"],["mental","Mental / concentration"],["gardien","Spécifique gardien"]]; const rows = [["Date", "Catégorie", "Jour", "Heure", "Caractéristique", "Durée (min)", "Entraîneur", "Objectif"]]; const entries = Array.isArray(history) ? history.slice() : []; const seen = new Set(entries.map(e => String(e.id) + "|" + e.date)); Object.keys(loads).forEach(id => { const p = plans[id] || {}, t = T.find(x => String(x.id) === String(id)); if (t && p.date && !seen.has(String(id) + "|" + p.date)) entries.push({ id, date: p.date, cat: t.cat, day: t.day, time: t.time, data: loads[id], coach: p.coach || "", objective: p.objective || "" }); }); entries.forEach(e => { qualities.forEach(q => { const n = Number((e.data || {})[q[0]] || 0); if (n > 0) rows.push([e.date || "", e.cat || "", e.day || "", e.time || "", q[1], n, e.coach || "", e.objective || ""]); }); }); download("charges-par-caracteristique.csv", csv(rows), "text/csv", 1); });
       $("dc").addEventListener("click", () => download("contacts.csv", csv([["Nom", "Rôle", "Catégorie", "Téléphone", "E-mail"], ...C.map(c => [c.name, c.role, c.cat || "Toutes", c.phone, c.email])]), "text/csv", 1));
-      $("dj").addEventListener("click", () => download("sauvegarde-" + today() + ".json", JSON.stringify({ v: 6, club, coaches: store.get("coaches", {items:[]}), seasonHistory: store.get("seasonHistory", []), players: P, matches: M, trainings: T, contacts: C, pres: store.get("pres", {}), attendance: store.get("attendance", {}), conv: store.get("conv", {}), docs: store.get("docs", {}), evaluations: store.get("evaluations", {}), matchDetails: store.get("matchDetails", {}), trainingPlans: store.get("trainingPlans", {}), trainingLoad: store.get("trainingLoad", {}), trainingLoadHistory: store.get("trainingLoadHistory", []), trainingSessions: store.get("trainingSessions", []), playerJourney: store.get("playerJourney", {}), playerInjuries: store.get("playerInjuries", {}), playerGoals: store.get("playerGoals", {}) }, null, 1), "application/json", 0));
+      $("dj").addEventListener("click", () => download("sauvegarde-" + today() + ".json", JSON.stringify({ v: 6, club, coaches: store.get("coaches", {items:[]}), seasonHistory: store.get("seasonHistory", []), players: P, matches: M, trainings: T, contacts: C, pres: store.get("pres", {}), attendance: store.get("attendance", {}), conv: store.get("conv", {}), docs: store.get("docs", {}), evaluations: store.get("evaluations", {}), matchDetails: store.get("matchDetails", {}), trainingPlans: store.get("trainingPlans", {}), trainingLoad: store.get("trainingLoad", {}), trainingLoadHistory: store.get("trainingLoadHistory", []), trainingSessions: store.get("trainingSessions", []), transportPlans: store.get("transportPlans", {}), transportVehicles: store.get("transportVehicles", []), playerJourney: store.get("playerJourney", {}), playerInjuries: store.get("playerInjuries", {}), playerGoals: store.get("playerGoals", {}) }, null, 1), "application/json", 0));
       $("imp").addEventListener("change", async e => {
         const file = e.target.files[0]; if (!file) return;
         try {
@@ -778,9 +797,9 @@ ${sec("Derniers résultats", "matchs.html", last.length ? tbl(["Date", "Cat.", "
           if (!docsDeleted) { $("msg").textContent = "Le stockage des documents est utilisé par un autre onglet. Ferme les autres onglets MIMOUNI Gestion puis recommence."; e.target.value = ""; return; }
           store.set("documentFiles", []);
           store.set("players", j.players.map(cleanP)); store.set("matches", j.matches.map(cleanM)); store.set("trainings", Array.isArray(j.trainings) ? j.trainings.map(cleanT) : []); store.set("contacts", Array.isArray(j.contacts) ? j.contacts.map(cleanC) : []);
-          ["pres", "attendance", "conv", "docs", "evaluations", "matchDetails", "trainingPlans", "trainingLoad", "playerJourney", "playerInjuries", "playerGoals"].forEach(k => store.set(k, j[k] && typeof j[k] === "object" && !Array.isArray(j[k]) ? j[k] : {}));
+          ["pres", "attendance", "conv", "docs", "evaluations", "matchDetails", "trainingPlans", "trainingLoad", "transportPlans", "playerJourney", "playerInjuries", "playerGoals"].forEach(k => store.set(k, j[k] && typeof j[k] === "object" && !Array.isArray(j[k]) ? j[k] : {}));
           store.set("trainingLoadHistory", Array.isArray(j.trainingLoadHistory) ? j.trainingLoadHistory : []);
-          store.set("trainingSessions", Array.isArray(j.trainingSessions) ? j.trainingSessions : []);
+          store.set("trainingSessions", Array.isArray(j.trainingSessions) ? j.trainingSessions : []);\n          store.set("transportVehicles", Array.isArray(j.transportVehicles) ? j.transportVehicles : []);
           store.set("coaches", Array.isArray(j.coaches) ? {items:j.coaches} : (j.coaches && typeof j.coaches === "object" ? j.coaches : {items:[]}));
           store.set("seasonHistory", Array.isArray(j.seasonHistory) ? j.seasonHistory : []);
           if (typeof j.club === "string") store.set("club", sp(j.club).slice(0, 40) || DEF_CLUB);
@@ -792,7 +811,7 @@ ${sec("Derniers résultats", "matchs.html", last.length ? tbl(["Date", "Cat.", "
   if (pages[page]) pages[page]();
   function applyRoleAccess(){
     const role="admin";
-    const allowed=role==="coach"?["index.html","categories.html","fiche-joueur.html","progression.html","matchs.html","presences.html","convocations.html","terrains.html","saisons.html","entraineurs.html"]:role==="secretary"?NAV.map(x=>x[0]).filter(x=>x!=="comptes.html"):null;
+    const allowed=role==="coach"?["index.html","categories.html","fiche-joueur.html","progression.html","matchs.html","presences.html","convocations.html","transport.html","terrains.html","saisons.html","entraineurs.html"]:role==="secretary"?NAV.map(x=>x[0]).filter(x=>x!=="comptes.html"):null;
     document.querySelectorAll("[data-nav]").forEach(a=>{if(allowed)a.hidden=!allowed.includes(a.dataset.nav);});
     if(role==="coach"&&["documents","contacts","parametres","export","accounts"].includes(page))location.replace("index.html");
     if(role==="secretary"&&page==="accounts")location.replace("index.html");

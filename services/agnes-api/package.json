@@ -1,0 +1,14 @@
+{
+  "name": "foot-manager-agnes-api",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Serveur prive Agnes pour Foot Manager, avec proxy NVIDIA cote serveur.",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "test": "node --test"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}
