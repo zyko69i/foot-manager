@@ -10,7 +10,7 @@
   function obj(v) { return v&&typeof v==="object"&&!Array.isArray(v)?v:{}; }
   function today() { var d=new Date(); return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0"); }
   function validDate(v) {
-    if(typeof v!=="string"||!/^\\d{4}-\\d{2}-\\d{2}$/.test(v)) return false;
+    if(typeof v!=="string"||!/^\d{4}-\\d{2}-\\d{2}$/.test(v)) return false;
     var d=new Date(v+"T12:00:00"); return !isNaN(d)&&d.toISOString().slice(0,10)===v;
   }
   function escapeHtml(v) { return String(v==null?"":v).replace(/[&<>"']/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;","'":"&#39;"}[c];}); }
