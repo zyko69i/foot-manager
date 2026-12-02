@@ -102,7 +102,7 @@
     var latest = evaluationRows.length ? evaluationRows[evaluationRows.length - 1] : null;
     var profileTotals = {goals:number(player.g),assists:number(player.a),yellow:number(player.y),red:number(player.r),minutes:number(player.m)};
     ["goals","assists","yellow","red","minutes"].forEach(function (field) {
-      if (profileTotals[field] != null && totals[field] !== profileTotals[field]) {
+      if (matchRows.length && profileTotals[field] != null && totals[field] !== profileTotals[field]) {
         issues.push({level:"info",code:"profile-detail-gap",message:"Le total de la fiche (" + profileTotals[field] + ") diffère du cumul détaillé des feuilles (" + totals[field] + ") pour " + field + ". Vérification manuelle conseillée."});
       }
     });
