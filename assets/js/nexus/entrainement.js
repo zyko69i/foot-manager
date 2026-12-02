@@ -32,7 +32,7 @@ if(!roster.length)alert("warning",label+" : aucun joueur ne correspond à cette 
 if(s.trainingId!=null&&!slots.some(function(t){return String(t.id)===String(s.trainingId);}))alert("warning",label+" : le créneau d’origine n’existe plus dans le planning.");
 var currentSlot=slots.find(function(t){return String(t.id)===String(s.trainingId);});
 if(currentSlot&&Number(currentSlot.dur)!==Number(s.duration))alert("warning",label+" : la durée de la séance diffère désormais du créneau planifié.");
-var record=s.attendanceKey&&attendance&&attendance[s.attendanceKey];
+var attendanceKey=s.attendanceKey||("Entraînement|"+s.cat+"|"+(s.team==="Toutes les équipes"?"":s.team+"|")+s.date);var record=attendance&&attendance[attendanceKey];
 if(record&&typeof record==="object"){attendanceRecorded++;var known=Object.keys(record).filter(function(id){return roster.some(function(p){return String(p.id)===String(id);});});if(Object.keys(record).length!==known.length)alert("warning",label+" : l’appel contient des identifiants absents de l’effectif actuel.");}
 else alert("warning",label+" : appel non retrouvé via la clé de présence enregistrée.");
 });
