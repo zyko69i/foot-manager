@@ -1,58 +1,83 @@
 (function (root) {
   "use strict";
-
+  var SPECIALISTS = ["convoca","transport","effectif","entrainement","coachs","match","performance","admin","communication"];
+  var ENGINE_KEYS = {
+    convoca:"FootManagerConvoca",transport:"FootManagerTransport",effectif:"FootManagerEffectif",
+    entrainement:"FootManagerEntrainement",coachs:"FootManagerCoachs",match:"FootManagerMatch",
+    performance:"FootManagerPerformance",admin:"FootManagerAdmin",communication:"FootManagerCommunication"
+  };
+  function engineFor(id) { return root[ENGINE_KEYS[id]] || null; }
+  function safeCall(fn) { try { return {ok:true,value:fn()}; } catch (error) { return {ok:false,error:error&&error.message?error.message:String(error)}; } }
   function getStatus() {
-    var nexus = root.FootManagerNexus;
+    var nexus=root.FootManagerNexus, agents=nexus?nexus.listAgents():[];
+    var runtime=agents.map(function(agent){
+      if(agent.id==="nexus")return {id:agent.id,name:agent.name,available:true,mode:"local-coordinator",status:{available:true,orchestration:"local-synchronous"}};
+      var engine=engineFor(agent.id);
+      if(!engine)return {id:agent.id,name:agent.name,available:false,mode:"declared-only",status:null};
+      var result=typeof engine.getStatus==="function"?safeCall(function(){return engine.getStatus();}):{ok:true,value:{available:true}};
+      return {id:agent.id,name:agent.name,available:result.ok,mode:"independent-local-specialist",status:result.ok?result.value:{error:result.error}};
+    });
     return {
-      available: !!nexus,
-      version: nexus ? nexus.version : null,
-      agentsRegistered: nexus ? nexus.listAgents().length : 0,
-      mode: "independent",
-      agnes: {
-        remainsPrimaryIntelligence: true,
-        trainingEngineDetected: !!root.AgnesTrainingEngine,
-        remoteApiConnected: false,
-        note: "Aucun endpoint API Agnès n'a été trouvé dans le dépôt ; aucune connexion distante n'est simulée."
-      },
-      effectifEngineDetected: !!root.FootManagerEffectif,
-      effectifStatus: root.FootManagerEffectif ? root.FootManagerEffectif.getStatus() : null,
-      entrainementEngineDetected: !!root.FootManagerEntrainement,
-      entrainementStatus: root.FootManagerEntrainement ? root.FootManagerEntrainement.getStatus() : null,
-      coachsEngineDetected: !!root.FootManagerCoachs,
-      coachsStatus: root.FootManagerCoachs ? root.FootManagerCoachs.getStatus() : null,
-      matchEngineDetected: !!root.FootManagerMatch,
-      matchStatus: root.FootManagerMatch ? root.FootManagerMatch.getStatus() : null,
-      performanceEngineDetected: !!root.FootManagerPerformance,
-      performanceStatus: root.FootManagerPerformance ? root.FootManagerPerformance.getStatus() : null,
-      adminEngineDetected: !!root.FootManagerAdmin,
-      adminStatus: root.FootManagerAdmin ? root.FootManagerAdmin.getStatus() : null,
-      communicationEngineDetected: !!root.FootManagerCommunication,
-      communicationStatus: root.FootManagerCommunication ? root.FootManagerCommunication.getStatus() : null,
-      convocaEngineDetected: !!root.FootManagerConvoca,
-      transportEngineDetected: !!root.FootManagerTransport,
-      transportStatus: root.FootManagerTransport ? root.FootManagerTransport.getStatus() : null,
-      execution: root.FootManagerEffectif || root.FootManagerEntrainement || root.FootManagerCoachs || root.FootManagerMatch || root.FootManagerPerformance || root.FootManagerAdmin || root.FootManagerCommunication || root.FootManagerConvoca || root.FootManagerTransport ? "local-specialist-engines" : "registry-only"
+      available:!!nexus,version:nexus?nexus.version:null,agentsRegistered:agents.length,
+      mode:"independent-specialists-with-nexus-coordination",
+      orchestration:"local-synchronous",
+      backgroundAutonomy:false,
+      agents:runtime,
+      agnes:{remainsPrimaryIntelligence:true,trainingEngineDetected:!!root.AgnesTrainingEngine,remoteApiConnected:false,note:"L’API distante Agnès n’est pas encore branchée. Une demande explicite Agnès est refusée plutôt que simulée."},
+      execution:runtime.some(function(a){return a.id!=="nexus"&&a.available;})?"local-specialist-engines":"registry-only"
     };
   }
-
-  function prepareAgentRequest(agentId, payload, options) {
-    var nexus = root.FootManagerNexus;
-    if (!nexus) return { ok: false, error: "NEXUS non chargé." };
-    var agent = nexus.getAgent(agentId);
-    if (!agent) return { ok: false, error: "Agent inconnu." };
-    var context = nexus.createContext(options || {});
-    return {
-      ok: true,
-      agent: agent,
-      context: context,
-      payload: payload == null ? null : payload,
-      status: "prepared-not-executed",
-      note: "Cette version prépare un contexte ; elle ne lance pas encore de tâche autonome."
-    };
+  function prepareAgentRequest(agentId,payload,options){
+    var nexus=root.FootManagerNexus;
+    if(!nexus)return {ok:false,error:"NEXUS non chargé."};
+    var agent=nexus.getAgent(agentId);
+    if(!agent)return {ok:false,error:"Agent inconnu."};
+    var context=nexus.createContext(options||{});
+    return {ok:true,agent:agent,context:context,payload:payload==null?null:payload,status:"prepared",note:"Contexte préparé. Utilise executeAgentRequest pour lancer une fonction locale prise en charge."};
   }
-
-  root.FootManagerNexusBridge = Object.freeze({
-    getStatus: getStatus,
-    prepareAgentRequest: prepareAgentRequest
+  function executeAgentRequest(agentId,payload,options){
+    payload=payload||{};options=options||{};
+    var nexus=root.FootManagerNexus;
+    if(!nexus)return {ok:false,error:"NEXUS non chargé."};
+    var agent=nexus.getAgent(agentId);
+    if(!agent)return {ok:false,error:"Agent inconnu."};
+    if(options.explicitAgnesRequest===true)return {ok:false,agent:agent,status:"blocked",error:"Agnès a été explicitement demandée, mais son API distante n’est pas connectée. Aucun basculement silencieux n’est effectué."};
+    if(agentId==="nexus")return payload.action==="workflow"?runWorkflow(payload,options):{ok:true,agent:agent,status:"executed",result:getStatus()};
+    var engine=engineFor(agentId);
+    if(!engine)return {ok:false,agent:agent,status:"engine-not-loaded",error:"Le moteur spécialisé n’est pas chargé sur cette page."};
+    var action=payload.action||"audit", result;
+    if(action==="status"){
+      if(typeof engine.getStatus!=="function")return {ok:false,agent:agent,status:"unsupported",error:"Ce moteur n’expose pas de statut."};
+      result=safeCall(function(){return engine.getStatus();});
+    }else if(agentId==="convoca"&&(action==="campaigns"||action==="audit")&&typeof engine.getCampaigns==="function"){
+      result=safeCall(function(){return engine.getCampaigns();});
+    }else if(agentId==="transport"&&action==="plans"&&typeof engine.listPlans==="function"){
+      result=safeCall(function(){return engine.listPlans();});
+    }else if(agentId==="transport"&&action==="plan"&&typeof engine.getPlan==="function"){
+      result=safeCall(function(){return engine.getPlan(payload.matchId);});
+    }else if(agentId==="communication"&&action==="drafts"&&typeof engine.getDrafts==="function"){
+      result=safeCall(function(){return engine.getDrafts(payload.matchId);});
+    }else if(typeof engine.getReport==="function"){
+      result=safeCall(function(){return engine.getReport();});
+    }else if(typeof engine.refresh==="function"){
+      result=safeCall(function(){return engine.refresh();});
+    }else{
+      return {ok:false,agent:agent,status:"unsupported",error:"Aucune fonction locale compatible avec cette demande."};
+    }
+    return result.ok?{ok:true,agent:agent,status:"executed",action:action,result:result.value,readOnly:engine.readOnly!==false}:{ok:false,agent:agent,status:"error",error:result.error};
+  }
+  function runWorkflow(payload,options){
+    payload=payload||{};options=options||{};
+    if(options.explicitAgnesRequest===true)return {ok:false,status:"blocked",error:"L’API Agnès n’est pas connectée."};
+    var results=SPECIALISTS.map(function(id){return executeAgentRequest(id,{action:id==="convoca"?"campaigns":id==="transport"?"plans":"audit"},{});});
+    var available=results.filter(function(r){return r.ok;}).length;
+    return {ok:true,status:"completed",mode:"local-synchronous",backgroundAutonomy:false,requestedBy:payload.requestedBy||"nexus",availableAgents:available,totalAgents:results.length,failed:results.length-available,results:results};
+  }
+  root.FootManagerNexusBridge=Object.freeze({
+    getStatus:getStatus,
+    prepareAgentRequest:prepareAgentRequest,
+    executeAgentRequest:executeAgentRequest,
+    runWorkflow:runWorkflow
   });
-})(typeof window !== "undefined" ? window : globalThis);
+  if(typeof root.dispatchEvent==="function"&&typeof root.Event==="function")root.dispatchEvent(new root.Event("footmanager:nexus-ready"));
+})(typeof window!=="undefined"?window:globalThis);
