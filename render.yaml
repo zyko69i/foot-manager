@@ -4,7 +4,7 @@ services:
     runtime: node
     region: frankfurt
     plan: free
-    branch: feature/nexus-agents-foundation
+    branch: main
     rootDir: services/agnes-api
     buildCommand: npm install
     startCommand: npm start
