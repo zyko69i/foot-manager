@@ -15,7 +15,9 @@
         note: "Aucun endpoint API Agnès n'a été trouvé dans le dépôt ; aucune connexion distante n'est simulée."
       },
       convocaEngineDetected: !!root.FootManagerConvoca,
-      execution: root.FootManagerConvoca ? "convoca-local-dashboard" : "registry-only"
+      transportEngineDetected: !!root.FootManagerTransport,
+      transportStatus: root.FootManagerTransport ? root.FootManagerTransport.getStatus() : null,
+      execution: root.FootManagerConvoca || root.FootManagerTransport ? "local-specialist-engines" : "registry-only"
     };
   }
 
