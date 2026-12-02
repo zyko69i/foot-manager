@@ -797,9 +797,9 @@ ${sec("Derniers résultats", "matchs.html", last.length ? tbl(["Date", "Cat.", "
           if (!docsDeleted) { $("msg").textContent = "Le stockage des documents est utilisé par un autre onglet. Ferme les autres onglets MIMOUNI Gestion puis recommence."; e.target.value = ""; return; }
           store.set("documentFiles", []);
           store.set("players", j.players.map(cleanP)); store.set("matches", j.matches.map(cleanM)); store.set("trainings", Array.isArray(j.trainings) ? j.trainings.map(cleanT) : []); store.set("contacts", Array.isArray(j.contacts) ? j.contacts.map(cleanC) : []);
-          ["pres", "attendance", "conv", "docs", "evaluations", "matchDetails", "trainingPlans", "trainingLoad", "playerJourney", "playerInjuries", "playerGoals"].forEach(k => store.set(k, j[k] && typeof j[k] === "object" && !Array.isArray(j[k]) ? j[k] : {}));
+          ["pres", "attendance", "conv", "docs", "evaluations", "matchDetails", "trainingPlans", "trainingLoad", "transportPlans", "playerJourney", "playerInjuries", "playerGoals"].forEach(k => store.set(k, j[k] && typeof j[k] === "object" && !Array.isArray(j[k]) ? j[k] : {}));
           store.set("trainingLoadHistory", Array.isArray(j.trainingLoadHistory) ? j.trainingLoadHistory : []);
-          store.set("trainingSessions", Array.isArray(j.trainingSessions) ? j.trainingSessions : []);
+          store.set("trainingSessions", Array.isArray(j.trainingSessions) ? j.trainingSessions : []);\n          store.set("transportVehicles", Array.isArray(j.transportVehicles) ? j.transportVehicles : []);
           store.set("coaches", Array.isArray(j.coaches) ? {items:j.coaches} : (j.coaches && typeof j.coaches === "object" ? j.coaches : {items:[]}));
           store.set("seasonHistory", Array.isArray(j.seasonHistory) ? j.seasonHistory : []);
           if (typeof j.club === "string") store.set("club", sp(j.club).slice(0, 40) || DEF_CLUB);
