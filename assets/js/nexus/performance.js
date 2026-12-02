@@ -12,7 +12,7 @@
   function arr(value) { return Array.isArray(value) ? value : []; }
   function obj(value) { return value && typeof value === "object" && !Array.isArray(value) ? value : {}; }
   function number(value) { return value !== "" && value != null && Number.isFinite(Number(value)) ? Number(value) : null; }
-  function validMonth(value) { return typeof value === "string" && /^\\d{4}-(0[1-9]|1[0-2])$/.test(value); }
+  function validMonth(value) { return typeof value === "string" && /^\d{4}-(0[1-9]|1[0-2])$/.test(value); }
   function escapeHtml(value) {
     return String(value == null ? "" : value).replace(/[&<>"']/g, function (c) {
       return {"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;","'":"&#39;"}[c];
