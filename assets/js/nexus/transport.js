@@ -281,6 +281,32 @@
       load();
     });
     load();
+    root.FootManagerTransport = Object.freeze({
+      version: "1.1.0",
+      getPlan: function (matchId) {
+        var value = plans[String(matchId)];
+        return value ? JSON.parse(JSON.stringify(value)) : null;
+      },
+      listPlans: function () {
+        return Object.keys(plans).map(function (key) {
+          return JSON.parse(JSON.stringify(plans[key]));
+        });
+      },
+      getStatus: function () {
+        var r = roster();
+        var p = currentPlan();
+        return {
+          matchId: current || null,
+          present: r.present.length,
+          absent: r.absent.length,
+          pending: r.pending.length,
+          drivers: drivers.length,
+          saved: !!plans[String(current)],
+          outboundAt: p.outboundAt || "",
+          returnAt: p.returnAt || ""
+        };
+      }
+    });
   }
 
   if (document.readyState === "loading") {
