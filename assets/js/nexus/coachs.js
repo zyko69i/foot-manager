@@ -2,7 +2,7 @@
 "use strict";
 var CATS=Array.from({length:13},function(_,i){return "U"+(i+6);});
 function read(key,fallback){try{var v=JSON.parse(root.localStorage.getItem(key)||"null");return v==null?fallback:v;}catch(e){return fallback;}}
-function norm(v){return String(v==null?"":v).normalize("NFD").replace(/[\\u0300-\\u036f]/g,"").toLowerCase().replace(/\\s+/g," ").trim();}
+function norm(v){return String(v==null?"":v).normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase().replace(/\s+/g," ").trim();}
 function arr(v){return Array.isArray(v)?v:[];}
 function getCoaches(){var raw=read("coaches",{});return arr(Array.isArray(raw)?raw:raw.items);}
 function collect(){
