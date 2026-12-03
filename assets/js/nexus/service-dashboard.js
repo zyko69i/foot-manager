@@ -2,7 +2,7 @@
   "use strict";
   var SERVICES=[
     {id:"direction",name:"Direction & gestion du club",desc:"Pilotage général, rapports des responsables, objectifs et alertes.",page:"index.html",engine:"nexus"},
-    {id:"equipements",name:"Équipements & matériel sportif",desc:"Tenues, ballons, matériel, affectations et renouvellement.",page:null,engine:null},
+    {id:"equipements",name:"Équipements & matériel sportif",desc:"Tenues, ballons, matériel, affectations, inventaire et renouvellement.",page:"equipements.html",engine:"equipements"},
     {id:"transport",name:"Transport & déplacements",desc:"Véhicules, conducteurs, trajets, réservations et frais.",page:"transport.html",engine:"transport"},
     {id:"terrains",name:"Terrains & installations",desc:"Réservations, disponibilité et entretien des installations.",page:"terrains.html",engine:null},
     {id:"technique",name:"Technique & maintenance",desc:"Entretien préventif, réparations, contrôles et interventions.",page:null,engine:null},
