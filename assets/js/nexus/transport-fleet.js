@@ -1,56 +1,37 @@
 (function(root){
 "use strict";
-var KEY="transportVehicles",counter=0;
-function read(){try{var v=JSON.parse(root.localStorage.getItem(KEY));return Array.isArray(v)?v:[];}catch(e){return [];}}
-function write(rows){try{var previous=root.localStorage.getItem(KEY);root.localStorage.setItem(KEY,JSON.stringify(rows));return true;}catch(e){return false;}}
+var VEHICLES="transportVehicles", LOGS="fm_transport_logs_v1";
+function read(key,fallback){try{var v=JSON.parse(root.localStorage.getItem(key)||"null");return v==null?fallback:v;}catch(e){return fallback;}}
+function write(key,value){try{root.localStorage.setItem(key,JSON.stringify(value));return true;}catch(e){return false;}}
 function esc(v){return String(v==null?"":v).replace(/[&<>"']/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];});}
-function validDate(v){return !v||(/^\\d{4}-\\d{2}-\\d{2}$/.test(v)&&!isNaN(new Date(v+"T00:00:00").getTime()));}
-function day(v){return v?new Date(v+"T00:00:00").toLocaleDateString("fr-FR"):"Non renseignée";}
-function report(){
-var rows=read(),today=new Date();today.setHours(0,0,0,0);
-var overdue=rows.filter(function(v){return ["insuranceUntil","inspectionUntil"].some(function(k){return v[k]&&new Date(v[k]+"T00:00:00")<today;});});
-return {vehicles:rows.length,available:rows.filter(function(v){return v.status==="Disponible";}).length,maintenance:rows.filter(function(v){return v.status==="En entretien";}).length,unavailable:rows.filter(function(v){return v.status==="Indisponible";}).length,overdue:overdue.length,items:rows};
-}
+function validDate(v){if(!v)return true;if(!/^\d{4}-\d{2}-\d{2}$/.test(v))return false;var d=new Date(v+"T00:00:00");return !isNaN(d.getTime())&&d.toISOString().slice(0,10)===v;}
+function dateLabel(v){return v?new Date(v+"T00:00:00").toLocaleDateString("fr-FR"):"—";}
+function vehicles(){var v=read(VEHICLES,[]);return Array.isArray(v)?v:[];}
+function logs(){var v=read(LOGS,[]);return Array.isArray(v)?v:[];}
+function saveBoth(v,l){var ov=root.localStorage.getItem(VEHICLES),ol=root.localStorage.getItem(LOGS);try{root.localStorage.setItem(VEHICLES,JSON.stringify(v));root.localStorage.setItem(LOGS,JSON.stringify(l));root.dispatchEvent(new CustomEvent("footmanager:data-changed",{detail:{key:VEHICLES}}));return true;}catch(e){try{if(ov===null)root.localStorage.removeItem(VEHICLES);else root.localStorage.setItem(VEHICLES,ov);if(ol===null)root.localStorage.removeItem(LOGS);else root.localStorage.setItem(LOGS,ol);}catch(x){}return false;}}
+function report(){var v=vehicles(),l=logs(),today=new Date();today.setHours(0,0,0,0);var overdue=v.filter(function(x){return [x.insuranceUntil,x.inspectionUntil].some(function(d){return d&&validDate(d)&&new Date(d+"T00:00:00")<today;});});return {vehicles:v.length,available:v.filter(function(x){return x.status==="Disponible";}).length,maintenance:v.filter(function(x){return x.status==="En entretien";}).length,overdue:overdue.length,totalFuel:l.filter(function(x){return x.type==="Carburant";}).reduce(function(s,x){return s+Number(x.amount||0);},0),totalCosts:l.reduce(function(s,x){return s+Number(x.cost||0);},0),logs:l.length,items:v};}
 function mount(){
 var main=root.document.querySelector("main");if(!main||root.document.body.dataset.page!=="transport"||!root.document.querySelector("#tr-kpis"))return;
-var panel=root.document.createElement("section");panel.className="tr-panel";panel.innerHTML=
-"<h2>Parc automobile du club</h2><p class='tr-muted'>Registre local des véhicules, capacités et échéances réglementaires.</p>"+
-"<form id='tr-fleet-form'><div class='tr-fields'>"+
-"<label>Nom / type de véhicule<input name='name' maxlength='80' required placeholder='Minibus U13'></label>"+
-"<label>Immatriculation<input name='plate' maxlength='20' required placeholder='AB-123-CD'></label>"+
-"<label>Places passagers<input name='seats' type='number' min='1' max='60' value='8' required></label>"+
-"<label>Catégorie / affectation<input name='assignment' maxlength='80' placeholder='École de football'></label>"+
-"<label>Assurance valable jusqu’au<input name='insuranceUntil' type='date'></label>"+
-"<label>Contrôle technique valable jusqu’au<input name='inspectionUntil' type='date'></label>"+
-"<label>État<select name='status'><option>Disponible</option><option>En entretien</option><option>Indisponible</option></select></label></div>"+
-"<button class='tr-btn' type='submit'>Enregistrer le véhicule</button></form><p id='tr-fleet-msg' class='tr-msg' role='status'></p><div id='tr-fleet-kpis' class='tr-grid'></div><div id='tr-fleet-table'></div>";
+var panel=root.document.createElement("section");panel.className="tr-panel";
+panel.innerHTML="<h2>Parc automobile et suivi des frais</h2><p class='tr-muted'>Véhicules, kilométrage, carburant, entretiens et frais. Données conservées uniquement dans le stockage local de cet appareil.</p>"+
+"<form id='tf-vehicle'><div class='tr-fields'><label>Véhicule / type<input name='name' maxlength='80' required placeholder='Minibus U13'></label><label>Immatriculation<input name='plate' maxlength='20' required></label><label>Places passagers<input name='seats' type='number' min='1' max='60' value='8' required></label><label>Affectation<input name='assignment' maxlength='80'></label><label>Kilométrage actuel<input name='km' type='number' min='0' step='1' value='0'></label><label>Prochaine révision à (km)<input name='serviceKm' type='number' min='0' step='1'></label><label>Assurance jusqu'au<input name='insuranceUntil' type='date'></label><label>Contrôle technique jusqu'au<input name='inspectionUntil' type='date'></label><label>État<select name='status'><option>Disponible</option><option>En entretien</option><option>Indisponible</option></select></label></div><button class='tr-btn' type='submit'>Ajouter le véhicule</button></form><p id='tf-msg' class='tr-msg' role='status'></p>"+
+"<h3>Enregistrer une opération</h3><form id='tf-log'><div class='tr-fields'><label>Véhicule<select name='vehicleId' required></select></label><label>Type<select name='type'><option>Carburant</option><option>Entretien</option><option>Réparation</option><option>Péage</option><option>Stationnement</option><option>Déplacement / autre</option></select></label><label>Date<input name='date' type='date' required></label><label>Montant (€)<input name='cost' type='number' min='0' step='0.01' value='0'></label><label>Litres (carburant)<input name='litres' type='number' min='0' step='0.01' value='0'></label><label>Kilométrage relevé<input name='km' type='number' min='0' step='1'></label><label>Description / justificatif<input name='note' maxlength='180'></label></div><button class='tr-btn' type='submit'>Enregistrer l'opération</button></form>"+
+"<div id='tf-kpis' class='tr-grid'></div><div id='tf-vehicles'></div><h3>Journal des opérations</h3><div id='tf-logs'></div><button class='tr-btn alt' id='tf-export' type='button'>Exporter les opérations CSV</button>";
 var history=main.querySelector("#tr-history");if(history&&history.parentNode)history.parentNode.insertBefore(panel,history);
-var form=panel.querySelector("#tr-fleet-form"),msg=panel.querySelector("#tr-fleet-msg");
-function render(){
-var r=report(),today=new Date();today.setHours(0,0,0,0);
-panel.querySelector("#tr-fleet-kpis").innerHTML=
-"<div class='tr-kpi'><strong>"+r.vehicles+"</strong><span>Véhicules enregistrés</span></div>"+
-"<div class='tr-kpi'><strong>"+r.available+"</strong><span>Disponibles</span></div>"+
-"<div class='tr-kpi'><strong>"+r.maintenance+"</strong><span>En entretien</span></div>"+
-"<div class='tr-kpi'><strong>"+r.overdue+"</strong><span>Échéances dépassées</span></div>";
-panel.querySelector("#tr-fleet-table").innerHTML=r.items.length?
-"<table class='tr-table'><thead><tr><th>Véhicule</th><th>Capacité</th><th>Assurance</th><th>Contrôle technique</th><th>État</th><th></th></tr></thead><tbody>"+
-r.items.map(function(v){function due(k){var d=v[k];return !d?"À renseigner":(new Date(d+"T00:00:00")<today?"⚠ En retard · ":"")+day(d);}
-return "<tr><td><strong>"+esc(v.name)+"</strong><br><small>"+esc(v.plate)+" · "+esc(v.assignment||"Sans affectation")+"</small></td><td>"+Number(v.seats)+"</td><td>"+esc(due("insuranceUntil"))+"</td><td>"+esc(due("inspectionUntil"))+"</td><td>"+esc(v.status)+"</td><td><button class='tr-btn alt' type='button' data-delete='"+esc(v.id)+"'>Supprimer</button></td></tr>";
-}).join("")+"</tbody></table>":"<p class='tr-muted'>Aucun véhicule enregistré.</p>";
+var msg=panel.querySelector("#tf-msg"),vf=panel.querySelector("#tf-vehicle"),lf=panel.querySelector("#tf-log");
+function render(){var r=report(),v=r.items,l=logs(),today=new Date();today.setHours(0,0,0,0);
+lf.elements.vehicleId.innerHTML=v.map(function(x){return "<option value='"+esc(x.id)+"'>"+esc(x.name)+" · "+esc(x.plate)+"</option>";}).join("")||"<option value=''>Ajoute d'abord un véhicule</option>";
+panel.querySelector("#tf-kpis").innerHTML="<div class='tr-kpi'><strong>"+r.vehicles+"</strong><span>Véhicules</span></div><div class='tr-kpi'><strong>"+r.available+"</strong><span>Disponibles</span></div><div class='tr-kpi'><strong>"+r.overdue+"</strong><span>Échéances dépassées</span></div><div class='tr-kpi'><strong>"+r.totalFuel.toFixed(1)+" €</strong><span>Carburant enregistré</span></div><div class='tr-kpi'><strong>"+r.totalCosts.toFixed(2)+" €</strong><span>Total des frais</span></div>";
+panel.querySelector("#tf-vehicles").innerHTML=v.length?"<div style='overflow:auto'><table class='tr-table'><thead><tr><th>Véhicule</th><th>Places</th><th>Km</th><th>Prochaine révision</th><th>Assurance</th><th>Contrôle technique</th><th>État</th><th></th></tr></thead><tbody>"+v.map(function(x){var alertKm=x.serviceKm&&Number(x.km)>=Number(x.serviceKm);function due(d){return !d?"À renseigner":(new Date(d+"T00:00:00")<today?"⚠ ":"")+dateLabel(d);}return "<tr><td><b>"+esc(x.name)+"</b><br><small>"+esc(x.plate)+" · "+esc(x.assignment||"Sans affectation")+"</small></td><td>"+Number(x.seats)+"</td><td>"+Number(x.km||0).toLocaleString("fr-FR")+"</td><td>"+(x.serviceKm?Number(x.serviceKm).toLocaleString("fr-FR")+" km"+(alertKm?" ⚠":""):"—")+"</td><td>"+esc(due(x.insuranceUntil))+"</td><td>"+esc(due(x.inspectionUntil))+"</td><td>"+esc(x.status)+"</td><td><button class='tr-btn alt' type='button' data-remove='"+esc(x.id)+"'>Supprimer</button></td></tr>";}).join("")+"</tbody></table></div>":"<p class='tr-muted'>Aucun véhicule enregistré.</p>";
+panel.querySelector("#tf-logs").innerHTML=l.length?"<div style='overflow:auto'><table class='tr-table'><thead><tr><th>Date</th><th>Véhicule</th><th>Opération</th><th>Km</th><th>Litres</th><th>Montant</th><th>Note</th></tr></thead><tbody>"+l.slice().reverse().map(function(x){return "<tr><td>"+dateLabel(x.date)+"</td><td>"+esc(x.vehicleName)+"</td><td>"+esc(x.type)+"</td><td>"+(x.km||"—")+"</td><td>"+(x.litres||"—")+"</td><td>"+Number(x.cost||0).toFixed(2)+" €</td><td>"+esc(x.note)+"</td></tr>";}).join("")+"</tbody></table></div>":"<p class='tr-muted'>Aucune opération enregistrée.</p>";
+lf.querySelector("button[type=submit]").disabled=!v.length;
 }
-form.addEventListener("submit",function(e){
-e.preventDefault();var d=new FormData(form),plate=String(d.get("plate")||"").trim().toUpperCase(),rows=read(),seats=Number(d.get("seats"));
-if(!String(d.get("name")||"").trim()||!plate||!Number.isInteger(seats)||seats<1||seats>60){msg.textContent="Vérifie le nom, l’immatriculation et la capacité (1 à 60).";return;}
-if(!validDate(d.get("insuranceUntil"))||!validDate(d.get("inspectionUntil"))){msg.textContent="Une date d’échéance est invalide.";return;}
-if(rows.some(function(v){return String(v.plate||"").replace(/[^A-Z0-9]/g,"")===plate.replace(/[^A-Z0-9]/g,"");})){msg.textContent="Cette immatriculation est déjà enregistrée.";return;}
-rows.push({id:"vehicle-"+Date.now()+"-"+(++counter),name:String(d.get("name")).trim(),plate:plate,seats:seats,assignment:String(d.get("assignment")||"").trim(),insuranceUntil:String(d.get("insuranceUntil")||""),inspectionUntil:String(d.get("inspectionUntil")||""),status:String(d.get("status")||"Disponible"),createdAt:new Date().toISOString()});
-if(!write(rows)){msg.textContent="Échec de sauvegarde locale. Les données précédentes sont conservées.";return;}
-form.reset();msg.textContent="Véhicule enregistré sur cet appareil.";render();
-});
-panel.addEventListener("click",function(e){var b=e.target.closest("[data-delete]");if(!b)return;var rows=read().filter(function(v){return String(v.id)!==b.dataset.delete;});if(write(rows)){msg.textContent="Fiche véhicule supprimée.";render();}else msg.textContent="Suppression impossible : stockage local indisponible.";});
+vf.addEventListener("submit",function(e){e.preventDefault();var d=new FormData(vf),v=vehicles(),plate=String(d.get("plate")||"").trim().toUpperCase(),km=Number(d.get("km")),sk=Number(d.get("serviceKm")||0),ins=String(d.get("insuranceUntil")||""),it=String(d.get("inspectionUntil")||"");if(!plate||!Number.isInteger(km)||km<0||!validDate(ins)||!validDate(it)){msg.textContent="Vérifie l'immatriculation, le kilométrage et les dates.";return;}if(v.some(function(x){return String(x.plate||"").replace(/[^A-Z0-9]/g,"")===plate.replace(/[^A-Z0-9]/g,"");})){msg.textContent="Immatriculation déjà enregistrée.";return;}v.push({id:"veh-"+Date.now(),name:String(d.get("name")).trim(),plate:plate,seats:Number(d.get("seats")),assignment:String(d.get("assignment")||""),km:km,serviceKm:sk,insuranceUntil:ins,inspectionUntil:it,status:String(d.get("status")),createdAt:new Date().toISOString()});if(saveBoth(v,logs())){vf.reset();msg.textContent="Véhicule enregistré localement.";render();}else msg.textContent="Échec de sauvegarde : données précédentes restaurées.";});
+lf.addEventListener("submit",function(e){e.preventDefault();var d=new FormData(lf),v=vehicles(),l=logs(),vehicle=v.find(function(x){return x.id===d.get("vehicleId");}),dt=String(d.get("date")||""),cost=Number(d.get("cost")||0),litres=Number(d.get("litres")||0),km=d.get("km")===""?null:Number(d.get("km"));if(!vehicle||!validDate(dt)||!Number.isFinite(cost)||cost<0||!Number.isFinite(litres)||litres<0||(km!==null&&(!Number.isInteger(km)||km<Number(vehicle.km||0)))){msg.textContent="Vérifie le véhicule, la date, les montants et le kilométrage (il ne peut pas diminuer).";return;}if(km!==null)vehicle.km=km;l.push({id:"log-"+Date.now(),vehicleId:vehicle.id,vehicleName:vehicle.name,type:String(d.get("type")),date:dt,cost:cost,litres:litres,km:km,note:String(d.get("note")||"").trim(),createdAt:new Date().toISOString()});if(saveBoth(v,l)){lf.reset();lf.elements.date.value=new Date().toISOString().slice(0,10);msg.textContent="Opération enregistrée localement.";render();}else msg.textContent="Échec de sauvegarde : données précédentes restaurées.";});
+panel.addEventListener("click",function(e){var b=e.target.closest("[data-remove]");if(!b)return;if(!root.confirm("Supprimer cette fiche véhicule ? L'historique des opérations sera conservé."))return;var v=vehicles().filter(function(x){return x.id!==b.dataset.remove;});if(saveBoth(v,logs())){msg.textContent="Véhicule supprimé.";render();}else msg.textContent="Suppression impossible.";});
+panel.querySelector("#tf-export").addEventListener("click",function(){var rows=[["Date","Véhicule","Type","Kilométrage","Litres","Montant EUR","Note"]].concat(logs().map(function(x){return [x.date,x.vehicleName,x.type,x.km,x.litres,x.cost,x.note];}));var csv=rows.map(function(row){return row.map(function(v){var s=String(v==null?"":v);return /[;\r\n"]/.test(s)?'"'+s.replace(/"/g,'""')+'"':s;}).join(";");}).join("\r\n");var a=root.document.createElement("a"),u=URL.createObjectURL(new Blob(["\uFEFF"+csv],{type:"text/csv;charset=utf-8"}));a.href=u;a.download="journal-transport.csv";a.click();URL.revokeObjectURL(u);});
 render();
 }
-root.FootManagerTransportFleet=Object.freeze({getReport:report,getStatus:function(){var r=report();return {available:true,mode:"local",vehicles:r.vehicles,availableVehicles:r.available,overdue:r.overdue};}});
-if(root.document.readyState==="loading")root.document.addEventListener("DOMContentLoaded",mount);else mount();
+root.FootManagerTransportFleet=Object.freeze({getReport:report,getStatus:function(){var r=report();return {available:true,mode:"local-only",vehicles:r.vehicles,availableVehicles:r.available,overdue:r.overdue,logs:r.logs,totalCosts:r.totalCosts};}});
+if(root.document){if(root.document.readyState==="loading")root.document.addEventListener("DOMContentLoaded",mount,{once:true});else mount();}
 })(window);
