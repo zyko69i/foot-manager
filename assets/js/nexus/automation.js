@@ -84,7 +84,22 @@
     };
   }
   root.FootManagerAutomation=Object.freeze({runNow:run,schedule:schedule,getReports:getReports,getHistory:getHistory,getStatus:getStatus});
+  function instrumentLocalStorage(){
+    if(!root.Storage||root.Storage.prototype.__fmAutomationHooked)return;
+    var original=root.Storage.prototype.setItem;
+    try{
+      Object.defineProperty(root.Storage.prototype,"__fmAutomationHooked",{value:true,configurable:false});
+      root.Storage.prototype.setItem=function(key,value){
+        var result=original.call(this,key,value);
+        if(this===root.localStorage&&key!==REPORTS_KEY&&key!==RUNS_KEY&&key!=="pendingSync"&&key!=="lastSync"){
+          try{root.dispatchEvent(new CustomEvent("footmanager:data-changed",{detail:{key:String(key),source:"storage-hook"}}));}catch(e){}
+        }
+        return result;
+      };
+    }catch(error){console.warn("[NEXUS automation] Surveillance des écritures locales indisponible",error);}
+  }
   function start(){
+    instrumentLocalStorage();
     run("app-open");
     root.addEventListener("footmanager:data-changed",function(event){
       schedule("data-changed"+(event&&event.detail&&event.detail.key?":"+event.detail.key:""));
