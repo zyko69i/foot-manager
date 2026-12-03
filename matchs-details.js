@@ -32,7 +32,7 @@ dlg.addEventListener("close",function(){dlg.remove();});
 dlg.querySelector("[data-save]").addEventListener("click",function(){
 var invalid=[].slice.call(dlg.querySelectorAll("tbody tr[data-player] input[data-k]")).find(function(el){if(el.value==="")return false;var n=Number(el.value),k=el.dataset.k,max=k==="minutes"?150:k==="rating"?10:k==="red"?1:20;return !Number.isFinite(n)||n<0||n>max||(k!=="rating"&&!Number.isInteger(n))||(k==="rating"&&Math.round(n*2)!==n*2);});
 if(invalid){alert("Statistique invalide : vérifie les limites et utilise des nombres entiers (note sur 10 par demi-point).");invalid.focus();return;}
-var captain=dlg.querySelector("[name=\\"captain\\"]");
+var captain=dlg.querySelector('[name="captain"]');
 if(captain&&captain.value&&!roster.some(function(p){return String(p.id)===String(captain.value); })){alert("Le capitaine doit appartenir à l’effectif du match.");return;}
 var data=[].slice.call(dlg.querySelectorAll("tbody tr[data-player]")).map(function(tr){var o={playerId:Number(tr.dataset.player)};tr.querySelectorAll("[data-k]").forEach(function(el){var k=el.dataset.k;o[k]=(k==="role"||k==="position")?el.value:(el.value===""?null:Number(el.value));});["minutes","goals","assists","yellow","red"].forEach(function(k){if(o[k]!==null)o[k]=Math.max(0,Math.trunc(o[k]||0));});if(o.minutes!==null)o.minutes=Math.min(150,o.minutes);if(o.rating!==null)o.rating=Math.min(10,o.rating);return o;});
 var next={formation:val("formation"),coach:val("coach").trim(),captain:val("captain")?Number(val("captain")):null,objective:val("objective").trim(),tactics:val("tactics").trim(),report:val("report").trim(),events:val("events").trim(),players:data,updatedAt:new Date().toISOString()};
