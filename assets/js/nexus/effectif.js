@@ -38,7 +38,7 @@
     var shirts = Object.create(null);
     var teams = Object.create(null);
     var categories = Object.create(null);
-    var missingNumber = 0, missingLicenseDoc = 0, missingLicenseFile = 0;
+    var missingNumber = 0, missingLicenseDoc = 0, missingLicenseFile = 0, missingBirthDate = 0, missingTeam = 0, missingCategory = 0;
 
     function issue(code, severity, player, message) {
       issues.push({
@@ -60,12 +60,13 @@
       categories[cat] = (categories[cat] || 0) + 1;
       if (ids[idKey]) issue("duplicate-id", "error", p, "Identifiant joueur en double.");
       ids[idKey] = true;
-      if (!CATEGORIES.includes(cat)) issue("invalid-category", "error", p, "Catégorie inconnue : " + cat + ".");
+      if (!CATEGORIES.includes(cat)) { missingCategory++; issue("invalid-category", "error", p, "Catégorie inconnue : " + cat + "."); }
       if (!text(p.name).trim()) issue("missing-name", "error", p, "Nom du joueur manquant.");
       if (names[nameKey]) issue("duplicate-name", "warning", p, "Un joueur porte déjà ce nom dans cette catégorie.");
       names[nameKey] = true;
 
       if (!TEAMS.includes(team)) {
+        missingTeam++;
         issue("missing-team", "warning", p, "Joueur sans équipe valide : affectation à vérifier.");
       } else {
         var teamKey = cat + "|" + team;
@@ -78,6 +79,11 @@
         shirts[shirtKey] = true;
       }
 
+      var birthDate = text(p.birthDate).trim();
+      if (!/^\d{4}-\d{2}-\d{2}$/.test(birthDate) || isNaN(new Date(birthDate+"T00:00:00").getTime()) || new Date(birthDate+"T00:00:00").toISOString().slice(0,10)!==birthDate) {
+        missingBirthDate++;
+        issue("invalid-birth-date", "warning", p, "Date de naissance absente ou invalide.");
+      }
       var license = text(p.licenseNumber).trim();
       if (!license) {
         missingNumber++;
@@ -118,7 +124,10 @@
       info: issues.filter(function (x) { return x.severity === "info"; }).length,
       missingLicenseNumber: missingNumber,
       missingLicenseDocument: missingLicenseDoc,
-      missingLicenseFile: missingLicenseFile
+      missingLicenseFile: missingLicenseFile,
+      missingBirthDate: missingBirthDate,
+      missingTeam: missingTeam,
+      invalidCategory: missingCategory
     };
     return { summary: summary, issues: issues, categories: categories, teams: teams };
   }
@@ -169,6 +178,9 @@
       "<div class='ef-agent-kpi'><strong>" + summary.missingLicenseNumber + "</strong><span>Numéros de licence manquants</span></div>" +
       "<div class='ef-agent-kpi'><strong>" + summary.missingLicenseDocument + "</strong><span>Licences non cochées reçues</span></div>" +
       "<div class='ef-agent-kpi'><strong>" + summary.missingLicenseFile + "</strong><span>Fichiers de licence absents</span></div>" +
+      "<div class='ef-agent-kpi'><strong>" + summary.missingBirthDate + "</strong><span>Dates de naissance à vérifier</span></div>" +
+      "<div class='ef-agent-kpi'><strong>" + summary.missingTeam + "</strong><span>Joueurs sans équipe valide</span></div>" +
+      "<div class='ef-agent-kpi'><strong>" + summary.invalidCategory + "</strong><span>Catégories invalides</span></div>" +
       "</div>" +
       "<p><strong>" + summary.errors + "</strong> erreur(s) · <strong>" + summary.warnings + "</strong> alerte(s) · " + summary.info + " information(s).</p>" +
       "<div class='ef-agent-actions'><button type='button' id='ef-toggle'>Afficher les anomalies</button><a class='alt' href='documents.html'>Ouvrir les dossiers joueurs</a></div>" +
