@@ -55,7 +55,7 @@
   }
   const store = {
     get(k, d) { try { const v = localStorage.getItem(k); return v === null ? d : JSON.parse(v); } catch (e) { return d; } },
-    set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); return true; } catch (e) { toast("Enregistrement impossible (stockage plein ou bloqué)."); return false; } },
+    set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); try { window.dispatchEvent(new CustomEvent("footmanager:data-changed", { detail: { key: k } })); } catch (e) {} return true; } catch (e) { toast("Enregistrement impossible (stockage plein ou bloqué)."); return false; } },
     del(k) { try { localStorage.removeItem(k); } catch (e) {} }
   };
   function download(name, text, type, bom) {
