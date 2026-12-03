@@ -598,8 +598,15 @@ ${sec("Derniers résultats", "matchs.html", last.length ? tbl(["Date", "Cat.", "
           const all = fileMeta();
           all.push({ id, playerId:Number(playerId), playerName:player.name, category:player.cat, type, name:file.name, mime:file.type, size:file.size, added:new Date().toISOString(), expiry:expiry || "", storagePath });
           if (!saveMeta(all)) throw new Error("Impossible d’enregistrer les informations du document.");
-          const dc = store.get("docs", {}), set = new Set(dc[playerId] || []); set.add(type); dc[playerId] = [...set]; store.set("docs", dc);
-          $("doc-file").value = ""; $("doc-expiry").value = ""; msg.textContent = "Document enregistré pour " + player.name + ".";
+          const dc = store.get("docs", {}), set = new Set(dc[playerId] || []); set.add(type); dc[playerId] = [...set];
+          if (!store.set("docs", dc)) {
+            saveMeta(fileMeta().filter(x => x.id !== id));
+            const rollback = await openDB();
+            await new Promise((resolve,reject) => { const tx = rollback.transaction("files","readwrite"); tx.objectStore("files").delete(id); tx.oncomplete = resolve; tx.onerror = () => reject(tx.error); });
+            rollback.close();
+            throw new Error("Fichier stocké, mais suivi administratif non sauvegardé. Libère de l’espace puis recommence.");
+          }
+          $("doc-file").value = ""; $("doc-expiry").value = ""; msg.textContent = "Document enregistré localement pour " + player.name + ".";
           draw();
         } catch (err) { msg.textContent = err.message || "Enregistrement impossible sur cet appareil."; }
       });
@@ -632,13 +639,18 @@ ${sec("Derniers résultats", "matchs.html", last.length ? tbl(["Date", "Cat.", "
         const id = del.dataset.delete, meta = fileMeta().find(x => x.id === id); if (!meta) return;
         if (!confirm("Supprimer le fichier : " + meta.name + " ?")) return;
         try {
+          const remainingMeta = fileMeta().filter(x => x.id !== id);
+          if (!saveMeta(remainingMeta)) throw new Error("Suivi administratif impossible à mettre à jour.");
+          const remaining = remainingMeta.some(x => String(x.playerId) === String(meta.playerId) && x.type === meta.type);
+          if (!remaining) {
+            const dc = store.get("docs", {}); dc[meta.playerId] = (dc[meta.playerId] || []).filter(t => t !== meta.type);
+            if (!store.set("docs", dc)) { saveMeta(fileMeta().concat(meta)); throw new Error("Impossible de mettre à jour le statut du dossier."); }
+          }
           const db = await openDB();
           await new Promise((resolve,reject) => { const tx = db.transaction("files","readwrite"); tx.objectStore("files").delete(id); tx.oncomplete = resolve; tx.onerror = () => reject(tx.error); });
-          db.close(); saveMeta(fileMeta().filter(x => x.id !== id));
-          const remaining = fileMeta().some(x => String(x.playerId) === String(meta.playerId) && x.type === meta.type);
-          if (!remaining) { const dc = store.get("docs", {}); dc[meta.playerId] = (dc[meta.playerId] || []).filter(t => t !== meta.type); store.set("docs", dc); }
-          draw(); toast("Document supprimé.");
-        } catch (_) { toast("Suppression impossible."); }
+          db.close();
+          draw(); toast("Document supprimé de cet appareil.");
+        } catch (err) { toast(err.message || "Suppression impossible."); }
       });
       playerSelect();
       draw();
