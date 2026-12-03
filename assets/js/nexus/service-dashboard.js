@@ -1,24 +1,28 @@
 (function(root){
   "use strict";
   var SERVICES=[
-    {id:"direction",name:"Direction & pilotage",desc:"Vue générale, objectifs, décisions et alertes.",page:"index.html",engine:"nexus"},
-    {id:"sportif",name:"Service sportif",desc:"Effectifs, catégories, licences et vie des équipes.",page:"categories.html",engine:"effectif"},
-    {id:"coachs",name:"Encadrement & coachs",desc:"Entraîneurs, affectations, séances encadrées.",page:"entraineurs.html",engine:"coachs"},
-    {id:"entrainement",name:"Entraînements",desc:"Séances, volumes, appels et cohérence.",page:"terrains.html",engine:"entrainement"},
-    {id:"matchs",name:"Matchs & compétitions",desc:"Rencontres, résultats, feuilles et statistiques.",page:"matchs.html",engine:"match"},
-    {id:"performance",name:"Médical & performance",desc:"Suivi sportif et indicateurs issus des données disponibles.",page:"progression.html",engine:"performance"},
-    {id:"transport",name:"Transport & déplacements",desc:"Plans de déplacement, conducteurs et convocations.",page:"transport.html",engine:"transport"},
-    {id:"administration",name:"Administration",desc:"Dossiers, documents, contacts et conformité.",page:"documents.html",engine:"admin"},
-    {id:"communication",name:"Communication & boutique",desc:"Contacts et brouillons de communication.",page:"contacts.html",engine:"communication"},
-    {id:"equipements",name:"Équipements & matériel",desc:"Tenues, ballons, matériel et affectations.",page:null,engine:null},
-    {id:"stocks",name:"Stocks & achats",desc:"Inventaire, entrées, sorties et fournisseurs.",page:null,engine:null},
-    {id:"finances",name:"Finances & ressources",desc:"Budgets, cotisations, dépenses et recettes.",page:null,engine:null},
-    {id:"installations",name:"Stade & installations",desc:"Terrains, bâtiments, accueil, sécurité et maintenance.",page:"terrains.html",engine:null},
-    {id:"informatique",name:"Informatique & systèmes",desc:"Comptes, accès, sauvegardes et disponibilité de l’application.",page:"parametres.html",engine:null}
+    {id:"direction",name:"Direction & gestion du club",desc:"Pilotage général, rapports des responsables, objectifs et alertes.",page:"index.html",engine:"nexus"},
+    {id:"equipements",name:"Équipements & matériel sportif",desc:"Tenues, ballons, matériel, affectations et renouvellement.",page:null,engine:null},
+    {id:"transport",name:"Transport & déplacements",desc:"Véhicules, conducteurs, trajets, réservations et frais.",page:"transport.html",engine:"transport"},
+    {id:"terrains",name:"Terrains & installations",desc:"Réservations, disponibilité et entretien des installations.",page:"terrains.html",engine:null},
+    {id:"technique",name:"Technique & maintenance",desc:"Entretien préventif, réparations, contrôles et interventions.",page:null,engine:null},
+    {id:"sportif",name:"Service sportif · toutes catégories",desc:"Effectifs, entraîneurs, entraînements, matchs et résultats.",page:"categories.html",engine:"sportif"},
+    {id:"medical",name:"Service médical & performance",desc:"Suivi des joueurs, évaluations sportives et indicateurs de performance.",page:"progression.html",engine:"performance"},
+    {id:"administration",name:"Administration & finances",desc:"Dossiers, documents, comptes, budgets, recettes et dépenses.",page:"documents.html",engine:"admin"},
+    {id:"recrutement",name:"Recrutement & détection",desc:"Observations, candidatures, essais et intégration des joueurs.",page:null,engine:null},
+    {id:"communication",name:"Communication, boutique & commercial",desc:"Contacts, informations aux familles, boutique et partenariats.",page:"contacts.html",engine:"communication"},
+    {id:"stade",name:"Stade, accueil & sécurité",desc:"Accueil du public, sécurité, équipements du stade et événements.",page:"terrains.html",engine:null},
+    {id:"informatique",name:"Informatique & systèmes",desc:"Comptes, droits d’accès, fonctionnement local et sauvegardes.",page:"parametres.html",engine:null}
   ];
 
   function el(tag,cls,text){var n=root.document.createElement(tag);if(cls)n.className=cls;if(text!=null)n.textContent=text;return n;}
   function reportFor(id){
+    if(id==="sportif")return {
+      effectif:reportFor("effectif"),
+      coachs:reportFor("coachs"),
+      entrainement:reportFor("entrainement"),
+      matchs:reportFor("match")
+    };
     var api={
       nexus:root.FootManagerNexusBridge,
       effectif:root.FootManagerEffectif,
@@ -40,6 +44,10 @@
   }
   function metrics(service,r){
     if(!r)return service.engine?["Moteur en attente"]:["Module à construire"];
+    if(service.engine==="sportif"){
+      var e=r.effectif||{},c=r.coachs||{},t=r.entrainement||{},m=r.matchs||{};
+      return ["Joueurs : "+(e.playerCount!=null?e.playerCount:(e.players!=null?e.players:"—")),"Entraîneurs : "+(c.coachCount!=null?c.coachCount:"—"),"Séances : "+(t.sessionCount!=null?t.sessionCount:"—"),"Matchs : "+(m.matchCount!=null?m.matchCount:"—")];
+    }
     if(r.error)return ["Lecture indisponible"];
     var out=[];
     function add(label,value){if(value!==undefined&&value!==null)out.push(label+" : "+value);}
