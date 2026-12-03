@@ -7,6 +7,7 @@
     { id: "nexus", name: "NEXUS", domain: "coordination-and-supervision", role: "coordinator", permissions: ["read:agent-status", "coordinate:agents", "draft:workflows"] },
     { id: "convoca", name: "CONVOCA", domain: "convocations", role: "specialist", permissions: ["read:teams", "read:players", "read:matches", "draft:convocations", "draft:reminders"] },
     { id: "transport", name: "TRANSPORT", domain: "travel", role: "specialist", permissions: ["read:matches", "read:teams", "read:convocations", "draft:transport-plan"] },
+    { id: "equipements", name: "ÉQUIPEMENTS & STOCKS", domain: "equipment-inventory-and-stock-control", role: "specialist", permissions: ["read:equipment", "read:stock", "draft:stock-alerts", "draft:inventory-report"] },
     { id: "effectif", name: "EFFECTIF", domain: "players-licenses-and-categories", role: "specialist", permissions: ["read:players", "read:teams", "read:licenses", "draft:roster-review"] },
     { id: "entrainement", name: "ENTRAÎNEMENT", domain: "training-session-design-and-coherence", role: "specialist", permissions: ["read:teams", "read:players", "read:training-history", "read:availability", "draft:training-session"] },
     { id: "coachs", name: "COACHS", domain: "coaches-and-team-assignments", role: "specialist", permissions: ["read:coach-assignments", "read:teams", "read:players", "draft:coach-workspace"] },
