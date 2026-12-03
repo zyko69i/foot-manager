@@ -4,7 +4,7 @@ var VEHICLES="transportVehicles", LOGS="fm_transport_logs_v1";
 function read(key,fallback){try{var v=JSON.parse(root.localStorage.getItem(key)||"null");return v==null?fallback:v;}catch(e){return fallback;}}
 function write(key,value){try{root.localStorage.setItem(key,JSON.stringify(value));return true;}catch(e){return false;}}
 function esc(v){return String(v==null?"":v).replace(/[&<>"']/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];});}
-function validDate(v){if(!v)return true;if(!/^\d{4}-\d{2}-\d{2}$/.test(v))return false;var d=new Date(v+"T00:00:00");return !isNaN(d.getTime())&&d.toISOString().slice(0,10)===v;}
+function validDate(v){if(!v)return true;var m=String(v).match(/^(\d{4})-(\d{2})-(\d{2})$/);if(!m)return false;var y=Number(m[1]),month=Number(m[2]),day=Number(m[3]),d=new Date(y,month-1,day);return d.getFullYear()===y&&d.getMonth()+1===month&&d.getDate()===day;}
 function dateLabel(v){return v?new Date(v+"T00:00:00").toLocaleDateString("fr-FR"):"—";}
 function vehicles(){var v=read(VEHICLES,[]);return Array.isArray(v)?v:[];}
 function logs(){var v=read(LOGS,[]);return Array.isArray(v)?v:[];}
