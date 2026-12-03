@@ -55,7 +55,7 @@
     }else if(agentId==="convoca"&&(action==="campaigns"||action==="audit")&&typeof engine.getCampaigns==="function"){
       result=safeCall(function(){return engine.getCampaigns();});
     }else if(agentId==="transport"&&action==="fleet"&&root.FootManagerTransportFleet){
-      result=safeCall(function(){var report=root.FootManagerTransportFleet.getReport();var extras=root.FootManagerTransportExtras;if(extras){report.reservations=extras.getBookings();report.lodging=extras.getLodging();}return report;});
+      result=safeCall(function(){var report=root.FootManagerTransportFleet.getReport();var extras=root.FootManagerTransportExtras;if(extras){report.reservations=extras.getBookings();report.lodging=extras.getLodging();report.transportExtras=typeof extras.getReport==="function"?extras.getReport():null;}return report;});
     }else if(agentId==="transport"&&action==="plans"&&typeof engine.listPlans==="function"){
       result=safeCall(function(){return engine.listPlans();});
     }else if(agentId==="transport"&&action==="plan"&&typeof engine.getPlan==="function"){
