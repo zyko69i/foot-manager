@@ -92,8 +92,37 @@
       });
       card.append(title,desc,values,button);grid.appendChild(card);
     });
-    var note=el("p","note","Rapports locaux en lecture seule · chiffres issus des modules existants · les rapports automatiques périodiques et l’envoi par employé restent à construire.");note.style.cssText="font-size:11px;margin:12px 0 0";
-    panel.append(h,intro,grid,detail,note);
+    var botPanel=el("section");botPanel.style.cssText="margin-top:16px;padding:14px;border:1px solid #d7e3ed;border-radius:13px";
+    var botTitle=el("h3",null,"Centre de contrôle des bots");botTitle.style.cssText="margin:0 0 6px;font-size:16px";
+    var botStatus=el("p","note","Initialisation des agents locaux…");botStatus.style.cssText="font-size:12px;margin:0 0 10px";
+    var botReports=el("div");botReports.style.cssText="display:grid;gap:7px";
+    var runButton=el("button","btn alt","Lancer un bilan maintenant");runButton.type="button";
+    runButton.addEventListener("click",function(){
+      if(!root.FootManagerAutomation){botStatus.textContent="Le moteur d’automatisation n’est pas encore chargé.";return;}
+      runButton.disabled=true;runButton.textContent="Bilan en cours…";
+      root.FootManagerAutomation.runNow("manual-dashboard");
+      root.setTimeout(function(){refreshBots();runButton.disabled=false;runButton.textContent="Lancer un bilan maintenant";},300);
+    });
+    function refreshBots(){
+      var automation=root.FootManagerAutomation;
+      if(!automation){botStatus.textContent="Moteur d’automatisation non chargé sur cette page.";return;}
+      var status=automation.getStatus(),reports=automation.getReports(),history=automation.getHistory();
+      botStatus.textContent=status.availableAgents+" agent(s) disponible(s) sur "+status.registeredAgents+" agents déclarés · "+status.reports+" rapport(s) local(aux) · exécution automatique lorsque l’application est ouverte, sans cloud.";
+      botReports.replaceChildren();
+      Object.keys(reports).sort(function(a,b){return String(reports[b].generatedAt).localeCompare(String(reports[a].generatedAt));}).slice(0,6).forEach(function(id){
+        var report=reports[id],line=el("div");line.style.cssText="padding:8px 10px;border-radius:8px;background:rgba(90,140,180,.10);font-size:12px";
+        line.textContent=report.agentName+" · bilan du "+new Date(report.generatedAt).toLocaleString("fr-FR")+" · "+report.action;
+        botReports.appendChild(line);
+      });
+      if(!botReports.childNodes.length){var empty=el("p","note","Aucun rapport enregistré pour le moment. Les rapports apparaîtront dès qu’un moteur spécialisé disponible pourra les produire.");empty.style.fontSize="12px";botReports.appendChild(empty);}
+      if(history.length){var last=history[0];var meta=el("p","note","Dernier cycle : "+new Date(last.completedAt||last.startedAt).toLocaleString("fr-FR")+" · "+(last.availableAgents||0)+" agent(s) exécuté(s).");meta.style.fontSize="11px";botReports.appendChild(meta);}
+    }
+    botPanel.append(botTitle,botStatus,runButton,botReports);
+    var note=el("p","note","Rapports et historique conservés localement. Les agents ne sont actifs qu’avec les moteurs chargés sur la page ; les tâches métier et actions sensibles nécessitent encore des règles et validations dédiées.");note.style.cssText="font-size:11px;margin:12px 0 0";
+    panel.append(h,intro,grid,detail,botPanel,note);
+    root.addEventListener("footmanager:agents-updated",refreshBots);
+    root.addEventListener("footmanager:nexus-ready",function(){root.setTimeout(refreshBots,100);});
+    root.setTimeout(refreshBots,500);
     main.insertBefore(panel,main.firstChild);
   }
   if(root.document){if(root.document.readyState==="loading")root.document.addEventListener("DOMContentLoaded",mount,{once:true});else mount();}
