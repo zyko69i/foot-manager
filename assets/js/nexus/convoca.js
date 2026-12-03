@@ -265,9 +265,16 @@
           $("cv-selection-msg").textContent = "Maximum de " + MAX + " joueurs par convocation.";
           return;
         }
+        var previousSelection = selectedPlayers.slice();
         if (checkbox.checked && selectedPlayers.indexOf(id) === -1) selectedPlayers.push(id);
         if (!checkbox.checked) selectedPlayers = selectedPlayers.filter(function (x) { return x !== id; });
-        persist();
+        if (!persist()) {
+          selectedPlayers = previousSelection;
+          checkbox.checked = selectedPlayers.indexOf(id) !== -1;
+          $("cv-selection-msg").textContent = "Enregistrement impossible : la sélection précédente a été conservée.";
+          return;
+        }
+        $("cv-selection-msg").textContent = "Sélection enregistrée sur cet appareil.";
         renderPlayers();
         renderFollowup();
       }
@@ -277,11 +284,19 @@
           return;
         }
         currentCampaign.responses = currentCampaign.responses || {};
-        currentCampaign.responses[String(response.dataset.response)] = {
+        var responseId = String(response.dataset.response);
+        var previousResponse = currentCampaign.responses[responseId] || null;
+        currentCampaign.responses[responseId] = {
           status: STATUS.includes(response.value) ? response.value : "En attente",
           updatedAt: new Date().toISOString()
         };
-        persist();
+        if (!persist()) {
+          if (previousResponse) currentCampaign.responses[responseId] = previousResponse;
+          else delete currentCampaign.responses[responseId];
+          response.value = previousResponse && STATUS.includes(previousResponse.status) ? previousResponse.status : "En attente";
+          $("cv-selection-msg").textContent = "Enregistrement impossible : la réponse précédente a été conservée.";
+          return;
+        }
         renderPlayers();
         renderFollowup();
       }
