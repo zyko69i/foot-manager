@@ -4,7 +4,7 @@ var BOOK="fm_transport_bookings_v1", HOTEL="fm_transport_lodging_v1";
 function read(k){try{var v=JSON.parse(root.localStorage.getItem(k)||"[]");return Array.isArray(v)?v:[];}catch(e){return [];}}
 function write(k,v){try{root.localStorage.setItem(k,JSON.stringify(v));root.dispatchEvent(new CustomEvent("footmanager:data-changed",{detail:{key:k}}));return true;}catch(e){return false;}}
 function esc(v){return String(v==null?"":v).replace(/[&<>"']/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];});}
-function validDate(v){if(!/^\\d{4}-\\d{2}-\\d{2}$/.test(v||""))return false;var d=new Date(v+"T00:00:00");return !isNaN(d.getTime())&&d.toISOString().slice(0,10)===v;}
+function validDate(v){if(!/^\d{4}-\d{2}-\d{2}$/.test(v||""))return false;var d=new Date(v+"T00:00:00");return !isNaN(d.getTime())&&d.toISOString().slice(0,10)===v;}
 function label(v){return v?new Date(v+"T00:00:00").toLocaleDateString("fr-FR"):"—";}
 function mount(){
 var base=root.document.querySelector(".tr-panel");if(!base||root.document.body.dataset.page!=="transport"||root.document.getElementById("tf-extra"))return;
