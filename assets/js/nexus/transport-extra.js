@@ -24,5 +24,12 @@ hotel.addEventListener("submit",function(e){e.preventDefault();var d=new FormDat
 render();
 }
 if(root.document.readyState==="loading")root.document.addEventListener("DOMContentLoaded",mount,{once:true});else mount();
-root.FootManagerTransportExtras=Object.freeze({getBookings:function(){return read(BOOK);},getLodging:function(){return read(HOTEL);},getStatus:function(){return {mode:"local-only",bookings:read(BOOK).length,lodging:read(HOTEL).length};}});
+function getReport(){
+var bookings=read(BOOK),lodging=read(HOTEL),byTeam={};
+bookings.forEach(function(x){var key=String(x.team||"Non affecté");if(!byTeam[key])byTeam[key]={bookings:0,cost:0,passengers:0};byTeam[key].bookings++;byTeam[key].cost+=Number(x.cost||0);byTeam[key].passengers+=Number(x.passengers||0);});
+var bookingCosts=bookings.reduce(function(s,x){return s+Number(x.cost||0);},0);
+var lodgingCosts=lodging.filter(function(x){return x.status!=="Annulé";}).reduce(function(s,x){return s+Number(x.cost||0);},0);
+return {bookings:bookings.length,lodging:lodging.length,bookingCosts:bookingCosts,lodgingCosts:lodgingCosts,totalCosts:bookingCosts+lodgingCosts,byTeam:byTeam};
+}
+root.FootManagerTransportExtras=Object.freeze({getBookings:function(){return read(BOOK);},getLodging:function(){return read(HOTEL);},getReport:getReport,getStatus:function(){var r=getReport();return {mode:"local-only",bookings:r.bookings,lodging:r.lodging,totalCosts:r.totalCosts};}});
 })(window);
