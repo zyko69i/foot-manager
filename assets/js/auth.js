@@ -2,7 +2,7 @@
 (function() {
   const ROLES = {
     admin: { name: 'Administrateur', canSeeAll: true },
-    secretariat: { name: 'Secrétariat', pages: ['documents', 'contacts', 'export', 'cotisations', 'journal', 'mon-compte'] },
+    secretariat: { name: 'Secrétariat', pages: ['documents', 'contacts', 'export', 'cotisations', 'journal', 'mon-compte', 'equipements'] },
     entraineur: { name: 'Entraîneur', filterByCategory: true, pages: ['index', 'categories', 'fiche-joueur', 'presences', 'terrains', 'matchs', 'transport', 'calendrier', 'blessures', 'mon-compte'] }
   };
 
