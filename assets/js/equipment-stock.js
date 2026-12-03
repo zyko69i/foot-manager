@@ -7,7 +7,7 @@ function read(k,d){try{var v=JSON.parse(root.localStorage.getItem(k)||"null");re
 function write(k,v){try{root.localStorage.setItem(k,JSON.stringify(v));return true;}catch(e){alert("Enregistrement local impossible : stockage indisponible ou plein.");return false;}}
 function id(){return "eq-"+Date.now().toString(36)+"-"+Math.random().toString(36).slice(2,7);}
 function date(){return new Date().toISOString().slice(0,10);}
-function validDate(v){if(!/^\d{4}-\d{2}-\d{2}$/.test(v||""))return false;var d=new Date(v+"T00:00:00");return !isNaN(d.getTime())&&d.toISOString().slice(0,10)===v;}
+function validDate(v){var m=String(v||"").match(/^(\d{4})-(\d{2})-(\d{2})$/);if(!m)return false;var y=Number(m[1]),month=Number(m[2]),day=Number(m[3]),d=new Date(y,month-1,day);return d.getFullYear()===y&&d.getMonth()+1===month&&d.getDate()===day;}
 function number(v){var n=Number(v);return Number.isFinite(n)?Math.max(0,Math.floor(n)):0;}
 function notify(){try{root.dispatchEvent(new CustomEvent("footmanager:data-changed",{detail:{key:KEY}}));}catch(e){}}
 function save(){var oldItems=root.localStorage.getItem(KEY),oldMoves=root.localStorage.getItem(MOVES);try{root.localStorage.setItem(KEY,JSON.stringify(items));root.localStorage.setItem(MOVES,JSON.stringify(movements));notify();render();return true;}catch(e){try{if(oldItems===null)root.localStorage.removeItem(KEY);else root.localStorage.setItem(KEY,oldItems);if(oldMoves===null)root.localStorage.removeItem(MOVES);else root.localStorage.setItem(MOVES,oldMoves);}catch(rollbackError){}alert("Enregistrement local impossible : les données précédentes ont été restaurées.");return false;}}
