@@ -76,7 +76,7 @@
     var grid=el("div");grid.style.cssText="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px";
     var detail=el("section");detail.id="fm-service-detail";detail.setAttribute("aria-live","polite");detail.style.cssText="display:none;margin-top:14px;padding:14px;border:1px solid #d7e3ed;border-radius:12px";
     SERVICES.forEach(function(service){
-      var r=reportFor(service.engine),card=el("article");card.style.cssText="border:1px solid #dce6ee;border-radius:13px;padding:13px;min-width:0";
+      var r=reportFor(service.engine),card=el("article");card.setAttribute("data-service-id",service.id);card.style.cssText="border:1px solid #dce6ee;border-radius:13px;padding:13px;min-width:0";
       var title=el("h3",null,service.name);title.style.cssText="font-size:15px;margin:0 0 5px";
       var desc=el("p","note",service.desc);desc.style.cssText="font-size:12px;min-height:32px;margin:0 0 8px";
       var values=el("div");values.style.cssText="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px";
@@ -94,7 +94,7 @@
       });
       card.append(title,desc,values,button);grid.appendChild(card);
     });
-    var botPanel=el("section");botPanel.style.cssText="margin-top:16px;padding:14px;border:1px solid #d7e3ed;border-radius:13px";
+    function refreshServiceMetrics(){\n      SERVICES.forEach(function(service){\n        var card=grid.querySelector("[data-service-id=\\\""+service.id+"\\\"]");\n        if(!card)return;\n        var values=card.children[2];if(!values)return;values.replaceChildren();\n        metrics(service,reportFor(service.engine)).slice(0,4).forEach(function(value){var tag=el("span",null,value);tag.style.cssText="font-size:11px;padding:5px 7px;border-radius:8px;background:rgba(90,140,180,.12)";values.appendChild(tag);});\n      });\n    }\n    var botPanel=el("section");botPanel.style.cssText="margin-top:16px;padding:14px;border:1px solid #d7e3ed;border-radius:13px";
     var botTitle=el("h3",null,"Centre de contrôle des bots");botTitle.style.cssText="margin:0 0 6px;font-size:16px";
     var botStatus=el("p","note","Initialisation des agents locaux…");botStatus.style.cssText="font-size:12px;margin:0 0 10px";
     var botReports=el("div");botReports.style.cssText="display:grid;gap:7px";
@@ -122,7 +122,7 @@
     botPanel.append(botTitle,botStatus,runButton,botReports);
     var note=el("p","note","Rapports et historique conservés localement. Les agents ne sont actifs qu’avec les moteurs chargés sur la page ; les tâches métier et actions sensibles nécessitent encore des règles et validations dédiées.");note.style.cssText="font-size:11px;margin:12px 0 0";
     panel.append(h,intro,grid,detail,botPanel,note);
-    root.addEventListener("footmanager:agents-updated",refreshBots);
+    root.addEventListener("footmanager:agents-updated",function(){refreshBots();refreshServiceMetrics();});
     root.addEventListener("footmanager:nexus-ready",function(){root.setTimeout(refreshBots,100);});
     root.setTimeout(refreshBots,500);
     main.insertBefore(panel,main.firstChild);
