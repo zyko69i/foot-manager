@@ -817,7 +817,8 @@ ${sec("Derniers résultats", "matchs.html", last.length ? tbl(["Date", "Cat.", "
   function applyRoleAccess(){
     const currentUser=window.FootManagerAuth&&window.FootManagerAuth.getCurrentUser?window.FootManagerAuth.getCurrentUser():null;
     const role=currentUser&&currentUser.role==="entraineur"?"coach":currentUser&&currentUser.role==="secretariat"?"secretary":"admin";
-    const allowed=role==="coach"?["index.html","categories.html","fiche-joueur.html","progression.html","matchs.html","presences.html","convocations.html","transport.html","terrains.html","saisons.html","entraineurs.html"]:role==="secretary"?NAV.map(x=>x[0]).filter(x=>x!=="comptes.html"):null;
+    const roleConfig=currentUser&&window.FootManagerAuth&&window.FootManagerAuth.ROLES?window.FootManagerAuth.ROLES[currentUser.role]:null;
+    const allowed=roleConfig&&Array.isArray(roleConfig.pages)?roleConfig.pages.map(name=>name+".html"):null;
     document.querySelectorAll("[data-nav]").forEach(a=>{if(allowed)a.hidden=!allowed.includes(a.dataset.nav);});
     if(role==="coach"&&["documents","contacts","parametres","export","accounts"].includes(page))location.replace("index.html");
     if(role==="secretary"&&page==="accounts")location.replace("index.html");
