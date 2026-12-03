@@ -47,14 +47,14 @@
     if(!r)return service.engine?["Moteur en attente"]:["Module à construire"];
     if(service.engine==="sportif"){
       var e=r.effectif||{},c=r.coachs||{},t=r.entrainement||{},m=r.matchs||{};
-      return ["Joueurs : "+(e.playerCount!=null?e.playerCount:(e.players!=null?e.players:"—")),"Entraîneurs : "+(c.coachCount!=null?c.coachCount:"—"),"Séances : "+(t.sessionCount!=null?t.sessionCount:"—"),"Matchs : "+(m.matchCount!=null?m.matchCount:"—")];
+      return ["Joueurs : "+(e.summary&&e.summary.players!=null?e.summary.players:(e.playerCount!=null?e.playerCount:(e.players!=null?e.players:"—"))),"Entraîneurs : "+(c.coachCount!=null?c.coachCount:"—"),"Séances : "+(t.sessionCount!=null?t.sessionCount:"—"),"Matchs : "+(m.matchCount!=null?m.matchCount:"—")];
     }
     if(r.error)return ["Lecture indisponible"];
     var out=[];
     function add(label,value){if(value!==undefined&&value!==null)out.push(label+" : "+value);}
     switch(service.engine){
       case "nexus": add("Agents déclarés",r.agentsRegistered);add("Moteurs disponibles",r.availableAgents);break;
-      case "effectif": add("Joueurs",r.playerCount||r.players);add("Alertes",r.issueCount);break;
+      case "effectif": add("Joueurs",r.summary&&r.summary.players);add("Alertes",r.summary&&r.summary.issues);add("Erreurs",r.summary&&r.summary.errors);break;
       case "coachs": add("Entraîneurs",r.coachCount);add("Actifs",r.activeCount);add("Séances affectées",r.assignedSessions);add("Alertes",Number(r.errors||0)+Number(r.warnings||0));break;
       case "entrainement": add("Séances",r.sessionCount);add("Séances passées",r.completed);add("Appels retrouvés",r.attendanceRecorded);add("Alertes",r.alerts&&r.alerts.length);break;
       case "match": add("Rencontres",r.matchCount);add("Jouées avec score",r.playedCount);add("Feuilles",r.sheetCount);add("Alertes",Number(r.errors||0)+Number(r.warnings||0));break;
