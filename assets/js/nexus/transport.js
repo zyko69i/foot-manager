@@ -18,9 +18,12 @@
     catch (_) { return false; }
   };
   var dateLabel = function (value) {
-    if (!value) return "Date à confirmer";
-    var p = value.split("-");
-    return new Date(Number(p[0]), Number(p[1]) - 1, Number(p[2])).toLocaleDateString("fr-FR", {
+    var match = String(value || "").match(/^(\\d{4})-(\\d{2})-(\\d{2})$/);
+    if (!match) return "Date à confirmer";
+    var year = Number(match[1]), month = Number(match[2]), day = Number(match[3]);
+    var date = new Date(year, month - 1, day);
+    if (date.getFullYear() !== year || date.getMonth() + 1 !== month || date.getDate() !== day) return "Date à confirmer";
+    return date.toLocaleDateString("fr-FR", {
       weekday: "long", day: "2-digit", month: "long", year: "numeric"
     });
   };
