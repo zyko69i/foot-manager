@@ -37,7 +37,7 @@
     }[id];
     if(!api)return null;
     try{
-      if(id==="transport")return {plans:api.listPlans().length};
+      if(id==="transport"){var fleet=root.FootManagerTransportFleet,extras=root.FootManagerTransportExtras;var report=fleet&&typeof fleet.getReport==="function"?fleet.getReport():{};report.plans=api.listPlans().length;report.extras=extras&&typeof extras.getReport==="function"?extras.getReport():null;return report;}
       if(typeof api.getReport==="function")return api.getReport();
       if(typeof api.getStatus==="function")return api.getStatus();
     }catch(e){return {error:e.message};}
@@ -59,7 +59,7 @@
       case "entrainement": add("Séances",r.sessionCount);add("Séances passées",r.completed);add("Appels retrouvés",r.attendanceRecorded);add("Alertes",r.alerts&&r.alerts.length);break;
       case "match": add("Rencontres",r.matchCount);add("Jouées avec score",r.playedCount);add("Feuilles",r.sheetCount);add("Alertes",Number(r.errors||0)+Number(r.warnings||0));break;
       case "performance": add("Joueurs",r.playerCount);add("Matchs terminés",r.completedMatchCount);add("Joueurs évalués",r.playersWithEvaluations);add("Alertes",r.issueCount);break;
-      case "transport": add("Plans enregistrés",r.plans);break;
+      case "transport": add("Véhicules",r.vehicles);add("Réservations",r.extras&&r.extras.bookings);add("Hébergements",r.extras&&r.extras.lodging);add("Frais transport",r.extras&&Number(r.extras.totalCosts||0).toFixed(2)+" €");break;
       case "equipements": add("Références",r.metrics&&r.metrics.references);add("Unités en stock",r.metrics&&r.metrics.totalUnits);add("Sous le seuil",r.metrics&&r.metrics.belowMinimum);add("À réparer / HS",r.metrics&&r.metrics.damagedReferences);break;
       case "admin": add("Joueurs",r.players);add("Dossiers complets",r.completeDossiers);add("Documents",r.documents);add("Alertes",r.issueCount);break;
       case "communication": add("Brouillons",r.draftCount);break;
@@ -94,7 +94,21 @@
       });
       card.append(title,desc,values,button);grid.appendChild(card);
     });
-    function refreshServiceMetrics(){\n      SERVICES.forEach(function(service){\n        var card=grid.querySelector("[data-service-id=\\\""+service.id+"\\\"]");\n        if(!card)return;\n        var values=card.children[2];if(!values)return;values.replaceChildren();\n        metrics(service,reportFor(service.engine)).slice(0,4).forEach(function(value){var tag=el("span",null,value);tag.style.cssText="font-size:11px;padding:5px 7px;border-radius:8px;background:rgba(90,140,180,.12)";values.appendChild(tag);});\n      });\n    }\n    var botPanel=el("section");botPanel.style.cssText="margin-top:16px;padding:14px;border:1px solid #d7e3ed;border-radius:13px";
+    function refreshServiceMetrics(){
+      SERVICES.forEach(function(service){
+        var card=grid.querySelector('[data-service-id="' + service.id + '"]');
+        if(!card)return;
+        var values=card.children[2];
+        if(!values)return;
+        values.replaceChildren();
+        metrics(service,reportFor(service.engine)).slice(0,4).forEach(function(value){
+          var tag=el("span",null,value);
+          tag.style.cssText="font-size:11px;padding:5px 7px;border-radius:8px;background:rgba(90,140,180,.12)";
+          values.appendChild(tag);
+        });
+      });
+    }
+    var botPanel=el("section");botPanel.style.cssText="margin-top:16px;padding:14px;border:1px solid #d7e3ed;border-radius:13px";
     var botTitle=el("h3",null,"Centre de contrôle des bots");botTitle.style.cssText="margin:0 0 6px;font-size:16px";
     var botStatus=el("p","note","Initialisation des agents locaux…");botStatus.style.cssText="font-size:12px;margin:0 0 10px";
     var botReports=el("div");botReports.style.cssText="display:grid;gap:7px";
