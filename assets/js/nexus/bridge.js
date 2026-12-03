@@ -74,7 +74,7 @@
   function runWorkflow(payload,options){
     payload=payload||{};options=options||{};
     if(options.explicitAgnesRequest===true)return {ok:false,status:"blocked",error:"L’API Agnès n’est pas connectée."};
-    var results=SPECIALISTS.map(function(id){return executeAgentRequest(id,{action:id==="convoca"?"campaigns":id==="transport"?"plans":"audit"},{});});
+    var results=SPECIALISTS.map(function(id){return executeAgentRequest(id,{action:id==="convoca"?"campaigns":id==="transport"?"fleet":"audit"},{});});
     var available=results.filter(function(r){return r.ok;}).length;
     return {ok:true,status:"completed",mode:"local-synchronous",backgroundAutonomy:false,requestedBy:payload.requestedBy||"nexus",availableAgents:available,totalAgents:results.length,failed:results.length-available,results:results};
   }
