@@ -6,7 +6,7 @@ function qty(v){var n=Number(v);return Number.isFinite(n)?Math.max(0,Math.floor(
 function getReport(){
 var items=read(KEY,[]),moves=read(MOVES,[]);
 if(!Array.isArray(items))items=[];if(!Array.isArray(moves))moves=[];
-var low=items.filter(function(x){return qty(x.quantity)<=qty(x.minimum);});
+var low=items.filter(function(x){return qty(x.minimum)>0&&qty(x.quantity)<=qty(x.minimum);});
 var broken=items.filter(function(x){return x.condition==="À réparer"||x.condition==="Hors service";});
 var assigned=items.filter(function(x){return !!x.assignedTo;});
 var units=items.reduce(function(s,x){return s+qty(x.quantity);},0);
