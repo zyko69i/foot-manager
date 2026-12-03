@@ -5,7 +5,7 @@
   function arr(v){return Array.isArray(v)?v:[];}
   function obj(v){return v&&typeof v==="object"&&!Array.isArray(v)?v:{};}
   function esc(v){return String(v==null?"":v).replace(/[&<>"']/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;","'":"&#39;"}[c];});}
-  function dateLabel(value){if(!value)return "Date à confirmer";var p=String(value).split("-");return p.length===3?new Date(Number(p[0]),Number(p[1])-1,Number(p[2])).toLocaleDateString("fr-FR",{weekday:"long",day:"2-digit",month:"long",year:"numeric"}):"Date à confirmer";}
+  function dateLabel(value){var s=String(value||""),m=s.match(/^(\d{4})-(\d{2})-(\d{2})$/);if(!m)return "Date à confirmer";var y=Number(m[1]),month=Number(m[2]),day=Number(m[3]),d=new Date(y,month-1,day);if(d.getFullYear()!==y||d.getMonth()+1!==month||d.getDate()!==day)return "Date à confirmer";return d.toLocaleDateString("fr-FR",{weekday:"long",day:"2-digit",month:"long",year:"numeric"});}
   function getDrafts(matchId){
     var players=arr(read("players",[])),matches=arr(read("matches",[])),campaigns=obj(read("convocaCampaigns",{})),club=String(read("club","MIMOUNI Soccer Stats"));
     var drafts=[];
