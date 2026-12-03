@@ -9,14 +9,14 @@ function id(){return "eq-"+Date.now().toString(36)+"-"+Math.random().toString(36
 function date(){return new Date().toISOString().slice(0,10);}
 function number(v){var n=Number(v);return Number.isFinite(n)?Math.max(0,Math.floor(n)):0;}
 function notify(){try{root.dispatchEvent(new CustomEvent("footmanager:data-changed",{detail:{key:KEY}}));}catch(e){}}
-function save(){if(write(KEY,items)){write(MOVES,movements);notify();render();}}
+function save(){var oldItems=root.localStorage.getItem(KEY),oldMoves=root.localStorage.getItem(MOVES);try{root.localStorage.setItem(KEY,JSON.stringify(items));root.localStorage.setItem(MOVES,JSON.stringify(movements));notify();render();return true;}catch(e){try{if(oldItems===null)root.localStorage.removeItem(KEY);else root.localStorage.setItem(KEY,oldItems);if(oldMoves===null)root.localStorage.removeItem(MOVES);else root.localStorage.setItem(MOVES,oldMoves);}catch(rollbackError){}alert("Enregistrement local impossible : les données précédentes ont été restaurées.");return false;}}
 function field(label,name,type,value,extra){return '<label class="eq-field"><span>'+label+'</span><input name="'+name+'" type="'+(type||"text")+'" value="'+esc(value||"")+'" '+(extra||"")+'></label>';}
 function load(){items=read(KEY,[]);movements=read(MOVES,[]);if(!Array.isArray(items))items=[];if(!Array.isArray(movements))movements=[];}
 function metric(label,value,sub){return '<article class="eq-kpi"><span>'+label+'</span><strong>'+value+'</strong><small>'+sub+'</small></article>';}
 function render(){
 if(!main)return;
 var total=items.reduce(function(s,x){return s+number(x.quantity);},0);
-var low=items.filter(function(x){return number(x.quantity)<=number(x.minimum);}).length;
+var low=items.filter(function(x){return number(x.minimum)>0&&number(x.quantity)<=number(x.minimum);}).length;
 var assigned=items.filter(function(x){return !!x.assignedTo;}).length;
 var damaged=items.filter(function(x){return x.condition==="À réparer"||x.condition==="Hors service";}).length;
 var rows=items.slice().sort(function(a,b){return a.name.localeCompare(b.name,"fr");}).map(function(x){
@@ -47,17 +47,18 @@ form.addEventListener("submit",function(e){
 e.preventDefault();var d=new FormData(form), itemId=d.get("id"), existing=items.find(function(x){return x.id===itemId;});
 var obj={id:itemId||id(),name:String(d.get("name")||"").trim(),reference:String(d.get("reference")||"").trim(),category:String(d.get("category")),quantity:number(d.get("quantity")),minimum:number(d.get("minimum")),condition:String(d.get("condition")),location:String(d.get("location")||"").trim(),assignedTo:String(d.get("assignedTo")||"").trim(),purchaseDate:String(d.get("purchaseDate")||""),notes:String(d.get("notes")||"").trim(),createdAt:existing?existing.createdAt:new Date().toISOString(),updatedAt:new Date().toISOString()};
 if(!obj.name){alert("Le nom de l’article est obligatoire.");return;}
+if(obj.reference&&items.some(function(x){return x.id!==obj.id&&String(x.reference||"").trim().toLocaleLowerCase("fr")===obj.reference.toLocaleLowerCase("fr");})){alert("Cette référence existe déjà. Utilise un code unique pour chaque article.");return;}
 if(existing)items=items.map(function(x){return x.id===itemId?obj:x;});else items.push(obj);
 save();
 });
 main.querySelector("#eq-reset").addEventListener("click",function(){form.reset();form.elements.id.value="";main.querySelector("#eq-form-title").textContent="Ajouter un article";});
 main.querySelectorAll(".eq-edit").forEach(function(btn){btn.addEventListener("click",function(){var x=items.find(function(v){return v.id===btn.dataset.id;});if(!x)return;Object.keys(x).forEach(function(k){if(form.elements[k])form.elements[k].value=x[k]==null?"":x[k];});main.querySelector("#eq-form-title").textContent="Modifier : "+x.name;form.scrollIntoView({behavior:"smooth",block:"start"});});});
 main.querySelectorAll(".eq-delete").forEach(function(btn){btn.addEventListener("click",function(){var x=items.find(function(v){return v.id===btn.dataset.id;});if(!x||!confirm("Supprimer « "+x.name+" » de l’inventaire ? L’historique des mouvements est conservé."))return;items=items.filter(function(v){return v.id!==x.id;});save();});});
-main.querySelector("#eq-move").addEventListener("submit",function(e){e.preventDefault();var d=new FormData(e.currentTarget),item=items.find(function(x){return x.id===d.get("itemId");}),qty=number(d.get("quantity")),type=String(d.get("type"));if(!item||qty<1)return;
+main.querySelector("#eq-move").addEventListener("submit",function(e){e.preventDefault();var d=new FormData(e.currentTarget),item=items.find(function(x){return x.id===d.get("itemId");}),qty=number(d.get("quantity")),type=String(d.get("type")),moveDate=String(d.get("date")||"");if(!item||qty<1)return;if(!/^\d{4}-\d{2}-\d{2}$/.test(moveDate)||isNaN(new Date(moveDate+"T00:00:00").getTime())){alert("La date du mouvement est invalide.");return;}
 if(type==="Sortie"&&qty>number(item.quantity)){alert("Stock insuffisant : "+item.quantity+" unité(s) disponible(s).");return;}
 if(type==="Entrée")item.quantity=number(item.quantity)+qty;else if(type==="Sortie")item.quantity=number(item.quantity)-qty;else item.quantity=qty;
-item.updatedAt=new Date().toISOString();movements.unshift({id:id(),itemId:item.id,itemName:item.name,type:type,quantity:qty,date:String(d.get("date")||date()),reason:String(d.get("reason")||"").trim(),createdAt:new Date().toISOString()});
-if(write(KEY,items)&&write(MOVES,movements)){notify();render();}
+item.updatedAt=new Date().toISOString();movements.unshift({id:id(),itemId:item.id,itemName:item.name,type:type,quantity:qty,date:moveDate,reason:String(d.get("reason")||"").trim(),createdAt:new Date().toISOString()});
+if(save()){}
 });
 main.querySelector("#eq-search").addEventListener("input",function(e){var q=e.target.value.toLocaleLowerCase("fr");main.querySelector("#eq-rows").innerHTML=items.filter(function(x){return [x.name,x.reference,x.category,x.location,x.assignedTo].join(" ").toLocaleLowerCase("fr").includes(q);}).map(function(x){return '<tr><td><strong>'+esc(x.name)+'</strong><small class="eq-muted">'+esc(x.reference||"Sans référence")+'</small></td><td>'+esc(x.category)+'</td><td>'+number(x.quantity)+'</td><td>'+number(x.minimum)+'</td><td>'+esc(x.condition)+'</td><td>'+esc(x.location||"—")+'</td><td>'+esc(x.assignedTo||"—")+'</td><td><button type="button" class="btn alt eq-edit" data-id="'+esc(x.id)+'">Modifier</button> <button type="button" class="btn alt eq-delete" data-id="'+esc(x.id)+'">Supprimer</button></td></tr>';}).join("")||'<tr><td colspan="8" class="eq-empty">Aucun résultat.</td></tr>';bindRowActions();});
 main.querySelector("#eq-export").addEventListener("click",function(){var cols=["Nom","Référence","Famille","Quantité","Seuil minimum","État","Emplacement","Affectation","Date achat","Notes"];var lines=[cols].concat(items.map(function(x){return [x.name,x.reference,x.category,x.quantity,x.minimum,x.condition,x.location,x.assignedTo,x.purchaseDate,x.notes];}));var csv=lines.map(function(row){return row.map(function(v){var s=String(v==null?"":v);return /[;"\n\r]/.test(s)?'"'+s.replace(/"/g,'""')+'"':s;}).join(";");}).join("\n");var a=document.createElement("a"),url=URL.createObjectURL(new Blob(["\uFEFF"+csv],{type:"text/csv;charset=utf-8"}));a.href=url;a.download="inventaire-equipements-"+date()+".csv";a.click();URL.revokeObjectURL(url);});
