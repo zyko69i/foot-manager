@@ -14,7 +14,9 @@
       document.head.appendChild(script);
     }
     loadNexusScript("assets/js/nexus/registry.js", function () {
-      loadNexusScript("assets/js/nexus/bridge.js");
+      loadNexusScript("assets/js/nexus/bridge.js", function () {
+        loadNexusScript("assets/js/nexus/automation.js");
+      });
     });
   }
 
