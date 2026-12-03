@@ -4,8 +4,8 @@ var CATS=Array.from({length:13},function(_,i){return "U"+(i+6);});
 var QUALITY=["vitesse","endurance","force","explosivite","coordination","mobilite","controle","dribble","passes","finition","defense","tactique","collectif","mental","gardien"];
 function read(key,fallback){try{var raw=root.localStorage.getItem(key);return raw===null?fallback:JSON.parse(raw);}catch(_){return fallback;}}
 function arr(key){var value=read(key,[]);return Array.isArray(value)?value:[];}
-function validDate(value){return /^\d{4}-\d{2}-\d{2}$/.test(String(value||""))&&!isNaN(new Date(value+"T00:00:00"));}
-function minutes(value){var m=String(value||"").match(/^(\d{2}):(\d{2})$/);return m?Number(m[1])*60+Number(m[2]):null;}
+function validDate(value){var s=String(value||"");if(!/^\d{4}-\d{2}-\d{2}$/.test(s))return false;var d=new Date(s+"T00:00:00");return !isNaN(d.getTime())&&d.getFullYear()===Number(s.slice(0,4))&&d.getMonth()+1===Number(s.slice(5,7))&&d.getDate()===Number(s.slice(8,10));}
+function minutes(value){var m=String(value||"").match(/^(\d{2}):(\d{2})$/);if(!m)return null;var h=Number(m[1]),n=Number(m[2]);return h<=23&&n<=59?h*60+n:null;}
 function esc(value){return String(value==null?"":value).replace(/[&<>"']/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];});}
 function report(){
 var slots=arr("trainings"),sessions=arr("trainingSessions"),players=arr("players"),attendance=read("attendance",{}),alerts=[],byCategory={};
@@ -19,9 +19,9 @@ bucket.sessions++;bucket.minutes+=Number(s.duration)||0;
 if(!validDate(s.date)){alert("error",label+" : date absente ou invalide.");}
 else if(new Date(s.date+"T00:00:00")>now)planned++;else completed++;
 if(!s.objective||!String(s.objective).trim())alert("warning",label+" : objectif non renseigné.");
-if(!Number.isFinite(Number(s.duration))||Number(s.duration)<=0)alert("error",label+" : durée absente ou invalide.");
+if(!Number.isFinite(Number(s.duration))||!Number.isInteger(Number(s.duration))||Number(s.duration)<=0)alert("error",label+" : durée absente ou invalide (minutes entières attendues).");
 if(!CATS.includes(s.cat))alert("error",label+" : catégorie inconnue.");
-var sum=QUALITY.reduce(function(total,key){var n=Number((s.qualities||{})[key]);return total+(Number.isFinite(n)&&n>0?n:0);},0);
+var qualityValues=QUALITY.map(function(key){return Number((s.qualities||{})[key]||0);});if(qualityValues.some(function(n){return !Number.isFinite(n)||n<0||!Number.isInteger(n);}))alert("error",label+" : répartition des qualités contenant une valeur négative, non numérique ou non entière.");var sum=qualityValues.reduce(function(total,n){return total+(Number.isFinite(n)&&n>0?n:0);},0);
 qualityMinutes+=sum;totalMinutes+=Number(s.duration)>0?Number(s.duration):0;
 if(sum>Number(s.duration||0))alert("error",label+" : "+sum+" min ventilées pour "+Number(s.duration||0)+" min de séance.");
 if(sum===0)alert("warning",label+" : aucune qualité de travail ventilée.");
@@ -39,8 +39,8 @@ else alert("warning",label+" : appel non retrouvé via la clé de présence enre
 Object.keys(duplicateKeys).forEach(function(id){if(duplicateKeys[id]>1)alert("error","Identifiant de séance dupliqué : "+id+".");});
 for(var i=0;i<sessions.length;i++)for(var j=i+1;j<sessions.length;j++){
 var a=sessions[i],b=sessions[j];if(!validDate(a.date)||a.date!==b.date||!a.coach||!b.coach||String(a.coach).trim().toLowerCase()!==String(b.coach).trim().toLowerCase())continue;
-var as=minutes(a.time),bs=minutes(b.time);if(as===null||bs===null)continue;
-var ae=as+Number(a.duration||0),be=bs+Number(b.duration||0);
+var as=minutes(a.time),bs=minutes(b.time),ad=Number(a.duration),bd=Number(b.duration);if(as===null||bs===null||!Number.isInteger(ad)||!Number.isInteger(bd)||ad<=0||bd<=0)continue;
+var ae=as+ad,be=bs+bd;
 if(as<be&&bs<ae){coachConflicts++;alert("error","Conflit d’horaire pour "+a.coach+" le "+a.date+" : "+(a.cat||"")+" et "+(b.cat||"")+" se chevauchent.");}
 }
 var missingObjective=sessions.filter(function(s){return !String(s.objective||"").trim();}).length;
