@@ -31,6 +31,7 @@
       match:root.FootManagerMatch,
       performance:root.FootManagerPerformance,
       transport:root.FootManagerTransport,
+      equipements:root.FootManagerEquipment,
       admin:root.FootManagerAdmin,
       communication:root.FootManagerCommunication
     }[id];
@@ -59,6 +60,7 @@
       case "match": add("Rencontres",r.matchCount);add("Jouées avec score",r.playedCount);add("Feuilles",r.sheetCount);add("Alertes",Number(r.errors||0)+Number(r.warnings||0));break;
       case "performance": add("Joueurs",r.playerCount);add("Matchs terminés",r.completedMatchCount);add("Joueurs évalués",r.playersWithEvaluations);add("Alertes",r.issueCount);break;
       case "transport": add("Plans enregistrés",r.plans);break;
+      case "equipements": add("Références",r.metrics&&r.metrics.references);add("Unités en stock",r.metrics&&r.metrics.totalUnits);add("Sous le seuil",r.metrics&&r.metrics.belowMinimum);add("À réparer / HS",r.metrics&&r.metrics.damagedReferences);break;
       case "admin": add("Joueurs",r.players);add("Dossiers complets",r.completeDossiers);add("Documents",r.documents);add("Alertes",r.issueCount);break;
       case "communication": add("Brouillons",r.draftCount);break;
     }
