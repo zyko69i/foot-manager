@@ -6,7 +6,7 @@ on:
       - feature/club-enterprise-automation
     paths:
       - "assets/js/nexus/bridge.js"
-      - "tests/nexus-bridge.test.js"
+      - "tests/**"
       - ".github/workflows/nexus-bridge-tests.yml"
   pull_request:
     branches:
@@ -30,4 +30,4 @@ jobs:
         with:
           node-version: "22"
       - name: Run NEXUS bridge tests
-        run: node --test tests/nexus-bridge.test.js
+        run: node --test tests/*.test.js
