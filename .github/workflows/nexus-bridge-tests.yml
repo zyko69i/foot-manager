@@ -29,5 +29,5 @@ jobs:
         uses: actions/setup-node@v4
         with:
           node-version: "22"
-      - name: Run NEXUS bridge tests
+      - name: Run NEXUS bridge regression suite
         run: node --test tests/*.test.js
