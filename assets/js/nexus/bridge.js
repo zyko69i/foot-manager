@@ -9,6 +9,25 @@
   function engineFor(id) { return root[ENGINE_KEYS[id]] || null; }
   var REQUIRED_PAGES = {convoca:"convocations",transport:"transport",equipements:"equipements",effectif:"categories",entrainement:"terrains",coachs:"entraineurs",match:"matchs",performance:"progression",admin:"documents",communication:"convocations"};
   function safeCall(fn) { try { return {ok:true,value:fn()}; } catch (error) { return {ok:false,error:error&&error.message?error.message:String(error)}; } }
+  function callEngine(engine, method, args, workflowContext) {
+    return safeCall(function () {
+      var callArgs = (args || []).slice();
+      if (workflowContext) callArgs.push(workflowContext);
+      return engine[method].apply(engine, callArgs);
+    });
+  }
+  function agentWorkflowContext(context, agentId) {
+    if (!context) return null;
+    return {
+      workflowId: context.workflowId,
+      requestedBy: context.requestedBy,
+      trigger: context.trigger,
+      currentAgent: agentId,
+      previousResults: Object.assign({}, context.previousResults || {}),
+      previousSuccessfulAgents: (context.previousSuccessfulAgents || []).slice(),
+      previousFailures: (context.previousFailures || []).slice()
+    };
+  }
   function getStatus() {
     var nexus=root.FootManagerNexus, agents=nexus?nexus.listAgents():[];
     var runtime=agents.map(function(agent){
@@ -49,23 +68,28 @@
     var engine=engineFor(agentId);
     if(!engine)return {ok:false,agent:agent,status:"engine-not-loaded",error:"Le moteur spécialisé n’est pas chargé sur cette page."};
     var action=payload.action||"audit", result;
+    var workflowContext=agentWorkflowContext(options.workflowContext||payload.workflowContext,agentId);
+    if(workflowContext&&typeof engine.runWithContext==="function"){
+      result=safeCall(function(){return engine.runWithContext({agentId:agentId,action:action,payload:payload,context:workflowContext});});
+      return result.ok?{ok:true,agent:agent,status:"executed",action:action,result:result.value,readOnly:engine.readOnly!==false,contextAware:true}:{ok:false,agent:agent,status:"error",error:result.error};
+    }
     if(action==="status"){
       if(typeof engine.getStatus!=="function")return {ok:false,agent:agent,status:"unsupported",error:"Ce moteur n’expose pas de statut."};
-      result=safeCall(function(){return engine.getStatus();});
+      result=callEngine(engine,"getStatus",[],workflowContext);
     }else if(agentId==="convoca"&&(action==="campaigns"||action==="audit")&&typeof engine.getCampaigns==="function"){
-      result=safeCall(function(){return engine.getCampaigns();});
+      result=callEngine(engine,"getCampaigns",[],workflowContext);
     }else if(agentId==="transport"&&action==="fleet"&&root.FootManagerTransportFleet){
-      result=safeCall(function(){var report=root.FootManagerTransportFleet.getReport();var extras=root.FootManagerTransportExtras;if(extras){report.reservations=extras.getBookings();report.lodging=extras.getLodging();report.transportExtras=typeof extras.getReport==="function"?extras.getReport():null;}return report;});
+      result=safeCall(function(){var report=root.FootManagerTransportFleet.getReport(workflowContext);var extras=root.FootManagerTransportExtras;if(extras){report.reservations=extras.getBookings(workflowContext);report.lodging=extras.getLodging(workflowContext);report.transportExtras=typeof extras.getReport==="function"?extras.getReport(workflowContext):null;}return report;});
     }else if(agentId==="transport"&&action==="plans"&&typeof engine.listPlans==="function"){
-      result=safeCall(function(){return engine.listPlans();});
+      result=callEngine(engine,"listPlans",[],workflowContext);
     }else if(agentId==="transport"&&action==="plan"&&typeof engine.getPlan==="function"){
-      result=safeCall(function(){return engine.getPlan(payload.matchId);});
+      result=callEngine(engine,"getPlan",[payload.matchId],workflowContext);
     }else if(agentId==="communication"&&action==="drafts"&&typeof engine.getDrafts==="function"){
-      result=safeCall(function(){return engine.getDrafts(payload.matchId);});
+      result=callEngine(engine,"getDrafts",[payload.matchId],workflowContext);
     }else if(typeof engine.getReport==="function"){
-      result=safeCall(function(){return engine.getReport();});
+      result=callEngine(engine,"getReport",[],workflowContext);
     }else if(typeof engine.refresh==="function"){
-      result=safeCall(function(){return engine.refresh();});
+      result=callEngine(engine,"refresh",[],workflowContext);
     }else{
       return {ok:false,agent:agent,status:"unsupported",error:"Aucune fonction locale compatible avec cette demande."};
     }
@@ -74,9 +98,23 @@
   function runWorkflow(payload,options){
     payload=payload||{};options=options||{};
     if(options.explicitAgnesRequest===true)return {ok:false,status:"blocked",error:"L’API Agnès n’est pas connectée."};
-    var results=SPECIALISTS.map(function(id){return executeAgentRequest(id,{action:id==="convoca"?"campaigns":id==="transport"?"fleet":"audit"},{});});
+    var requestedBy=payload.requestedBy||"nexus";
+    var workflowContext={workflowId:"nexus-"+new Date().toISOString(),requestedBy:requestedBy,trigger:payload.trigger||"manual",previousResults:{},previousSuccessfulAgents:[],previousFailures:[]};
+    var results=[];
+    SPECIALISTS.forEach(function(id){
+      var action=id==="convoca"?"campaigns":id==="transport"?"fleet":"audit";
+      var contextForAgent=agentWorkflowContext(workflowContext,id);
+      var item=executeAgentRequest(id,{action:action,matchId:payload.matchId||null,workflowContext:contextForAgent},{workflowContext:contextForAgent});
+      results.push(item);
+      if(item.ok){
+        workflowContext.previousResults[id]={agentId:id,action:item.action||action,result:item.result};
+        workflowContext.previousSuccessfulAgents.push(id);
+      }else{
+        workflowContext.previousFailures.push({agentId:id,status:item.status||"error",error:item.error||"Échec sans détail"});
+      }
+    });
     var available=results.filter(function(r){return r.ok;}).length;
-    return {ok:true,status:"completed",mode:"local-synchronous",backgroundAutonomy:false,requestedBy:payload.requestedBy||"nexus",availableAgents:available,totalAgents:results.length,failed:results.length-available,results:results};
+    return {ok:true,status:"completed",mode:"local-synchronous",backgroundAutonomy:false,requestedBy:requestedBy,availableAgents:available,totalAgents:results.length,failed:results.length-available,workflow:{id:workflowContext.workflowId,trigger:workflowContext.trigger,executionOrder:SPECIALISTS.slice(),contextPassedToEachAgent:true,contextMode:"previous-successful-results"},results:results};
   }
   root.FootManagerNexusBridge=Object.freeze({
     getStatus:getStatus,
