@@ -1,40 +1,69 @@
-# NEXUS — socle des agents autonomes
+# NEXUS — état réel du socle Foot Manager
 
-## Objectif
+## Périmètre
 
-NEXUS est le registre et le cadre de coopération des agents spécialisés de Foot Manager. Il complète l'application existante ; il ne la remplace pas.
+NEXUS est le registre, la passerelle et l'orchestrateur local des agents spécialisés de Foot Manager. Il complète l'application existante et ne la remplace pas.
 
-## Règle de fonctionnement
+## Règles métier
 
-- Chaque agent spécialisé travaille de façon autonome dans son domaine.
-- Les agents peuvent échanger les informations strictement nécessaires à leur mission.
-- Agnès reste l'intelligence générale existante. Elle n'est pas la cheffe permanente des agents.
-- Agnès ne coordonne les agents que lorsque l'utilisateur lui demande explicitement de prendre la main.
-- Une demande de coordination ne donne pas automatiquement le droit de modifier des données.
+- Les agents spécialisés restent autonomes dans leur domaine.
+- NEXUS orchestre un audit commun à la demande ou via les déclencheurs locaux configurés.
+- Agnès reste l'intelligence générale. Elle ne coordonne les agents que sur demande explicite.
+- Une coordination ne donne pas automatiquement un droit d'écriture.
+- Les rapports et audits sont en lecture seule ; les propositions restent des brouillons tant qu'une personne autorisée ne les valide pas.
+- Les données sensibles ne sont transmises que si elles sont strictement nécessaires. Les détails médicaux ne doivent pas être exposés aux autres agents.
 
-## Agents spécialisés enregistrés
+## Agents déclarés dans `assets/js/nexus/registry.js`
 
-| Agent | Domaine |
+| Identifiant | Domaine |
 |---|---|
+| NEXUS | Coordination et supervision |
 | CONVOCA | Convocations et relances |
-| EFFECTIF | Joueurs, équipes et catégories |
-| MATCH | Calendrier, feuilles de match et statistiques |
 | TRANSPORT | Déplacements et covoiturage |
-| PROGRESSION | Évaluations et évolution des joueurs |
-| SECRÉTARIAT | Dossiers et administration |
-| SANTÉ | Blessures, restrictions et disponibilités |
-| WEBMASTER | Diagnostic et qualité technique |
-| ENTRAÎNEMENTS | Préparation et cohérence des séances |
-| ENTRAÎNEURS | Affectations et espaces de travail des entraîneurs |
+| ÉQUIPEMENTS | Inventaire et stocks |
+| EFFECTIF | Joueurs, licences, équipes et catégories |
+| ENTRAÎNEMENT | Séances et cohérence sportive |
+| COACHS | Entraîneurs et affectations |
+| MATCH | Rencontres, feuilles et statistiques |
+| PERFORMANCE | Statistiques et progression |
+| ADMIN | Documents et administration |
+| COMMUNICATION | Contacts et messages |
 
-## Permissions et sécurité
+La présence dans le registre signifie qu'un agent est déclaré, pas qu'il est opérationnel sur chaque page. La disponibilité doit être établie par la passerelle à partir du moteur réellement chargé.
 
-Le registre décrit des permissions minimales par agent. À ce stade, les permissions sont déclaratives : aucun accès effectif aux données ni aucune action d'écriture n'est accordé par ce fichier. Les propositions doivent rester des brouillons jusqu'à validation par une personne autorisée.
+## État technique vérifié sur la branche `feature/club-enterprise-automation`
 
-Les données sensibles (coordonnées, informations médicales détaillées, secrets et codes d'accès) ne doivent pas être envoyées à un agent si elles ne sont pas indispensables. L'agent SANTÉ ne doit exposer aux autres agents que les contraintes opérationnelles nécessaires, pas les détails médicaux.
+- `registry.js` expose les agents déclarés et leurs permissions descriptives.
+- `bridge.js` fournit le statut des moteurs, le contrôle d'accès applicatif par page et l'exécution locale des fonctions prises en charge.
+- `automation.js` sait lancer un audit à l'ouverture, après changement de données, au retour sur l'onglet et toutes les quinze minutes tant que la page reste ouverte. Les rapports et l'historique sont conservés dans `localStorage`.
+- Les moteurs spécialisés sont répartis dans `assets/js/nexus/`. Certains exposent leur API indépendamment de l'affichage ; d'autres ne l'exposent qu'après le montage de leur page. Leur disponibilité depuis le tableau de bord n'est donc pas encore uniforme.
+- Le tableau de bord `orchestrator.js` sait afficher le résultat d'un audit, mais le chargement complet et ordonné du registre, de la passerelle et de l'automatisation doit être garanti par la page d'accueil.
+- Le module ÉQUIPEMENTS est actuellement dans `assets/js/equipment-stock.js`. Il gère l'interface et le stockage local, mais n'expose pas encore le contrat `FootManagerEquipment.getReport()` attendu par la passerelle.
+- Le service Agnès existe dans `services/agnes-api/` et appelle NVIDIA côté serveur. Il exige `NEXUS_API_TOKEN` et `NVIDIA_API_KEY`. Le login actuel de Foot Manager étant local au navigateur, le frontend ne l'appelle volontairement pas : aucun jeton serveur ne doit être placé dans le navigateur.
+- Les permissions du registre sont descriptives. Le contrôle `FootManagerAuth.canAccess()` côté navigateur améliore le filtrage de l'interface, mais ne constitue pas à lui seul une autorisation serveur.
 
-## État de réalisation
+## Limites à ne pas masquer
 
-Le premier socle contient uniquement un registre JavaScript isolé et cette documentation. Il ne lance pas encore les agents, ne branche pas d'API, ne modifie pas l'authentification et n'écrit pas dans les données du club.
+- L'automatisation locale ne fonctionne pas en arrière-plan lorsque l'application est fermée.
+- Un déclenchement périodique dans un onglet ouvert n'est pas un service permanent.
+- Les rapports ne prouvent pas qu'un agent a exécuté une tâche externe : ils reflètent uniquement les fonctions locales effectivement appelées.
+- Aucun SMS, e-mail, réservation, paiement ou changement sportif ne doit être envoyé ou validé automatiquement sans intégration et autorisation explicites.
+- L'API Agnès distante n'est pas considérée comme connectée au frontend tant qu'une authentification serveur sûre n'est pas disponible.
 
-Étapes suivantes : identifier le point d'intégration sûr dans l'application, définir les contrats d'échange (entrée/sortie validées), puis connecter progressivement les agents avec tests. L'API Agnès existante doit être localisée et comprise avant tout branchement ; aucun endpoint n'est supposé ici.
+## Suite de réalisation — ordre de travail
+
+1. Garantir le chargement ordonné du registre, de la passerelle et de l'automatisation sur le tableau de bord.
+2. Uniformiser les contrats des moteurs : `getStatus()`, `getReport()` et, uniquement si nécessaire, des actions explicites validées.
+3. Exposer ÉQUIPEMENTS en lecture seule à NEXUS sans monter son interface sur le tableau de bord.
+4. Rendre les moteurs utilisables depuis le tableau de bord sans dépendre du montage visuel d'une autre page.
+5. Vérifier chaque correspondance de page et chaque permission avec les rôles réels.
+6. Ajouter des tests automatisés pour disponibilité, refus d'accès, erreurs de moteur et données absentes.
+7. Concevoir séparément l'authentification serveur avant tout branchement du frontend à l'API Agnès.
+8. Effectuer les tests visuels mobile et ordinateur à la fin, puis seulement préparer l'intégration à `main`.
+
+## Règles de persistance
+
+- Conserver le fonctionnement local actuel ; ne pas réintroduire une dépendance cloud obligatoire.
+- Ne jamais enregistrer de clé API, jeton ou secret dans le dépôt ou le navigateur.
+- Toute migration ou suppression de données doit être précédée d'une sauvegarde et d'une validation explicite.
+- Distinguer les données absentes des valeurs égales à zéro.
