@@ -83,7 +83,7 @@ test("passes each specialist the successful results from earlier specialists", (
   assert.equal(workflow.ok, true);
   assert.equal(workflow.availableAgents, specialists.length);
   assert.equal(workflow.workflow.contextPassedToEachAgent, true);
-  assert.deepEqual(workflow.workflow.executionOrder, specialists);
+  assert.deepEqual(Array.from(workflow.workflow.executionOrder), specialists);
 
   assert.equal(contexts.convoca.currentAgent, "convoca");
   assert.equal(Object.keys(contexts.convoca.previousResults).length, 0);
@@ -91,7 +91,7 @@ test("passes each specialist the successful results from earlier specialists", (
   assert.equal(contexts.transport.previousResults.convoca.result.source, "convoca");
   assert.equal(contexts.effectif.previousResults.convoca.result.source, "convoca");
   assert.equal(contexts.effectif.previousResults.transport.result.source, "transport");
-  assert.deepEqual(contexts.effectif.previousSuccessfulAgents.slice(0, 2), ["convoca", "transport"]);
+  assert.deepEqual(Array.from(contexts.effectif.previousSuccessfulAgents.slice(0, 2)), ["convoca", "transport"]);
 });
 
 test("records a failed specialist and continues with the remaining agents", () => {
