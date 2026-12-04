@@ -1,0 +1,33 @@
+name: NEXUS bridge tests
+
+on:
+  push:
+    branches:
+      - feature/club-enterprise-automation
+    paths:
+      - "assets/js/nexus/bridge.js"
+      - "tests/nexus-bridge.test.js"
+      - ".github/workflows/nexus-bridge-tests.yml"
+  pull_request:
+    branches:
+      - feature/club-enterprise-automation
+    paths:
+      - "assets/js/nexus/bridge.js"
+      - "tests/nexus-bridge.test.js"
+      - ".github/workflows/nexus-bridge-tests.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Run NEXUS bridge tests
+        run: node --test tests/nexus-bridge.test.js
