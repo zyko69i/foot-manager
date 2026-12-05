@@ -23,7 +23,8 @@
     var details = obj(read("matchDetails", {})), evaluations = obj(read("evaluations", {}));
     var attendance = obj(read("attendance", {})), auth = root.FootManagerAuth;
     var user = auth && auth.getCurrentUser();
-    if (user && user.role === "entraineur" && auth) {
+    if (!user || (user.role !== "admin" && user.role !== "entraineur")) return { players: [], matches: [], details: {}, evaluations: {}, attendance: {} };
+    if (user.role === "entraineur" && auth) {
       players = auth.filterPlayers(players);
       matches = auth.filterMatches(matches);
       var playerIds = Object.create(null), matchIds = Object.create(null), scopedDetails = {}, scopedEvaluations = {}, scopedAttendance = {};
