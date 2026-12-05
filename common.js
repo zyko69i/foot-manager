@@ -951,7 +951,7 @@ ${sec("Derniers résultats", "matchs.html", last.length ? tbl(["Date", "Cat.", "
         return '<tr><td><strong>' + label + '</strong></td><td>' + desc + '</td><td style="text-align:right;font-variant-numeric:tabular-nums">' + n + '</td><td><code>' + k + '</code></td></tr>';
       }).join("");
       main.innerHTML = '<h1>Médiathèque des données</h1>' +
-        '<p class="note">Inventaire des données récoltées et stockées localement sur cet appareil par MIMOUNI Soccer Stats.</p>' +
+        '<p class="note">Inventaire des données récoltées et stockées localement sur cet appareil. Aligné sur le schéma de la base de données Excel (MAPPING_APPLICATION et SCHEMA_*).</p>' +
         '<div class="tw"><table><thead><tr><th>Catégorie</th><th>Description</th><th>Nombre d’enregistrements</th><th>Clé de stockage</th></tr></thead><tbody>' + rows + '</tbody></table></div>' +
         '<p class="note" style="margin-top:18px">Les données sont enregistrées uniquement dans le navigateur de cet appareil (localStorage). Utilise <a href="export.html">Exports & sauvegardes</a> pour en faire une copie.</p>';
     },
