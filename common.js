@@ -41,7 +41,7 @@
   const today = () => { const d = new Date(); return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0"); };
   const validDate = s => /^\d{4}-\d{2}-\d{2}$/.test(s || "") && !isNaN(new Date(s)) && s >= "2000-01-01" && s <= "2100-12-31";
   const fdate = s => { const [y, m, d] = s.split("-").map(Number); return new Date(y, m - 1, d).toLocaleDateString("fr-FR", { weekday: "short", day: "2-digit", month: "2-digit", year: "numeric" }); };
-  const nextId = a => a.reduce((m, x) => Math.max(m, x.id), -1) + 1;
+  const nextId = a => a.reduce((m, x) => { const id = Number(x && x.id); return Number.isSafeInteger(id) && id >= 0 ? Math.max(m, id) : m; }, -1) + 1;
   const byNum = (a, b) => a.num - b.num;
   const bd = s => `<span class="badge ${s}">${s}</span>`;
   const tbl = (head, rows) => `<div class="tw"><table><thead><tr>${head.map(h => `<th>${h}</th>`).join("")}</tr></thead><tbody>${rows}</tbody></table></div>`;
