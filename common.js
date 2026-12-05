@@ -877,12 +877,12 @@ ${sec("Derniers résultats", "matchs.html", last.length ? tbl(["Date", "Cat.", "
   if (pages[renderPage]) pages[renderPage]();
   function applyRoleAccess(){
     const user = window.FootManagerAuth && window.FootManagerAuth.getCurrentUser();
-    const role = user ? user.role : "admin";
+    const role = user ? user.role : "guest";
     const allowedFiles = role === "entraineur"
       ? ["index.html","categories.html","fiche-joueur.html","progression.html","matchs.html","presences.html","convocations.html","calendrier.html","blessures.html","transport.html","terrains.html","mon-compte.html"]
       : role === "secretariat"
         ? ["documents.html","contacts.html","export.html","cotisations.html","evenements.html","annonces.html","mon-compte.html"]
-        : role === "admin" ? null : [];
+        : role === "admin" ? null : ["comptes.html"];
     document.querySelectorAll("#menu .nav-card").forEach(a => {
       if (allowedFiles) a.hidden = !allowedFiles.includes(a.getAttribute("href"));
     });
