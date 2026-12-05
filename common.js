@@ -909,13 +909,7 @@ ${sec("Derniers résultats", "matchs.html", last.length ? tbl(["Date", "Cat.", "
   };
   const pageAliases = { player: "progression", matches: "matchs", settings: "parametres" };
   const renderPage = pageAliases[page] || page;
-  try {
-    if (pages[renderPage]) pages[renderPage]();
-  } catch (err) {
-    console.error("[fiche-joueur] render error", err);
-    const mainEl = document.getElementById("main") || document.body;
-    mainEl.innerHTML = '<h1>Erreur sur cette page</h1><pre style="white-space:pre-wrap;background:#fff3f3;padding:12px;border-radius:8px;color:#a00;font-size:13px">' + (err && err.stack ? err.stack : String(err)) + '</pre><p><a class="btn" href="index.html">Retour au tableau de bord</a></p>';
-  }
+  if (pages[renderPage]) pages[renderPage]();
   function applyRoleAccess(){
     const user = window.FootManagerAuth && window.FootManagerAuth.getCurrentUser();
     const role = user ? user.role : "guest";
