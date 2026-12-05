@@ -907,7 +907,17 @@ ${sec("Derniers résultats", "matchs.html", last.length ? tbl(["Date", "Cat.", "
   };
   const pageAliases = { player: "fiche-joueur", matches: "matchs", settings: "parametres" };
   const renderPage = pageAliases[page] || page;
-  if (pages[renderPage]) pages[renderPage]();
+  if (pages[renderPage]) {
+    try {
+      pages[renderPage]();
+    } catch (error) {
+      console.error("[Foot Manager] Erreur de rendu de la page " + renderPage, error);
+      const target = document.getElementById("main");
+      if (target) {
+        target.innerHTML = '<section style="margin:20px auto;max-width:760px;padding:20px;border:1px solid #e6b6b6;border-radius:14px;background:#fff7f7;color:#742b2b"><h1>Erreur d’affichage de la page</h1><p>Le moteur a démarré, mais une erreur empêche cette page de s’afficher.</p><p><strong>Page :</strong> ' + String(renderPage).replace(/[&<>"]/g, function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c];}) + '</p><pre style="white-space:pre-wrap;overflow-wrap:anywhere;font-size:12px">' + String(error && (error.stack || error.message) || error).replace(/[&<>"]/g, function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c];}) + '</pre><p>Les données enregistrées ne sont pas supprimées. Transmets une capture de ce diagnostic.</p></section>';
+      }
+    }
+  }
   function applyRoleAccess(){
     const user = window.FootManagerAuth && window.FootManagerAuth.getCurrentUser();
     const role = user ? user.role : "guest";
