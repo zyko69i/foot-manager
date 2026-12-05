@@ -40,7 +40,7 @@
       if (!player) return;
       db[player.id] = Array.isArray(db[player.id]) ? db[player.id] : [];
       if (!db[player.id].some(x => x.legacyId === item.id || (x.type === item.type && x.start === item.since))) {
-        db[player.id].push({ id: "inj-legacy-" + Date.now() + "-" + Math.random().toString(36).slice(2,7), legacyId: item.id || null, type: item.type || "Blessure", start: item.since || today(), end: item.return || "", status: item.return ? "Terminée" : "En cours", notes: item.notes || "" });
+        db[player.id].push({ id: "inj-legacy-" + Date.now() + "-" + Math.random().toString(36).slice(2,7), legacyId: item.id || null, type: item.type || "Blessure", start: item.since || today(), end: item.return || "", status: item.return && item.return < today() ? "Terminée" : "En cours", notes: item.notes || "" });
       }
     });
     write("playerInjuries", db);
