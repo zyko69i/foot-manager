@@ -34,6 +34,10 @@
   }
 
   function exportAll() {
+    if (!window.FootManagerAuth || FootManagerAuth.getCurrentUser()?.role !== "admin") {
+      alert("Cette sauvegarde est réservée à l’administrateur.");
+      return;
+    }
     try {
       const localData = readLocalData();
       if (!Array.isArray(localData.players)) localData.players = [];
@@ -57,6 +61,10 @@
   }
 
   function importAll(file) {
+    if (!window.FootManagerAuth || FootManagerAuth.getCurrentUser()?.role !== "admin") {
+      alert("La restauration est réservée à l’administrateur.");
+      return;
+    }
     if (!file) return;
     const reader = new FileReader();
     reader.onload = function(event) {
