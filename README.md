@@ -21,7 +21,7 @@ Tableau de bord, catégories (joueurs), fiches individuelles style FIFA, évalua
 - Export / Import JSON complet pour sauvegarde durable.
 
 ## Installation et fonctionnement
-Application statique HTML/CSS/JavaScript, déployée sur Vercel à chaque push sur main.
+Application statique HTML/CSS/JavaScript, hébergée sur Render à l’adresse https://foot-manager.onrender.com. Le service statique Render suit la branche `main` et se redéploie automatiquement à chaque push.
 Application web progressive (PWA) : ajout possible à l'écran d'accueil sur les appareils compatibles et mise en cache des pages pour consultation hors connexion après le premier chargement.
 Données principales en localStorage, avec synchronisation optionnelle vers Supabase.
 
