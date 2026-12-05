@@ -88,8 +88,8 @@
     var categories = Array.from(new Set(players.map(function (p) { return p.cat; }).filter(Boolean))).sort(function (a, b) {
       return Number(String(a).replace("U", "")) - Number(String(b).replace("U", ""));
     });
-    if (Array.isArray(allowed) && allowed.length) categories = categories.filter(function (cat) { return allowed.includes(cat); });
-    if (!categories.length) categories = Array.isArray(allowed) && allowed.length ? allowed.slice() : ["U6", "U7", "U8", "U9", "U10", "U11", "U12", "U13", "U14", "U15", "U16", "U17", "U18"];
+    if (Array.isArray(allowed)) categories = categories.filter(function (cat) { return allowed.includes(cat); });
+    if (!categories.length && !Array.isArray(allowed)) categories = ["U6", "U7", "U8", "U9", "U10", "U11", "U12", "U13", "U14", "U15", "U16", "U17", "U18"];
 
     var now = new Date();
     var today = now.getFullYear() + "-" + String(now.getMonth() + 1).padStart(2, "0") + "-" + String(now.getDate()).padStart(2, "0");
