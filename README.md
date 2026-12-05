@@ -17,9 +17,11 @@ Tableau de bord, catégories (joueurs), fiches individuelles style FIFA, évalua
 
 ## Données et synchronisation
 - Les données métier (joueurs, matchs, présences, entraînements, etc.) sont actuellement enregistrées dans le `localStorage` du navigateur : elles restent propres à cet appareil.
-- Une file d'événements (`sync.js`) peut envoyer des journaux d'actions vers Supabase si la table `sync_queue` existe.
-- Cette file ne synchronise pas encore l'ensemble des fiches du club entre plusieurs téléphones ou comptes.
-- L'export / import JSON sert de sauvegarde et de transfert manuel. Les pièces jointes doivent être sauvegardées séparément.
+- Aucun envoi vers Supabase : les données et le journal d'actions restent sur l'appareil.
+- La sauvegarde JSON locale conserve les joueurs, matchs, présences, entraînements, fiches, cotisations, blessures, événements, annonces, comptes et historiques.
+- Les codes des comptes sont inclus dans la sauvegarde : protège le fichier et ne le partage pas publiquement.
+- Les fichiers joints stockés dans IndexedDB ne sont pas inclus ; ils doivent être sauvegardés séparément.
+- Pour transférer le club vers un autre appareil, exporte le JSON puis importe-le sur le nouvel appareil.
 
 ## Installation et fonctionnement
 Application statique HTML/CSS/JavaScript, hébergée sur Render à l’adresse https://foot-manager.onrender.com. Le service statique Render suit la branche `main` et se redéploie automatiquement à chaque push.
