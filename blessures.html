@@ -28,7 +28,7 @@
   const esc = value => String(value == null ? "" : value).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
   const read = (key, fallback) => { try { const value = JSON.parse(localStorage.getItem(key)); return value == null ? fallback : value; } catch (_) { return fallback; } };
   const write = (key, value) => { try { localStorage.setItem(key, JSON.stringify(value)); return true; } catch (_) { alert("Enregistrement impossible : stockage indisponible."); return false; } };
-  const players = () => read("players", []).filter(p => p && p.id != null);
+  const players = () => { const list = read("players", []).filter(p => p && p.id != null); const allowed = root.FootManagerAuth && root.FootManagerAuth.getAllowedCategories(); return Array.isArray(allowed) ? list.filter(p => allowed.includes(p.cat)) : list; };
   const injuriesDb = () => read("playerInjuries", {});
   const today = () => new Date().toISOString().slice(0, 10);
   function migrateLegacy() {
