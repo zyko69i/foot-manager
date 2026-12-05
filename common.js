@@ -842,7 +842,7 @@ ${sec("Derniers résultats", "matchs.html", last.length ? tbl(["Date", "Cat.", "
   applyRoleAccess();
   // Synchronisation entre onglets
   window.addEventListener("storage", e => {
-    if (e.storageArea === localStorage && pages[page]) { loadAll(false); pages[page](); }
+    if (e.storageArea === localStorage && pages[renderPage]) { loadAll(false); pages[renderPage](); }
   });
   // Manifeste installable et indication de connexion.
   const pwaManifest = document.createElement("link");
