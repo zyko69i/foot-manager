@@ -5,7 +5,7 @@ function arr(v){return Array.isArray(v)?v:[];}
 function issue(list,level,code,message){list.push({level:level,code:code,message:message});}
 function validDate(s){if(!/^\\d{4}-\\d{2}-\\d{2}$/.test(String(s||"")))return false;var d=new Date(s+"T12:00:00");return !isNaN(d)&&d.toISOString().slice(0,10)===s;}
 function collect(){
- var matches=arr(read("matches",[])),players=arr(read("players",[])),details=read("matchDetails",{}),campaigns=read("convocaCampaigns",{}),issues=[],ids={},playerIds={};
+ var matches=arr(read("matches",[])),players=arr(read("players",[])),details=read("matchDetails",{}),campaigns=read("convocaCampaigns",{}),attendance=read("attendance",{}),attendanceLinks=read("attendanceMatchLinks",{}),issues=[],ids={},playerIds={};
  players.forEach(function(p){playerIds[String(p.id)]=p;});
  matches.forEach(function(m,i){
   var id=String(m.id),label="Match "+(m.opp||("#"+id));
@@ -37,13 +37,14 @@ function collect(){
    if(rows.length&&!rows.some(function(row){return row.role==="Titulaire";}))issue(issues,"warning","no-starters",label+" : aucun titulaire sélectionné sur la feuille.");
   }
   var campaign=campaigns&&campaigns[id];
-  if(campaign&&Array.isArray(campaign.playerIds)){
-   var invited=campaign.playerIds.map(String),sheetRows=sheet?arr(sheet.players):[];
-   invited.forEach(function(pid){if(!playerIds[pid])issue(issues,"warning","convoked-player-missing",label+" : joueur convoqué absent de l'effectif (ID "+pid+").");});
-   if(sheet){sheetRows.filter(function(row){return row.role==="Titulaire"||row.role==="Remplaçant";}).forEach(function(row){if(invited.indexOf(String(row.playerId))<0)issue(issues,"warning","not-convoked-player-used",label+" : joueur ID "+row.playerId+" utilisé sans figurer dans la campagne de convocation.");});}
+  if(campaign){
+   if(campaign.matchId!=null&&String(campaign.matchId)!==id)issue(issues,"error","campaign-match-id-mismatch",label+" : la campagne de convocation pointe vers un autre match.");
+   if(!Array.isArray(campaign.playerIds))issue(issues,"error","invalid-campaign-player-list",label+" : liste des joueurs convoqués invalide.");
+   else{var invited=campaign.playerIds.map(String),uniqueInvited={};if(invited.length>14)issue(issues,"error","too-many-convoked-players",label+" : plus de 14 joueurs sont convoqués.");invited.forEach(function(pid){if(uniqueInvited[pid])issue(issues,"error","duplicate-convoked-player",label+" : joueur convoqué deux fois (ID "+pid+").");uniqueInvited[pid]=true;if(!playerIds[pid])issue(issues,"warning","convoked-player-missing",label+" : joueur convoqué absent de l'effectif (ID "+pid+").");else{var invitedPlayer=playerIds[pid];if(invitedPlayer.cat!==m.cat||(m.team!=="Toutes les équipes"&&invitedPlayer.team!==m.team))issue(issues,"error","convoked-player-outside-team",label+" : "+invitedPlayer.name+" n'appartient pas à la catégorie/équipe du match.");if(invitedPlayer.status!=="Actif")issue(issues,"warning","inactive-player-convoked",label+" : "+invitedPlayer.name+" n'est pas actif.");}});if(sheet){arr(sheet.players).filter(function(row){return row.role==="Titulaire"||row.role==="Remplaçant";}).forEach(function(row){if(invited.indexOf(String(row.playerId))<0)issue(issues,"warning","not-convoked-player-used",label+" : joueur ID "+row.playerId+" utilisé sans figurer dans la campagne de convocation.");});}}
   }
  });
  Object.keys(details||{}).forEach(function(id){if(!ids[String(id)])issue(issues,"warning","orphan-sheet","Une feuille de match existe pour un match introuvable (ID "+id+").");});
+ Object.keys(attendanceLinks||{}).forEach(function(key){var matchId=String(attendanceLinks[key]),linked=matches.find(function(m){return String(m.id)===matchId;});if(!linked)issue(issues,"warning","orphan-match-attendance","Une feuille de présence est liée à un match introuvable (ID "+matchId+").");else{var parts=String(key).split("|"),expectedTeam=linked.team||"Toutes les équipes",keyDate=parts[parts.length-1],keyCat=parts[1],keyTeam=parts.length===4?parts[2]:"Toutes les équipes";if(parts[0]!=="Match"||keyCat!==linked.cat||keyDate!==linked.date||(expectedTeam!=="Toutes les équipes"&&keyTeam!==expectedTeam))issue(issues,"error","match-attendance-context-mismatch","La feuille de présence liée au match contre "+(linked.opp||matchId)+" ne correspond pas à sa catégorie, équipe ou date.");if(!attendance[key])issue(issues,"error","missing-match-attendance-sheet","Le lien vers le match "+(linked.opp||matchId)+" existe mais la feuille de présence est absente.");}});
  var played=matches.filter(function(m){return m.sf!=null&&m.sf!==""&&m.sa!=null&&m.sa!=="";}).length;
  return {generatedAt:new Date().toISOString(),matchCount:matches.length,playedCount:played,upcomingCount:matches.length-played,sheetCount:Object.keys(details||{}).length,errors:issues.filter(function(x){return x.level==="error";}).length,warnings:issues.filter(function(x){return x.level==="warning";}).length,issues:issues};
 }
