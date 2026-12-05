@@ -12,6 +12,9 @@ const communicationSource = read("assets/js/nexus/communication.js");
 const transportSource = read("assets/js/nexus/transport.js");
 const trainingSource = read("assets/js/nexus/entrainement.js");
 const matchSheetSource = read("matchs-details.js");
+const dashboardSource = read("index.html");
+const orchestratorSource = read("assets/js/nexus/orchestrator.js");
+const bridgeSource = read("assets/js/nexus/bridge.js");
 
 const storage = new Map();
 const localStorage = {
@@ -23,6 +26,11 @@ const window = { dispatchEvent() {} };
 vm.runInNewContext(authSource, { window, localStorage, Event: class Event {} });
 const auth = window.FootManagerAuth;
 assert.ok(auth, "auth module must expose FootManagerAuth");
+assert.match(commonSource, /const scopeCategories\s*=/, "category page scope must be initialized before forms are built");
+assert.match(commonSource, /const scopeTeams\s*=/, "team page scope must be initialized before forms are built");
+assert.match(dashboardSource, /assets\/js\/nexus\/orchestrator\.js/, "dashboard must load the global audit orchestrator");
+assert.match(orchestratorSource, /runWorkflow\(/, "global audit button must execute the workflow");
+assert.match(bridgeSource, /function runWorkflow\(/, "NEXUS bridge must expose the global audit workflow");
 
 const players = [
   { id: 1, cat: "U10", team: "Équipe 1" },
