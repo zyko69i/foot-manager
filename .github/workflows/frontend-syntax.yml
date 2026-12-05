@@ -49,3 +49,7 @@ jobs:
         run: |
           node --check scripts/check-html-assets.mjs
           node scripts/check-html-assets.mjs
+      - name: Check data scope and storage contracts
+        run: |
+          node --check scripts/check-data-integrity.mjs
+          node scripts/check-data-integrity.mjs
