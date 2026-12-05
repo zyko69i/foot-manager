@@ -145,6 +145,12 @@
   css.textContent += ".team-summary{display:grid;grid-template-columns:repeat(auto-fit,minmax(125px,1fr));gap:9px;margin:12px 0 16px}.team-cap{border:1px solid #e1eaf0;border-radius:12px;padding:11px;background:#fff}.team-cap>div:first-child{display:flex;justify-content:space-between;gap:6px;align-items:center}.team-cap strong{font-size:13px;color:#183d5b}.team-cap span,.team-cap small{font-size:11px;color:#607080}.team-cap-track{height:7px;background:#edf2f5;border-radius:20px;overflow:hidden;margin:9px 0 5px}.team-cap-track i{display:block;height:100%;background:#2faee0;border-radius:20px}";
   document.head.appendChild(css);
   const page = document.body.dataset.page;
+  const savedAccounts = store.get("accounts", []);
+  const activeUser = window.FootManagerAuth && window.FootManagerAuth.getCurrentUser();
+  if (Array.isArray(savedAccounts) && savedAccounts.length > 0 && !activeUser) {
+    location.replace("login.html");
+    return;
+  }
   const club = store.get("club", DEF_CLUB);
   const currentFile = (location.pathname.split("/").pop() || "index.html");
   document.title = ((NAV.find(n => n[0] === currentFile) || [0, "Foot Manager"])[1]) + " – " + club;
