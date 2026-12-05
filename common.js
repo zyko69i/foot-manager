@@ -366,7 +366,7 @@ ${sec("Derniers résultats", "matchs.html", last.length ? tbl(["Date", "Cat.", "
         {title:"Gardien",items:["Réflexes","Prise de balle","Jeu au pied"]}
       ];
       const params=new URLSearchParams(location.search);
-      let player=visiblePlayers().find(p=>String(p.id)===String(params.get("id")))||visiblePlayers()[0];
+      const scopedPlayers=visiblePlayers();let player=params.has("id")?scopedPlayers.find(p=>String(p.id)===String(params.get("id"))):scopedPlayers[0];
       if (!player) { main.className = "player-profile"; main.innerHTML = '<h1>Progression joueurs</h1>'+guide("Commencer le suivi","Ajoute d’abord un joueur dans Catégories pour créer sa fiche de progression.","Aucune donnée de démonstration n’est chargée. Les évaluations seront enregistrées à partir des bilans réels.")+'<p class="note"><a class="btn" href="categories.html">Ajouter un joueur</a></p>'; return; }
       const db=()=>store.get("evaluations",{}), hist=()=>((db()[player.id]||[]).slice().sort((a,b)=>a.month.localeCompare(b.month)));
       const journey=()=>((journeyDb()[player.id]||[]).slice().sort((a,b)=>a.date.localeCompare(b.date)||a.id.localeCompare(b.id)));
