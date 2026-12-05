@@ -16,15 +16,15 @@ let checked = 0;
 
 for (const file of htmlFiles) {
   const html = readFileSync(file, "utf8");
-  const scripts = html.matchAll(/<script\\b([^>]*)>([\\s\\S]*?)<\\/script>/gi);
+  const scripts = html.matchAll(/<script\b([^>]*)>([\s\S]*?)<\/script>/gi);
   let index = 0;
   for (const match of scripts) {
     index += 1;
     const attributes = match[1] || "";
     const source = match[2] || "";
-    if (/\\bsrc\\s*=/.test(attributes) || !source.trim()) continue;
-    const type = (attributes.match(/\\btype\\s*=\\s*["']([^"']+)["']/i) || [])[1];
-    if (type && !/^(text\\/javascript|application\\/javascript)$/i.test(type)) continue;
+    if (/\bsrc\s*=/.test(attributes) || !source.trim()) continue;
+    const type = (attributes.match(/\btype\s*=\s*["']([^"']+)["']/i) || [])[1];
+    if (type && !/^(text\/javascript|application\/javascript)$/i.test(type)) continue;
     checked += 1;
     try {
       new vm.Script(source, { filename: relative(".", file) + ":inline-" + index });
