@@ -40,7 +40,13 @@ document.addEventListener('DOMContentLoaded', () => {
   document.getElementById('total-players').textContent = players.length;
   document.getElementById('total-matches').textContent = matches.length;
   document.getElementById('injuries-count').textContent = injuries.length;
-  document.getElementById('avg-presence').textContent = players.length ? '85%' : '-';
+  const attendance = JSON.parse(localStorage.getItem('attendance') || '{}');
+  const attendanceStatuses = Object.values(attendance).flatMap(sheet => Object.values(sheet || {}));
+  const countedStatuses = attendanceStatuses.filter(status => ['Présent', 'Absent', 'En retard'].includes(status));
+  const presentStatuses = countedStatuses.filter(status => status === 'Présent' || status === 'En retard').length;
+  document.getElementById('avg-presence').textContent = countedStatuses.length
+    ? Math.round((presentStatuses / countedStatuses.length) * 100) + '%'
+    : '-';
 
   // Meilleurs buteurs à partir des données réelles
   const scorers = players
