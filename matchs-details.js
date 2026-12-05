@@ -16,7 +16,7 @@ host.addEventListener("click",function(e){var row=e.target.closest("tr[data-matc
 host.addEventListener("keydown",function(e){var row=e.target.closest("tr[data-match-id]");if(row&&(e.key==="Enter"||e.key===" ")){e.preventDefault();open(Number(row.dataset.matchId));}});
 }
 function open(id){
-var matches=get("matches",[]),players=get("players",[]),match=matches.find(function(m){return m.id===id;});if(!match){alert("Ce match n'existe plus.");return;}
+var matches=get("matches",[]),players=get("players",[]),match=matches.find(function(m){return m.id===id;});if(!match){alert("Ce match n'existe plus.");return;}var auth=window.FootManagerAuth,user=auth&&auth.getCurrentUser();if(user&&user.role==="entraineur"&&(!auth.canAccessAssignment||!auth.canAccessAssignment(match.cat,match.team))){alert("Tu n'as pas accès à cette catégorie ou cette équipe.");return;}if(user&&user.role==="entraineur"&&auth.filterPlayers)players=auth.filterPlayers(players);
 var old=get("matchDetails",{})[id]||{},roster=players.filter(function(p){return p.cat===match.cat&&(match.team==="Toutes les équipes"||p.team===match.team);}).sort(function(a,b){return (a.num||999)-(b.num||999)||a.name.localeCompare(b.name);}),saved=Array.isArray(old.players)?old.players:[];
 var map={};saved.forEach(function(x){map[String(x.playerId)]=x;});
 var dlg=document.createElement("dialog");dlg.className="md-dialog";
