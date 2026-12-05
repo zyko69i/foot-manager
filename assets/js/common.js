@@ -1,47 +1,76 @@
-// common.js - version assets avec intégration des rôles et de la sync
-console.log('common.js loaded from assets/js');
+// common.js - version avec menu hamburger + vignettes
+console.log('common.js loaded');
 
-if (window.FootManagerAuth) {
-  const user = FootManagerAuth.getCurrentUser();
-  console.log('Utilisateur actuel :', user);
-}
+(function () {
+  "use strict";
 
-// Helper pour filtrer les données selon le rôle / catégorie
-window.filterByRole = function(items, categoryKey = 'cat') {
-  if (!window.FootManagerAuth) return items;
-  const allowed = FootManagerAuth.getAllowedCategories();
-  if (!allowed) return items;
-  return items.filter(item => allowed.includes(item[categoryKey]));
-};
+  const NAV = [
+    { href: "index.html", label: "Tableau de bord", icon: "📊" },
+    { href: "categories.html", label: "Catégories", icon: "👥" },
+    { href: "matchs.html", label: "Matchs", icon: "⚽" },
+    { href: "presences.html", label: "Présences", icon: "✅" },
+    { href: "documents.html", label: "Documents", icon: "📄" },
+    { href: "terrains.html", label: "Terrains", icon: "🏕" },
+    { href: "convocations.html", label: "Convocations", icon: "📬" },
+    { href: "blessures.html", label: "Blessures", icon: "🩹" },
+    { href: "contacts.html", label: "Contacts", icon: "📞" },
+    { href: "export.html", label: "Export", icon: "📤" },
+    { href: "statistiques.html", label: "Statistiques", icon: "📈" },
+    { href: "journal.html", label: "Journal", icon: "📓" },
+    { href: "parametres.html", label: "Paramètres", icon: "⚙️" },
+    { href: "mon-compte.html", label: "Mon compte", icon: "👤" }
+  ];
 
-// Helper pour enregistrer une action et la mettre en file de sync
-window.logAndSync = function(action, details) {
-  if (window.addJournalLog) window.addJournalLog(action, details);
-  if (window.FootManagerSync) {
-    FootManagerSync.addPending({ type: action, details });
-  }
-};
+  function buildShell() {
+    if (document.querySelector("header")) return;
 
-// Affiche un indicateur utilisateur + lien Mon compte + déconnexion dans le header
-document.addEventListener('DOMContentLoaded', () => {
-  const user = window.FootManagerAuth && FootManagerAuth.getCurrentUser();
-  if (!user) return;
-  const header = document.querySelector('header');
-  if (header && !document.getElementById('user-badge')) {
-    const badge = document.createElement('div');
-    badge.id = 'user-badge';
-    badge.style.cssText = 'margin-left:auto; display:flex; align-items:center; gap:10px; font-size:14px;';
-    badge.innerHTML = `
-      <span>${user.name}</span>
-      <a href="mon-compte.html" style="color:#fff; text-decoration:underline; font-size:13px;">Mon compte</a>
-      <button id="logout-btn" type="button" style="background:rgba(255,255,255,.15); border:0; color:#fff; padding:6px 10px; border-radius:8px; cursor:pointer; font-size:13px;">Déconnexion</button>
+    const fallback = document.getElementById("fm-boot-fallback");
+    if (fallback) fallback.remove();
+
+    const shell = `
+      <header><div class="logo">MIMOUNI Soccer Stats</div></header>
+      <button class="floating-burger" id="burger" aria-label="Menu"><span class="burger-mark"><i></i><i></i><i></i></span></button>
+      <div id="overlay"></div>
+      <nav id="menu">
+        <div class="nav-header">
+          <div class="nav-brand">
+            <img src="assets/images/favicon.svg" alt="">
+            <div><strong>MIMOUNI Soccer Stats</strong><small>Menu</small></div>
+          </div>
+        </div>
+        <div class="nav-grid">
+          ${NAV.map(item => `
+            <a class="nav-card" href="${item.href}">
+              <span class="nav-card-icon">${item.icon}</span>
+              <span>${item.label}</span>
+              <b>›</b>
+            </a>
+          `).join("")}
+        </div>
+      </nav>
     `;
-    header.appendChild(badge);
-    document.getElementById('logout-btn').addEventListener('click', () => {
-      if (confirm('Se déconnecter ?')) {
-        localStorage.removeItem('currentUser');
-        location.href = 'login.html';
-      }
-    });
+    document.body.insertAdjacentHTML("afterbegin", shell);
+
+    const burger = document.getElementById("burger");
+    const menu = document.getElementById("menu");
+    const overlay = document.getElementById("overlay");
+    if (burger && menu && overlay) {
+      const toggle = () => {
+        menu.classList.toggle("open");
+        overlay.classList.toggle("open");
+      };
+      burger.addEventListener("click", toggle);
+      overlay.addEventListener("click", toggle);
+    }
+
+    if (!document.getElementById("main")) {
+      document.body.insertAdjacentHTML("beforeend", `<main id="main"><h1>Tableau de bord</h1><p>Application prête.</p></main>`);
+    }
   }
-});
+
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", buildShell);
+  } else {
+    buildShell();
+  }
+})();
