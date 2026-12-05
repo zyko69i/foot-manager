@@ -83,8 +83,14 @@
     var matches = read("matches", []);
     var legacy = read("conv", {});
     var allowed = auth && typeof auth.getAllowedCategories === "function" ? auth.getAllowedCategories() : null;
+    var currentUser = auth && typeof auth.getCurrentUser === "function" ? auth.getCurrentUser() : null;
+    var assignedTeams = currentUser && currentUser.role === "entraineur" ? (Array.isArray(currentUser.teams) ? currentUser.teams.map(String) : (currentUser.team ? [String(currentUser.team)] : [])) : [];
     if (!Array.isArray(players)) players = [];
     if (!Array.isArray(matches)) matches = [];
+    if (currentUser && currentUser.role === "entraineur") {
+      players = players.filter(function (p) { return Array.isArray(allowed) && allowed.includes(p.cat) && (!assignedTeams.length || assignedTeams.includes(String(p.team))); });
+      matches = matches.filter(function (m) { return Array.isArray(allowed) && allowed.includes(m.cat) && (!assignedTeams.length || assignedTeams.includes(String(m.team))); });
+    }
     var categories = Array.from(new Set(players.map(function (p) { return p.cat; }).filter(Boolean))).sort(function (a, b) {
       return Number(String(a).replace("U", "")) - Number(String(b).replace("U", ""));
     });
