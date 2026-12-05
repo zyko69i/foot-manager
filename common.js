@@ -99,6 +99,7 @@
     const ev = store.get("evaluations", {}); delete ev[id]; store.set("evaluations", ev);
     ["playerInjuries","playerGoals"].forEach(k => { const x=store.get(k,{}); delete x[id]; store.set(k,x); });
     const journey = journeyDb(); delete journey[id]; store.set("playerJourney", journey);
+    const payments = store.get("payments", []); store.set("payments", Array.isArray(payments) ? payments.filter(item => String(item.playerId) !== String(id)) : []);
   }
   const done = m => m.sf !== null && m.sa !== null;
   const res = m => m.sf > m.sa ? "V" : m.sf < m.sa ? "D" : "N";
@@ -807,7 +808,7 @@ ${sec("Derniers résultats", "matchs.html", last.length ? tbl(["Date", "Cat.", "
           $("msg").textContent = "Le stockage des documents est encore utilisé par un autre onglet. Ferme les autres onglets MIMOUNI Gestion puis recommence.";
           return;
         }
-        const keys = ["players","matches","trainings","contacts","coaches","pres","attendance","conv","docs","documentFiles","evaluations","matchDetails","trainingPlans","trainingLoad","trainingLoadHistory","trainingSessions","transportPlans","transportVehicles","playerJourney","playerInjuries","playerGoals","seasonHistory","club","presCat","presTeam","convCat","convTeam","docCat"];
+        const keys = ["players","matches","trainings","contacts","coaches","pres","attendance","conv","docs","documentFiles","evaluations","matchDetails","trainingPlans","trainingLoad","trainingLoadHistory","trainingSessions","transportPlans","transportVehicles","playerJourney","playerInjuries","playerGoals","seasonHistory","injuries","payments","events","announcements","journal","pendingSync","lastSync","club","presCat","presTeam","convCat","convTeam","docCat","injuriesMigratedToPlayerInjuries","paymentsLinkedToPlayers"];
         keys.forEach(key => localStorage.removeItem(key));
         const legacy = [];
         for (let i = 0; i < localStorage.length; i++) {
