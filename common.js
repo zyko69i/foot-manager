@@ -953,7 +953,7 @@ ${sec("Derniers résultats", "matchs.html", last.length ? tbl(["Date", "Cat.", "
       main.innerHTML = '<h1>Médiathèque des données</h1>' +
         '<p class="note">Inventaire des données récoltées et stockées localement sur cet appareil. Aligné sur le schéma de la base de données Excel (MAPPING_APPLICATION et SCHEMA_*).</p>' +
         '<div class="tw"><table><thead><tr><th>Catégorie</th><th>Description</th><th>Nombre d’enregistrements</th><th>Clé de stockage</th></tr></thead><tbody>' + rows + '</tbody></table></div>' +
-        '<p class="note" style="margin-top:18px">Les données sont enregistrées uniquement dans le navigateur de cet appareil (localStorage). Utilise <a href="export.html">Exports & sauvegardes</a> pour en faire une copie.</p>';
+        '<p class="note" style="margin-top:18px">Les données sont enregistrées uniquement dans le navigateur de cet appareil (localStorage). Les formulaires lisent et écrivent sur les mêmes clés. Utilise <a href="export.html">Exports & sauvegardes</a> pour en faire une copie.</p>';
     },
   };
   const pageAliases = { player: "progression", matches: "matchs", settings: "parametres" };
