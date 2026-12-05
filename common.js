@@ -18,7 +18,7 @@
     });
   }
 
-  const NAV = [["index.html","Tableau de bord"],["entraineurs.html","Fiches entraîneurs"],["fiche-joueur.html","Fiches joueurs"],["categories.html","Catégories"],["progression.html","Progression joueurs"],["saisons.html","Historique des saisons"],["matchs.html","Matchs"],["presences.html","Présences"],["convocations.html","Convocations"],["transport.html","TRANSPORT"],["terrains.html","Terrains & entraînements"],["documents.html","Documents joueurs"],["contacts.html","Contacts"],["export.html","Exports & sauvegardes"],["parametres.html","Paramètres"],["comptes.html","Mode local"]];
+  const NAV = [["index.html","Tableau de bord"],["categories.html","Catégories"],["fiche-joueur.html","Fiches joueurs"],["progression.html","Progression joueurs"],["matchs.html","Matchs"],["presences.html","Présences"],["convocations.html","Convocations"],["calendrier.html","Calendrier"],["blessures.html","Blessures"],["terrains.html","Terrains & entraînements"],["transport.html","Transport"],["entraineurs.html","Fiches entraîneurs"],["saisons.html","Historique des saisons"],["evenements.html","Événements & stages"],["annonces.html","Annonces"],["documents.html","Documents joueurs"],["contacts.html","Contacts"],["cotisations.html","Cotisations & licences"],["statistiques.html","Statistiques"],["journal.html","Journal & synchronisation"],["export.html","Exports & sauvegardes"],["mon-compte.html","Mon compte"],["parametres.html","Paramètres"],["comptes.html","Gestion des comptes"]];
   const CATS = []; for (let a = 6; a <= 18; a++) CATS.push("U" + a);
   const TEAM_NAMES = Array.from({length:6},(_,i)=>"Équipe "+(i+1));
   const TEAM_LIMIT = 20;
@@ -159,7 +159,38 @@
   }
   // Les modules autonomes conservent leur propre interface et leurs formulaires.
   // Le moteur commun ne doit pas remplacer leur <body> par son tableau de bord.
-  if (["accounts", "blessures", "calendrier", "cotisations", "journal", "statistiques", "evenements", "annonces"].includes(page)) return;
+  const standaloneFiles = ["blessures.html", "calendrier.html", "cotisations.html", "journal.html", "statistiques.html", "evenements.html", "annonces.html"];
+  if (standaloneFiles.includes(currentFile)) {
+    const clubName = store.get("club", DEF_CLUB);
+    document.title = ((NAV.find(n => n[0] === currentFile) || [0, "Foot Manager"])[1]) + " – " + clubName;
+    document.body.insertAdjacentHTML("afterbegin", `<header><div class="logo" id="logo"></div></header>
+<button class="floating-burger" id="burger" type="button" aria-label="Ouvrir le menu" aria-controls="menu" aria-expanded="false"><span class="burger-mark" aria-hidden="true"><i></i><i></i><i></i></span><span class="burger-shield" aria-hidden="true"></span></button>
+<div id="overlay"></div>
+<nav id="menu" aria-label="Menu principal"><div class="nav-header"><div class="nav-brand"><img src="assets/images/favicon.svg" alt=""><div><strong id="navname"></strong><small>Gestion football</small></div></div></div><div class="nav-grid">${NAV.map(([h,t]) => `<a class="nav-card${h === currentFile ? " active" : ""}" href="${h}"${h === currentFile ? ' aria-current="page"' : ""}><span class="nav-card-icon" aria-hidden="true">◆</span><span>${t}</span><b aria-hidden="true">›</b></a>`).join("")}</div></nav>`);
+    $("logo").textContent = clubName; $("navname").textContent = clubName;
+    const user = window.FootManagerAuth && window.FootManagerAuth.getCurrentUser();
+    const allowedFiles = user && user.role === "entraineur"
+      ? ["index.html","categories.html","fiche-joueur.html","progression.html","matchs.html","presences.html","convocations.html","calendrier.html","blessures.html","transport.html","terrains.html","mon-compte.html"]
+      : user && user.role === "secretariat"
+        ? ["documents.html","contacts.html","export.html","cotisations.html","journal.html","evenements.html","annonces.html","mon-compte.html"]
+        : user && user.role === "admin" ? null : [];
+    document.querySelectorAll("#menu .nav-card").forEach(a => { if (allowedFiles) a.hidden = !allowedFiles.includes(a.getAttribute("href")); });
+    if (allowedFiles && !allowedFiles.includes(currentFile)) { location.replace(allowedFiles[0] || "login.html"); return; }
+    const setMenu = open => { $("menu").classList.toggle("open", open); $("overlay").classList.toggle("open", open); $("burger").setAttribute("aria-expanded", String(open)); };
+    $("burger").addEventListener("click", () => setMenu(!$("menu").classList.contains("open")));
+    $("overlay").addEventListener("click", () => setMenu(false));
+    document.addEventListener("keydown", e => { if (e.key === "Escape") setMenu(false); });
+    const statusBar = document.createElement("div"); statusBar.id = "app-status"; statusBar.setAttribute("role", "status");
+    statusBar.style.cssText = "position:fixed;bottom:0;left:0;right:0;z-index:90;padding:7px 12px;text-align:center;font:12px system-ui;background:#eef7fb;color:#24546b;border-top:1px solid #d5e8f1";
+    const updateStatus = () => { statusBar.textContent = (navigator.onLine ? "En ligne" : "Hors ligne") + " · Données enregistrées sur cet appareil"; };
+    updateStatus(); document.body.appendChild(statusBar);
+    window.addEventListener("online", updateStatus); window.addEventListener("offline", updateStatus);
+    if ("serviceWorker" in navigator && location.protocol === "https:") {
+      window.addEventListener("load", () => { navigator.serviceWorker.register("./service-worker.js").catch(() => {}); }, { once: true });
+    }
+    return;
+  }
+  if (page === "accounts") return;
   const club = store.get("club", DEF_CLUB);
   document.title = ((NAV.find(n => n[0] === currentFile) || [0, "Foot Manager"])[1]) + " – " + club;
   document.body.innerHTML = `<header><div class="logo" id="logo"></div></header>
@@ -831,9 +862,9 @@ ${sec("Derniers résultats", "matchs.html", last.length ? tbl(["Date", "Cat.", "
     const user = window.FootManagerAuth && window.FootManagerAuth.getCurrentUser();
     const role = user ? user.role : "admin";
     const allowedFiles = role === "entraineur"
-      ? ["index.html","categories.html","fiche-joueur.html","progression.html","matchs.html","presences.html","convocations.html","transport.html","terrains.html"]
+      ? ["index.html","categories.html","fiche-joueur.html","progression.html","matchs.html","presences.html","convocations.html","calendrier.html","blessures.html","transport.html","terrains.html","mon-compte.html"]
       : role === "secretariat"
-        ? ["documents.html","contacts.html","export.html","cotisations.html","journal.html","mon-compte.html"]
+        ? ["documents.html","contacts.html","export.html","cotisations.html","journal.html","evenements.html","annonces.html","mon-compte.html"]
         : role === "admin" ? null : [];
     document.querySelectorAll("#menu .nav-card").forEach(a => {
       if (allowedFiles) a.hidden = !allowedFiles.includes(a.getAttribute("href"));
