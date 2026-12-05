@@ -68,6 +68,7 @@
   $('announcement-compose').hidden=!canManage;
   function esc(value){return String(value??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
   function visible(item){
+    if(role!=="entraineur")return true;
     const categories=Array.isArray(item.categories)?item.categories:(Array.isArray(item.categoryList)?item.categoryList:[]);
     const teams=Array.isArray(item.teams)?item.teams:[];
     if(Array.isArray(allowed)&&categories.length&&!categories.some(c=>allowed.includes(String(c).toUpperCase())))return false;
