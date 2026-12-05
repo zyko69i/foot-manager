@@ -10,7 +10,8 @@ function esc(value){return String(value==null?"":value).replace(/[&<>"']/g,funct
 function report(){
 var slots=arr("trainings"),sessions=arr("trainingSessions"),players=arr("players"),attendance=read("attendance",{}),coachData=read("coaches",{}),coaches=Array.isArray(coachData)?coachData:(Array.isArray(coachData.items)?coachData.items:[]),alerts=[],byCategory={};
 var auth=root.FootManagerAuth,user=auth&&auth.getCurrentUser();
-if(user&&user.role==="entraineur"&&auth){
+if(!user||(user.role!=="admin"&&user.role!=="entraineur")){slots=[];sessions=[];players=[];coaches=[];}
+else if(user.role==="entraineur"&&auth){
 slots=slots.filter(function(item){return auth.canAccessAssignment(item.cat,item.team);});
 sessions=sessions.filter(function(item){return auth.canAccessAssignment(item.cat,item.team);});
 players=auth.filterPlayers(players);
