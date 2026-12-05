@@ -47,7 +47,9 @@
       name: account.prenom + ' ' + account.nom,
       login: account.login,
       categories: account.categorie ? [account.categorie] : [],
-      categorie: account.categorie
+      categorie: account.categorie,
+      team: account.team || '',
+      teams: account.team ? [account.team] : []
     });
     return true;
   }
