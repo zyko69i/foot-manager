@@ -71,7 +71,7 @@ assert.match(convocaSource, /matchId: currentKey/);
 assert.match(convocaSource, /playerIds/);
 assert.match(transportSource, /var PLAN_KEY = "transportPlans"/);
 assert.match(transportSource, /matchId: String\(current\)/);
-assert.match(trainingSource, /read\("trainingSessions"/);
+assert.match(trainingSource, /arr\("trainingSessions"\)/);
 assert.match(trainingSource, /attendanceKey/);
 assert.match(performanceSource, /read\("evaluations"/);
 assert.match(performanceSource, /read\("attendance"/);
