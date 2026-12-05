@@ -74,7 +74,8 @@
   let P, M, T, C, rawP = [], rawM = [], rawT = [], rawC = [];
   const scopeUser = window.FootManagerAuth && window.FootManagerAuth.getCurrentUser();
   const scopeCategories = window.FootManagerAuth && typeof window.FootManagerAuth.getAllowedCategories === "function" ? window.FootManagerAuth.getAllowedCategories() : null;
-  const scopeTeams = window.FootManagerAuth && typeof window.FootManagerAuth.getAllowedTeams === "function" ? window.FootManagerAuth.getAllowedTeams() : [];
+  const allowedTeams = window.FootManagerAuth && typeof window.FootManagerAuth.getAllowedTeams === "function" ? window.FootManagerAuth.getAllowedTeams() : [];
+  const scopeTeams = Array.isArray(allowedTeams) ? allowedTeams : [];
   const canAccessAssignment = (cat, team) => {
     if (!scopeUser) return false;
     if (scopeUser.role === "admin" || scopeUser.role === "secretariat") return true;
