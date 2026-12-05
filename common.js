@@ -305,10 +305,10 @@ ${sec("Derniers résultats", "matchs.html", last.length ? tbl(["Date", "Cat.", "
     "fiche-joueur"() {
       main.className = "player-profile";
       const params = new URLSearchParams(location.search), id = params.get("id");
-      const player = id === null ? null : P.find(x => String(x.id) === String(id));
-      const allProfiles = P.slice().sort((a,b)=>CATS.indexOf(a.cat)-CATS.indexOf(b.cat)||a.name.localeCompare(b.name));
+      const player = id === null ? null : visiblePlayers().find(x => String(x.id) === String(id));
+      const allProfiles = visiblePlayers().slice().sort((a,b)=>CATS.indexOf(a.cat)-CATS.indexOf(b.cat)||a.name.localeCompare(b.name));
       const listPage = () => {
-        main.innerHTML = '<h1>Fiches joueurs</h1>'+guide("Un dossier unique par joueur","Toutes les informations sont réunies ici : identité, contacts, administratif, sportif, documents et historique. Les autres modules alimentent cette fiche sans ressaisie.","Sélectionne un joueur pour ouvrir son dossier complet.")+'<div class="bar"><input id="profile-search" type="search" placeholder="Rechercher un joueur"><select id="profile-cat">'+opts(["Toutes",...CATS],"Toutes")+'</select></div><p id="profile-count" class="note"></p><div id="profile-list" class="profile-directory"></div>';
+        main.innerHTML = '<h1>Fiches joueurs</h1>'+guide("Un dossier unique par joueur","Toutes les informations sont réunies ici : identité, contacts, administratif, sportif, documents et historique. Les autres modules alimentent cette fiche sans ressaisie.","Sélectionne un joueur pour ouvrir son dossier complet.")+'<div class="bar"><input id="profile-search" type="search" placeholder="Rechercher un joueur"><select id="profile-cat">'+opts(["Toutes",...(Array.isArray(scopeCategories)?scopeCategories:CATS)],Array.isArray(scopeCategories)?(scopeCategories[0]||"Toutes"):"Toutes")+'</select></div><p id="profile-count" class="note"></p><div id="profile-list" class="profile-directory"></div>';
         const draw=()=>{const q=norm($("profile-search").value),cat=$("profile-cat").value,L=allProfiles.filter(p=>(cat==="Toutes"||p.cat===cat)&&norm(p.name+" "+p.team).includes(q));$("profile-count").textContent=L.length+" dossier(s) joueur";$("profile-list").innerHTML=L.length?L.map(p=>'<a class="profile-directory-item" href="fiche-joueur.html?id='+encodeURIComponent(p.id)+'"><span class="profile-avatar">'+esc(p.name.split(/\s+/).map(x=>x[0]).slice(0,2).join("").toUpperCase())+'</span><span class="profile-directory-main"><strong>'+esc(p.name)+'</strong><small>'+p.cat+' · '+esc(p.team||"Équipe non affectée")+' · '+esc(p.pos)+'</small></span><span class="profile-directory-status">'+bd(p.status)+'</span><span class="profile-arrow">›</span></a>').join(""):'<p class="note">Aucun joueur enregistré. Ajoute d’abord les joueurs dans Catégories.</p>';};
         $("profile-search").addEventListener("input",draw);$("profile-cat").addEventListener("change",draw);draw();
       };
@@ -350,7 +350,7 @@ ${sec("Derniers résultats", "matchs.html", last.length ? tbl(["Date", "Cat.", "
         {title:"Gardien",items:["Réflexes","Prise de balle","Jeu au pied"]}
       ];
       const params=new URLSearchParams(location.search);
-      let player=P.find(p=>p.id===Number(params.get("id")))||P[0];
+      let player=visiblePlayers().find(p=>String(p.id)===String(params.get("id")))||visiblePlayers()[0];
       if (!player) { main.className = "player-profile"; main.innerHTML = '<h1>Progression joueurs</h1>'+guide("Commencer le suivi","Ajoute d’abord un joueur dans Catégories pour créer sa fiche de progression.","Aucune donnée de démonstration n’est chargée. Les évaluations seront enregistrées à partir des bilans réels.")+'<p class="note"><a class="btn" href="categories.html">Ajouter un joueur</a></p>'; return; }
       const db=()=>store.get("evaluations",{}), hist=()=>((db()[player.id]||[]).slice().sort((a,b)=>a.month.localeCompare(b.month)));
       const journey=()=>((journeyDb()[player.id]||[]).slice().sort((a,b)=>a.date.localeCompare(b.date)||a.id.localeCompare(b.id)));
