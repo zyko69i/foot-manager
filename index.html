@@ -26,5 +26,35 @@
 <script src="assets/js/nexus/communication.js" defer></script>
 <script src="assets/js/nexus/orchestrator.js" defer></script>
 </head>
-<body data-page="index"></body>
+<body data-page="index">
+<main id="fm-boot-fallback" style="max-width:560px;margin:12vh auto;padding:24px;font:16px system-ui;color:#183d5b">
+<h1 style="font-size:22px">MIMOUNI Soccer Stats</h1>
+<p id="fm-boot-message">Démarrage de l’application…</p>
+<p style="font-size:13px;color:#607080">Si cet écran reste affiché, le démarrage JavaScript n’a pas abouti. Vos données enregistrées ne sont pas supprimées.</p>
+</main>
+<script>
+(function(){
+  var fallback=document.getElementById("fm-boot-fallback");
+  function show(message){
+    if(!fallback)return;
+    fallback.style.display="block";
+    var target=document.getElementById("fm-boot-message");
+    if(target)target.textContent=message;
+  }
+  window.addEventListener("error",function(event){
+    if(event&&event.message)show("Erreur au démarrage : "+event.message+" ("+(event.filename||"script")+" : "+(event.lineno||"?")+")");
+    else show("Un fichier JavaScript n’a pas pu être chargé. Vérifie la connexion puis recharge la page.");
+  });
+  window.addEventListener("unhandledrejection",function(event){
+    var reason=event&&event.reason;
+    show("Erreur pendant le démarrage : "+(reason&&reason.message?reason.message:String(reason||"promesse rejetée")));
+  });
+  window.setTimeout(function(){
+    if(document.getElementById("fm-boot-fallback")&&document.getElementById("fm-boot-fallback").isConnected&&document.body.dataset.page==="index"&&!document.querySelector("#main")){
+      show("Le moteur de l’application ne s’est pas initialisé. Recharge la page ; si le problème persiste, communique le message de diagnostic.");
+    }
+  },8000);
+})();
+</script>
+</body>
 </html>
