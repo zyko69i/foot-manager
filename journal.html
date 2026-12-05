@@ -61,5 +61,15 @@ document.addEventListener('DOMContentLoaded', () => {
   loadJournal();
 });
 </script>
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+  var accounts = [];
+  try { accounts = JSON.parse(localStorage.getItem("accounts") || "[]"); } catch (_) {}
+  var user = window.FootManagerAuth && FootManagerAuth.getCurrentUser();
+  if (!accounts.length) { location.replace("comptes.html"); return; }
+  if (!user) { location.replace("login.html"); return; }
+  if (!["admin","secretariat"].includes(user.role)) location.replace("index.html");
+});
+</script>
 </body>
 </html>
