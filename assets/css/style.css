@@ -143,3 +143,31 @@ dialog h2 { margin:0 0 20px; color:var(--primary); }
 .burger-mark i { height: 2px !important; background: #fff !important; }
 .burger-shield { display: none !important; }
 #sync-badge, #theme-toggle { display: none !important; }
+
+
+/* MENU PRINCIPAL — bouton compact, sans pastille ni ombre */
+.floating-burger {
+  position: fixed !important;
+  top: 18px !important;
+  left: 20px !important;
+  width: 36px !important;
+  height: 36px !important;
+  padding: 0 !important;
+  border: 0 !important;
+  border-radius: 8px !important;
+  background: transparent !important;
+  box-shadow: none !important;
+  color: #e8f4fc !important;
+  transform: none !important;
+}
+.floating-burger:hover,
+.floating-burger:focus-visible {
+  background: rgba(255,255,255,.09) !important;
+  box-shadow: none !important;
+  transform: none !important;
+}
+.burger-mark { width: 18px !important; gap: 4px !important; }
+.burger-mark i { height: 2px !important; background: #e8f4fc !important; border-radius: 2px !important; }
+@media (max-width: 640px) {
+  .floating-burger { top: 14px !important; left: 12px !important; width: 36px !important; height: 36px !important; }
+}
