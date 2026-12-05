@@ -57,6 +57,22 @@ assert.doesNotMatch(loadAll[0], /store\.set|save[PMTC]\(/, "loading must not rew
 assert.doesNotMatch(commonSource, /loadAll\(true\)/, "automatic cleanup save must be removed");
 assert.doesNotMatch(commonSource, /normalizeTeams\(P\)\s*;\s*fillNums\(P\)/, "team and shirt normalization must not run on load");
 assert.match(commonSource, /function mergeScoped\(/, "scoped saves must preserve records outside the user's scope");
+const mergeSource = commonSource.match(/function mergeScoped\(raw, current, predicate\)\s*\{[\s\S]*?\n  \}/);
+assert.ok(mergeSource, "scoped merge implementation must exist");
+const mergeContext = {
+  scopeUser: { role: "entraineur" },
+  cloneRows: (rows) => JSON.parse(JSON.stringify(rows))
+};
+vm.runInNewContext(mergeSource[0] + "; this.mergeScoped = mergeScoped;", mergeContext);
+const merged = mergeContext.mergeScoped(
+  [{ id: 1, team: "Équipe 1", name: "Ancien" }, { id: 2, team: "Équipe 2", name: "Privé" }],
+  [{ id: 1, team: "Équipe 1", name: "Modifié" }, { id: 3, team: "Équipe 1", name: "Nouveau" }],
+  (item) => item.team === "Équipe 1"
+);
+assert.deepEqual(Array.from(merged, (item) => item.id), [2, 1, 3], "saving must retain hidden records and apply visible edits");
+assert.equal(merged[0].name, "Privé", "hidden record must remain unchanged");
+assert.equal(merged[1].name, "Modifié", "visible edit must be saved");
+assert.equal(merged[2].name, "Nouveau", "new visible record must be saved");
 assert.match(commonSource, /P = cloneRows\(rawP\)\.filter\(canSeePlayer\)/);
 assert.match(commonSource, /M = cloneRows\(rawM\)\.filter/);
 assert.match(commonSource, /cloneRows\(j\.players\)/, "restore must preserve imported player records");
