@@ -3,7 +3,7 @@
 function read(key,fallback){try{var v=JSON.parse(root.localStorage.getItem(key)||"null");return v==null?fallback:v;}catch(e){return fallback;}}
 function arr(v){return Array.isArray(v)?v:[];}
 function issue(list,level,code,message){list.push({level:level,code:code,message:message});}
-function validDate(s){if(!/^\\d{4}-\\d{2}-\\d{2}$/.test(String(s||"")))return false;var d=new Date(s+"T12:00:00");return !isNaN(d)&&d.toISOString().slice(0,10)===s;}
+function validDate(s){if(!/^\d{4}-\d{2}-\d{2}$/.test(String(s||"")))return false;var d=new Date(s+"T12:00:00");return !isNaN(d)&&d.toISOString().slice(0,10)===s;}
 function collect(){
  var matches=arr(read("matches",[])),players=arr(read("players",[])),details=read("matchDetails",{}),campaigns=read("convocaCampaigns",{}),attendance=read("attendance",{}),attendanceLinks=read("attendanceMatchLinks",{}),issues=[],ids={},playerIds={};
  players.forEach(function(p){playerIds[String(p.id)]=p;});
