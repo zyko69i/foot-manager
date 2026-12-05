@@ -82,6 +82,7 @@ for (const key of ["rawP", "rawM", "rawT", "rawC"]) {
 }
 assert.match(commonSource, /String\(x\.id\) === String\(id\)/, "form lookups must compare IDs consistently");
 assert.match(commonSource, /linkedSessionRecord.*canAccessAssignment/s, "attendance session links must be authorized");
+assert.match(commonSource, /standaloneFiles\.includes\(currentFile\)[\s\S]*?canAccess\(page\)/, "standalone pages must enforce permissions even when opened directly");
 
 assert.match(matchSource, /read\("matchDetails"/);
 assert.match(matchSheetSource, /all\[id\]=next/);
