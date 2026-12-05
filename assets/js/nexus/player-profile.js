@@ -72,6 +72,7 @@
   }
   function mount() {
     if (!root.document || root.document.body.dataset.page !== "player") return;
+    if (!(new URLSearchParams(root.location.search)).has("id")) return;
     var main = root.document.querySelector("main");
     if (!main || root.document.getElementById("fm-player-assistant")) return;
     var report = getReport();
