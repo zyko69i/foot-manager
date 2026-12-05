@@ -157,6 +157,9 @@
     location.replace("login.html");
     return;
   }
+  // Les modules autonomes conservent leur propre interface et leurs formulaires.
+  // Le moteur commun ne doit pas remplacer leur <body> par son tableau de bord.
+  if (["accounts", "blessures", "calendrier", "cotisations", "journal", "statistiques", "evenements", "annonces"].includes(page)) return;
   const club = store.get("club", DEF_CLUB);
   document.title = ((NAV.find(n => n[0] === currentFile) || [0, "Foot Manager"])[1]) + " – " + club;
   document.body.innerHTML = `<header><div class="logo" id="logo"></div></header>
