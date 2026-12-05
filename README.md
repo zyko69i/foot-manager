@@ -8,17 +8,18 @@ GitHub : https://github.com/zyko69i/foot-manager
 Tableau de bord, catégories (joueurs), fiches individuelles style FIFA, évaluations mensuelles des compétences (0-99), historique de progression, matchs, présences détaillées (présent, absent, excusé, retard), convocations, documents, terrains et entraînements avec fiches pédagogiques détaillées (objectifs, intensité, exercices, minutage, matériel, sécurité, bilan et joueurs ciblés), contacts, paramètres, export CSV et sauvegarde/restauration JSON.
 
 ## Comptes et rôles
-- L'admin crée les comptes depuis `comptes.html` (nom, prénom, date de naissance, téléphone).
+- À la première ouverture, crée le compte Administrateur depuis `comptes.html`.
+- L'administrateur crée ensuite les comptes Entraîneur et Secrétariat (nom, prénom, date de naissance, téléphone).
 - Identifiant auto : `prenom.nom`.
 - Code temporaire généré.
 - Rôles : Admin, Secrétariat, Entraîneur (filtre par catégorie).
 - Les utilisateurs peuvent changer leur code depuis `/mon-compte.html`.
 
-## Synchronisation
-- Mode hors-ligne + file d'attente (`sync.js`).
-- Sync automatique vers Supabase dès que le réseau revient.
-- Badge + alerte pour l'admin.
-- Export / Import JSON complet pour sauvegarde durable.
+## Données et synchronisation
+- Les données métier (joueurs, matchs, présences, entraînements, etc.) sont actuellement enregistrées dans le `localStorage` du navigateur : elles restent propres à cet appareil.
+- Une file d'événements (`sync.js`) peut envoyer des journaux d'actions vers Supabase si la table `sync_queue` existe.
+- Cette file ne synchronise pas encore l'ensemble des fiches du club entre plusieurs téléphones ou comptes.
+- L'export / import JSON sert de sauvegarde et de transfert manuel. Les pièces jointes doivent être sauvegardées séparément.
 
 ## Installation et fonctionnement
 Application statique HTML/CSS/JavaScript, hébergée sur Render à l’adresse https://foot-manager.onrender.com. Le service statique Render suit la branche `main` et se redéploie automatiquement à chaque push.
