@@ -81,7 +81,7 @@
         if (visibleMatchIds[matchId]) visibleCampaigns[key] = campaign;
       });
       campaigns = visibleCampaigns;
-      Object.keys(plans).forEach(function (key) { if (!visibleMatchIds[String(key)]) delete plans[key]; });
+      // Conserver tous les plans : seuls les éléments accessibles sont affichés.
     }
 
     var matchList = matches.filter(function (m) {
@@ -325,13 +325,14 @@
     });
     load();
     root.FootManagerTransport = Object.freeze({
-      version: "1.1.0",
+      version: "1.2.0",
       getPlan: function (matchId) {
+        if (!canReadMatch(matchId)) return null;
         var value = plans[String(matchId)];
         return value ? JSON.parse(JSON.stringify(value)) : null;
       },
       listPlans: function () {
-        return Object.keys(plans).map(function (key) {
+        return Object.keys(plans).filter(canReadMatch).map(function (key) {
           return JSON.parse(JSON.stringify(plans[key]));
         });
       },
