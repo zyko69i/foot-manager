@@ -146,7 +146,8 @@
   document.head.appendChild(css);
   const page = document.body.dataset.page;
   const club = store.get("club", DEF_CLUB);
-  document.title = ((NAV.find(n => n[0] === page + ".html") || [0, ""])[1]) + " – " + club;
+  const currentFile = (location.pathname.split("/").pop() || "index.html");
+  document.title = ((NAV.find(n => n[0] === currentFile) || [0, "Foot Manager"])[1]) + " – " + club;
   document.body.innerHTML = `<header><div class="logo" id="logo"></div></header>
 <button class="floating-burger" id="burger" type="button" aria-label="Ouvrir le menu" aria-controls="menu" aria-expanded="false"><span class="burger-mark" aria-hidden="true"><i></i><i></i><i></i></span><span class="burger-shield" aria-hidden="true"></span></button>
 <div id="overlay"></div>
@@ -809,14 +810,23 @@ ${sec("Derniers résultats", "matchs.html", last.length ? tbl(["Date", "Cat.", "
       });
     }
   };
-  if (pages[page]) pages[page]();
+  const pageAliases = { player: "progression", matches: "matchs", settings: "parametres" };
+  const renderPage = pageAliases[page] || page;
+  if (pages[renderPage]) pages[renderPage]();
   function applyRoleAccess(){
-    const role="admin";
-    const allowed=role==="coach"?["index.html","categories.html","fiche-joueur.html","progression.html","matchs.html","presences.html","convocations.html","transport.html","terrains.html","saisons.html","entraineurs.html"]:role==="secretary"?NAV.map(x=>x[0]).filter(x=>x!=="comptes.html"):null;
-    document.querySelectorAll("[data-nav]").forEach(a=>{if(allowed)a.hidden=!allowed.includes(a.dataset.nav);});
-    if(role==="coach"&&["documents","contacts","parametres","export","accounts"].includes(page))location.replace("index.html");
-    if(role==="secretary"&&page==="accounts")location.replace("index.html");
-    if(page==="accounts"&&role!=="admin"&&role!=="secretary"){$("main").innerHTML='<h1>Web Master</h1><p class="note">Accès réservé au Web Master.</p>';}
+    const user = window.FootManagerAuth && window.FootManagerAuth.getCurrentUser();
+    const role = user ? user.role : "admin";
+    const allowedFiles = role === "entraineur"
+      ? ["index.html","categories.html","fiche-joueur.html","progression.html","matchs.html","presences.html","convocations.html","transport.html","terrains.html"]
+      : role === "secretariat"
+        ? ["documents.html","contacts.html","export.html","cotisations.html","journal.html","mon-compte.html"]
+        : role === "admin" ? null : [];
+    document.querySelectorAll("#menu .nav-card").forEach(a => {
+      if (allowedFiles) a.hidden = !allowedFiles.includes(a.getAttribute("href"));
+    });
+    if (allowedFiles && !allowedFiles.includes(currentFile)) {
+      location.replace(allowedFiles.includes("index.html") ? "index.html" : (allowedFiles[0] || "login.html"));
+    }
   }
   applyRoleAccess();
   // Synchronisation entre onglets
