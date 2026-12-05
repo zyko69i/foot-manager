@@ -19,13 +19,5 @@
     }
   }
 
-  document.addEventListener('DOMContentLoaded', () => {
-    const btn = document.createElement('button');
-    btn.id = 'theme-toggle';
-    btn.className = 'theme-toggle';
-    btn.setAttribute('aria-label', 'Changer le thème');
-    btn.addEventListener('click', toggle);
-    document.body.appendChild(btn);
-    updateIcon();
-  });
+  // Le changement de thème reste désactivé : aucun bouton flottant n'est injecté.
 })();
