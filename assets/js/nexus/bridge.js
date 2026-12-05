@@ -1,13 +1,13 @@
 (function (root) {
   "use strict";
-  var SPECIALISTS = ["convoca","transport","effectif","entrainement","coachs","match","performance","admin","communication"];
+  var SPECIALISTS = ["convoca","transport","effectif","entrainement","coachs","match","performance","joueur","admin","communication"];
   var ENGINE_KEYS = {
     convoca:"FootManagerConvoca",transport:"FootManagerTransport",effectif:"FootManagerEffectif",
     entrainement:"FootManagerEntrainement",coachs:"FootManagerCoachs",match:"FootManagerMatch",
-    performance:"FootManagerPerformance",admin:"FootManagerAdmin",communication:"FootManagerCommunication"
+    performance:"FootManagerPerformance",joueur:"FootManagerPlayerProfile",admin:"FootManagerAdmin",communication:"FootManagerCommunication"
   };
   function engineFor(id) { return root[ENGINE_KEYS[id]] || null; }
-  var REQUIRED_PAGES = {convoca:"convocations",transport:"transport",effectif:"categories",entrainement:"terrains",coachs:"entraineurs",match:"matchs",performance:"progression",admin:"documents",communication:"convocations"};
+  var REQUIRED_PAGES = {convoca:"convocations",transport:"transport",effectif:"categories",entrainement:"terrains",coachs:"entraineurs",match:"matchs",performance:"progression",joueur:"progression",admin:"documents",communication:"convocations"};
   function safeCall(fn) { try { return {ok:true,value:fn()}; } catch (error) { return {ok:false,error:error&&error.message?error.message:String(error)}; } }
   function getStatus() {
     var nexus=root.FootManagerNexus, agents=nexus?nexus.listAgents():[];
