@@ -6,6 +6,19 @@ function issue(list,level,code,message){list.push({level:level,code:code,message
 function validDate(s){if(!/^\d{4}-\d{2}-\d{2}$/.test(String(s||"")))return false;var d=new Date(s+"T12:00:00");return !isNaN(d)&&d.toISOString().slice(0,10)===s;}
 function collect(){
  var matches=arr(read("matches",[])),players=arr(read("players",[])),details=read("matchDetails",{}),campaigns=read("convocaCampaigns",{}),attendance=read("attendance",{}),attendanceLinks=read("attendanceMatchLinks",{}),issues=[],ids={},playerIds={};
+ var auth=root.FootManagerAuth,user=auth&&auth.getCurrentUser();
+ if(user&&user.role==="entraineur"&&auth){
+  matches=auth.filterMatches(matches);players=auth.filterPlayers(players);
+  var visibleMatchIds=Object.create(null),scopedDetails={},scopedCampaigns={},scopedLinks={};
+  matches.forEach(function(m){visibleMatchIds[String(m.id)]=true;});
+  Object.keys(details||{}).forEach(function(id){if(visibleMatchIds[String(id)])scopedDetails[id]=details[id];});
+  Object.keys(campaigns||{}).forEach(function(id){if(visibleMatchIds[String(id)])scopedCampaigns[id]=campaigns[id];});
+  Object.keys(attendanceLinks||{}).forEach(function(key){if(visibleMatchIds[String(attendanceLinks[key])])scopedLinks[key]=attendanceLinks[key];});
+  details=scopedDetails;campaigns=scopedCampaigns;attendanceLinks=scopedLinks;
+  var scopedAttendance={};
+  Object.keys(attendance||{}).forEach(function(key){var parts=String(key).split("|"),cat=parts[1]||"",team=parts.length===4?parts[2]:"Toutes les équipes";if(auth.canAccessAssignment(cat,team))scopedAttendance[key]=attendance[key];});
+  attendance=scopedAttendance;
+ }
  players.forEach(function(p){playerIds[String(p.id)]=p;});
  matches.forEach(function(m,i){
   var id=String(m.id),label="Match "+(m.opp||("#"+id));
