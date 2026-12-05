@@ -93,7 +93,7 @@
     if (!main || document.body.dataset.page !== "convocations") return;
 
     var auth = root.FootManagerAuth;
-    if (auth && !auth.canAccess("convocations")) {
+    if (!auth || !auth.canAccess("convocations")) {
       main.innerHTML = "<h1>CONVOCA</h1><p class='note'>Accès non autorisé pour ce compte.</p>";
       return;
     }
