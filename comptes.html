@@ -32,6 +32,7 @@
       <label class="field">Téléphone<input name="telephone" type="tel" required></label>
       <label class="field">Rôle
         <select name="role" required>
+          <option value="admin">Administrateur (premier compte)</option>
           <option value="entraineur">Entraîneur</option>
           <option value="secretariat">Secrétariat</option>
         </select>
@@ -81,8 +82,24 @@ function createAccount(e) {
   };
 
   const list = getAccounts();
+  const firstAccount = list.length === 0;
+  const currentUser = window.FootManagerAuth && FootManagerAuth.getCurrentUser();
+  if (!firstAccount && (!currentUser || currentUser.role !== 'admin')) {
+    location.href = currentUser ? 'index.html' : 'login.html';
+    return;
+  }
+  if (firstAccount && data.role !== 'admin') {
+    alert('Le premier compte doit être le compte Administrateur.');
+    return;
+  }
   list.push(account);
   saveAccounts(list);
+
+  if (firstAccount && window.FootManagerAuth) {
+    FootManagerAuth.setCurrentUser({ role: 'admin', name: data.prenom + ' ' + data.nom, login, categories: [], categorie: '' });
+    location.href = 'index.html';
+    return;
+  }
 
   alert(`Compte créé !\nIdentifiant : ${login}\nCode temporaire : ${code}\n\nEnvoie ces informations à la personne.`);
   form.reset();
@@ -108,7 +125,23 @@ function renderAccounts() {
     '</tbody></table>';
 }
 
-document.addEventListener('DOMContentLoaded', renderAccounts);
+function initializeAccountsPage() {
+  const list = getAccounts();
+  const user = window.FootManagerAuth && FootManagerAuth.getCurrentUser();
+  const roleSelect = document.querySelector('#account-form select[name="role"]');
+  if (list.length === 0) {
+    roleSelect.innerHTML = '<option value="admin">Administrateur (premier compte)</option>';
+    document.querySelector('#create-form h2').textContent = 'Créer le compte Administrateur';
+    document.querySelector('main > p.note').textContent = 'Première installation : crée le compte administrateur principal.';
+    showCreateForm();
+  } else {
+    if (!user) { location.replace('login.html'); return; }
+    if (user.role !== 'admin') { location.replace('index.html'); return; }
+    roleSelect.innerHTML = '<option value="entraineur">Entraîneur</option><option value="secretariat">Secrétariat</option>';
+  }
+  renderAccounts();
+}
+document.addEventListener('DOMContentLoaded', initializeAccountsPage);
 </script>
 </body>
 </html>
