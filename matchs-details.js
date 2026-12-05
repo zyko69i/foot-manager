@@ -10,9 +10,9 @@ css.textContent=".md-open{white-space:nowrap}.md-dialog{width:min(980px,96vw);ma
 document.head.appendChild(css);
 function init(){
 var host=document.getElementById("tbl");if(!host)return;
-function buttons(){host.querySelectorAll("tr").forEach(function(row){var edit=row.querySelector("button[data-e]");if(!edit||row.querySelector(".md-open"))return;var cell=row.querySelector("td:last-child");if(!cell)return;var b=document.createElement("button");b.type="button";b.className="lnk md-open";b.dataset.detail=edit.dataset.e;b.textContent="Feuille match";cell.insertBefore(b,edit);});}
+function buttons(){host.querySelectorAll("tr").forEach(function(row){var edit=row.querySelector("button[data-e]");if(!edit||row.querySelector(".md-open"))return;var cell=row.querySelector("td:last-child");if(!cell)return;var b=document.createElement("button");b.type="button";b.className="lnk md-open";b.dataset.detail=edit.dataset.e;b.textContent="Feuille match";cell.insertBefore(b,edit);var a=document.createElement("button");a.type="button";a.className="lnk";a.dataset.attendance=edit.dataset.e;a.textContent="Faire l’appel";cell.insertBefore(a,edit);});}
 new MutationObserver(buttons).observe(host,{childList:true,subtree:true});buttons();
-host.addEventListener("click",function(e){var row=e.target.closest("tr[data-match-id]");if(row&&!e.target.closest("button,a,input,select")){open(Number(row.dataset.matchId));return;}var btn=e.target.closest("[data-detail]");if(btn){e.preventDefault();open(Number(btn.dataset.detail));}});
+host.addEventListener("click",function(e){var row=e.target.closest("tr[data-match-id]");if(row&&!e.target.closest("button,a,input,select")){open(Number(row.dataset.matchId));return;}var attendance=e.target.closest("[data-attendance]");if(attendance){e.preventDefault();root.location.href="presences.html?match="+encodeURIComponent(attendance.dataset.attendance);return;}var btn=e.target.closest("[data-detail]");if(btn){e.preventDefault();open(Number(btn.dataset.detail));}});
 host.addEventListener("keydown",function(e){var row=e.target.closest("tr[data-match-id]");if(row&&(e.key==="Enter"||e.key===" ")){e.preventDefault();open(Number(row.dataset.matchId));}});
 }
 function open(id){
