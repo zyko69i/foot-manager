@@ -172,7 +172,7 @@
     const allowedFiles = user && user.role === "entraineur"
       ? ["index.html","categories.html","fiche-joueur.html","progression.html","matchs.html","presences.html","convocations.html","calendrier.html","blessures.html","transport.html","terrains.html","mon-compte.html"]
       : user && user.role === "secretariat"
-        ? ["documents.html","contacts.html","export.html","cotisations.html","journal.html","evenements.html","annonces.html","mon-compte.html"]
+        ? ["documents.html","contacts.html","export.html","cotisations.html","evenements.html","annonces.html","mon-compte.html"]
         : user && user.role === "admin" ? null : [];
     document.querySelectorAll("#menu .nav-card").forEach(a => { if (allowedFiles) a.hidden = !allowedFiles.includes(a.getAttribute("href")); });
     if (allowedFiles && !allowedFiles.includes(currentFile)) { location.replace(allowedFiles[0] || "login.html"); return; }
@@ -831,6 +831,8 @@ ${sec("Derniers résultats", "matchs.html", last.length ? tbl(["Date", "Cat.", "
       $("dpa").addEventListener("click", () => download("cotisations.csv", csv([["Joueur", "Catégorie", "Type", "Montant (€)", "Statut", "Date"], ...store.get("payments", []).map(p => [p.player, p.cat, p.type, p.amount, p.status, p.date])]), "text/csv", 1));
       $("de").addEventListener("click", () => download("evenements.csv", csv([["Nom", "Date", "Type", "Catégories", "Participants"], ...store.get("events", []).map(e => [e.name, e.date, e.type, e.categories, e.participants])]), "text/csv", 1));
       $("da").addEventListener("click", () => download("annonces.csv", csv([["Titre", "Message", "Date", "Auteur"], ...store.get("announcements", []).map(a => [a.title, a.message, a.date, a.author])]), "text/csv", 1));
+      const currentAccount = window.FootManagerAuth && FootManagerAuth.getCurrentUser();
+      if (!currentAccount || currentAccount.role !== "admin") { $("dj").hidden = true; $("imp").hidden = true; $("msg").textContent = "La sauvegarde complète est réservée à l’administrateur."; }
       $("dj").addEventListener("click", () => download("sauvegarde-" + today() + ".json", JSON.stringify({ v: 7, club, accounts: store.get("accounts", []), coaches: store.get("coaches", {items:[]}), seasonHistory: store.get("seasonHistory", []), players: P, matches: M, trainings: T, contacts: C, pres: store.get("pres", {}), attendance: store.get("attendance", {}), conv: store.get("conv", {}), docs: store.get("docs", {}), evaluations: store.get("evaluations", {}), matchDetails: store.get("matchDetails", {}), trainingPlans: store.get("trainingPlans", {}), trainingLoad: store.get("trainingLoad", {}), trainingLoadHistory: store.get("trainingLoadHistory", []), trainingSessions: store.get("trainingSessions", []), transportPlans: store.get("transportPlans", {}), transportVehicles: store.get("transportVehicles", []), playerJourney: store.get("playerJourney", {}), playerInjuries: store.get("playerInjuries", {}), playerGoals: store.get("playerGoals", {}), injuries: store.get("injuries", []), payments: store.get("payments", []), events: store.get("events", []), announcements: store.get("announcements", []), journal: store.get("journal", []), pendingSync: store.get("pendingSync", []), lastSync: store.get("lastSync", ""), convCat: store.get("convCat", "U6"), convTeam: store.get("convTeam", "Toutes les équipes"), presCat: store.get("presCat", "U6"), presTeam: store.get("presTeam", "Toutes les équipes"), docCat: store.get("docCat", "U6") }, null, 1), "application/json", 0));
       $("imp").addEventListener("change", async e => {
         const file = e.target.files[0]; if (!file) return;
@@ -873,7 +875,7 @@ ${sec("Derniers résultats", "matchs.html", last.length ? tbl(["Date", "Cat.", "
     const allowedFiles = role === "entraineur"
       ? ["index.html","categories.html","fiche-joueur.html","progression.html","matchs.html","presences.html","convocations.html","calendrier.html","blessures.html","transport.html","terrains.html","mon-compte.html"]
       : role === "secretariat"
-        ? ["documents.html","contacts.html","export.html","cotisations.html","journal.html","evenements.html","annonces.html","mon-compte.html"]
+        ? ["documents.html","contacts.html","export.html","cotisations.html","evenements.html","annonces.html","mon-compte.html"]
         : role === "admin" ? null : [];
     document.querySelectorAll("#menu .nav-card").forEach(a => {
       if (allowedFiles) a.hidden = !allowedFiles.includes(a.getAttribute("href"));
