@@ -38,6 +38,7 @@
         </select>
       </label>
       <label class="field">Catégorie (pour entraîneur)<input name="categorie" placeholder="U10, U12..."></label>
+      <label class="field">Équipe (pour entraîneur, facultatif)<select name="team"><option value="">Toutes les équipes de la catégorie</option><option>Équipe 1</option><option>Équipe 2</option><option>Équipe 3</option><option>Équipe 4</option><option>Équipe 5</option><option>Équipe 6</option></select></label>
       <div class="acts">
         <button type="submit" class="btn">Créer le compte</button>
         <button type="button" class="btn alt" onclick="hideCreateForm()">Annuler</button>
@@ -84,6 +85,7 @@ function createAccount(e) {
     telephone: data.telephone,
     role: data.role,
     categorie: data.categorie || '',
+    team: data.role === 'entraineur' ? (data.team || '') : '',
     login,
     code,
     createdAt: new Date().toISOString()
@@ -126,7 +128,7 @@ function renderAccounts() {
   container.innerHTML = '<p class="note">Les codes temporaires sont affichés une seule fois à la création et ne sont plus révélés dans cette liste.</p><table><thead><tr><th>Nom</th><th>Rôle</th><th>Identifiant</th><th>Code</th><th>Téléphone</th></tr></thead><tbody>' +
     list.map(a => `<tr>
       <td>${escapeHtml(a.prenom)} ${escapeHtml(a.nom)}</td>
-      <td>${escapeHtml(a.role)}${a.categorie ? ' (' + escapeHtml(a.categorie) + ')' : ''}</td>
+      <td>${escapeHtml(a.role)}${a.categorie ? ' (' + escapeHtml(a.categorie) + ')' : ''}${a.team ? ' · ' + escapeHtml(a.team) : ''}</td>
       <td><code>${escapeHtml(a.login)}</code></td>
       <td><code>••••••</code></td>
       <td>${escapeHtml(a.telephone)}</td>
