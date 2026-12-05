@@ -159,7 +159,7 @@
   }
   // Les modules autonomes conservent leur propre interface et leurs formulaires.
   // Le moteur commun ne doit pas remplacer leur <body> par son tableau de bord.
-  const standaloneFiles = ["blessures.html", "calendrier.html", "cotisations.html", "journal.html", "statistiques.html", "evenements.html", "annonces.html"];
+  const standaloneFiles = ["blessures.html", "calendrier.html", "cotisations.html", "journal.html", "statistiques.html", "evenements.html", "annonces.html", "mon-compte.html"];
   if (standaloneFiles.includes(currentFile)) {
     const clubName = store.get("club", DEF_CLUB);
     document.title = ((NAV.find(n => n[0] === currentFile) || [0, "Foot Manager"])[1]) + " – " + clubName;
