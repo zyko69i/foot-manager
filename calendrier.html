@@ -74,7 +74,7 @@ document.addEventListener('DOMContentLoaded', () => {
     sessions.filter(session=>session.date===dateStr).forEach(session=>addEvent(dayDiv,'Séance préparée '+(session.cat||'')+' · '+(session.team||'')+' · '+(session.time||''),'training-event'));
     events.filter(event=>event.date===dateStr).forEach(event=>{
       const ids=Array.isArray(event.participantIds)?event.participantIds:[];
-      const names=ids.map(id=>players.find(player=>String(player.id)===String(id))).filter(Boolean).map(player=>player.name);
+      const names=ids.map(id=>visiblePlayers.find(player=>String(player.id)===String(id))).filter(Boolean).map(player=>player.name);
       addEvent(dayDiv,(event.type||'Événement')+' · '+(event.name||'')+(names.length?' · '+names.length+' joueur(s)':''),'club-event');
     });
     container.appendChild(dayDiv);
