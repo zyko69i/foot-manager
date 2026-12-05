@@ -54,7 +54,11 @@ function showCreateForm() { document.getElementById('create-form').style.display
 function hideCreateForm() { document.getElementById('create-form').style.display = 'none'; }
 
 function getAccounts() {
-  return JSON.parse(localStorage.getItem('accounts') || '[]');
+  try { const value = JSON.parse(localStorage.getItem('accounts') || '[]'); return Array.isArray(value) ? value : []; }
+  catch (_) { return []; }
+}
+function escapeHtml(value) {
+  return String(value == null ? '' : value).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 }
 function saveAccounts(list) {
   localStorage.setItem('accounts', JSON.stringify(list));
@@ -67,6 +71,10 @@ function createAccount(e) {
   const data = Object.fromEntries(new FormData(form));
   const login = (data.prenom + '.' + data.nom).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/\s+/g, '');
   const code = Math.random().toString(36).slice(2, 8).toUpperCase();
+  if (data.role === 'entraineur' && !/^U(?:[6-9]|1[0-8])$/.test(data.categorie || '')) {
+    alert('Sélectionne une catégorie valide (U6 à U18) pour cet entraîneur.');
+    return;
+  }
 
   const account = {
     id: Date.now().toString(),
@@ -115,13 +123,13 @@ function renderAccounts() {
     container.innerHTML = '<div class="empty"><div class="icon">👤</div><p>Aucun compte créé</p></div>';
     return;
   }
-  container.innerHTML = '<table><thead><tr><th>Nom</th><th>Rôle</th><th>Identifiant</th><th>Code</th><th>Téléphone</th></tr></thead><tbody>' +
+  container.innerHTML = '<p class="note">Les codes temporaires sont affichés une seule fois à la création et ne sont plus révélés dans cette liste.</p><table><thead><tr><th>Nom</th><th>Rôle</th><th>Identifiant</th><th>Code</th><th>Téléphone</th></tr></thead><tbody>' +
     list.map(a => `<tr>
-      <td>${a.prenom} ${a.nom}</td>
-      <td>${a.role}${a.categorie ? ' (' + a.categorie + ')' : ''}</td>
-      <td><code>${a.login}</code></td>
-      <td><code>${a.code}</code></td>
-      <td>${a.telephone}</td>
+      <td>${escapeHtml(a.prenom)} ${escapeHtml(a.nom)}</td>
+      <td>${escapeHtml(a.role)}${a.categorie ? ' (' + escapeHtml(a.categorie) + ')' : ''}</td>
+      <td><code>${escapeHtml(a.login)}</code></td>
+      <td><code>••••••</code></td>
+      <td>${escapeHtml(a.telephone)}</td>
     </tr>`).join('') +
     '</tbody></table>';
 }
