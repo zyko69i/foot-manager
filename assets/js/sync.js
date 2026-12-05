@@ -27,24 +27,8 @@
     updateSyncBadge();
   }
 
-  function updateSyncBadge() {
-    const count = getPending().length;
-    let badge = document.getElementById("sync-badge");
-    if (!badge) {
-      badge = document.createElement("div");
-      badge.id = "sync-badge";
-      badge.style.cssText = "position:fixed;bottom:20px;right:20px;background:#16834a;color:#fff;padding:8px 14px;border-radius:20px;font-size:13px;font-weight:600;z-index:999;cursor:pointer;box-shadow:0 4px 12px rgba(0,0,0,.15);";
-      document.body.appendChild(badge);
-      badge.addEventListener("click", () => {
-        const total = getPending().length;
-        alert(total
-          ? total + " action(s) sont conservées dans le journal local. Exporte régulièrement une sauvegarde JSON."
-          : "Les données sont enregistrées sur cet appareil. Pense à créer une sauvegarde JSON.");
-      });
-    }
-    badge.textContent = count ? "🗂 " + count + " action(s) journalisée(s)" : "💾 Sauvegarde locale active";
-    badge.style.background = count ? "#a96908" : "#16834a";
-  }
+  // Le journal reste actif, mais aucun badge flottant n'est affiché sur les pages.
+  function updateSyncBadge() { return; }
 
   function logAndSync(action, details) {
     const user = (window.FootManagerAuth && FootManagerAuth.getCurrentUser()) || { role: "unknown" };
