@@ -36,11 +36,17 @@
   var visibleCampaigns = function () {
     var all = campaigns(), auth = root.FootManagerAuth, user = auth && auth.getCurrentUser();
     if (!user || user.role !== "entraineur" || !auth) return all;
-    var matches = read("matches", []), visible = Object.create(null), result = {};
+    var matches = read("matches", []), players = read("players", []), visible = Object.create(null), playerIds = Object.create(null), result = {};
     auth.filterMatches(Array.isArray(matches) ? matches : []).forEach(function (match) { visible[String(match.id)] = true; });
+    auth.filterPlayers(Array.isArray(players) ? players : []).forEach(function (player) { playerIds[String(player.id)] = true; });
     Object.keys(all).forEach(function (key) {
       var campaign = all[key] || {}, matchId = String(campaign.matchId || key);
-      if (visible[matchId]) result[key] = campaign;
+      if (!visible[matchId]) return;
+      var copy = Object.assign({}, campaign);
+      copy.playerIds = (Array.isArray(campaign.playerIds) ? campaign.playerIds : []).filter(function (id) { return playerIds[String(id)]; });
+      var responses = campaign.responses && typeof campaign.responses === "object" ? campaign.responses : {};
+      copy.responses = Object.keys(responses).reduce(function (out, id) { if (playerIds[id]) out[id] = responses[id]; return out; }, {});
+      result[key] = copy;
     });
     return result;
   };
