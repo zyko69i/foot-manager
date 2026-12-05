@@ -9,6 +9,12 @@ function minutes(value){var m=String(value||"").match(/^(\d{2}):(\d{2})$/);retur
 function esc(value){return String(value==null?"":value).replace(/[&<>"']/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];});}
 function report(){
 var slots=arr("trainings"),sessions=arr("trainingSessions"),players=arr("players"),attendance=read("attendance",{}),coachData=read("coaches",{}),coaches=Array.isArray(coachData)?coachData:(Array.isArray(coachData.items)?coachData.items:[]),alerts=[],byCategory={};
+var auth=root.FootManagerAuth,user=auth&&auth.getCurrentUser();
+if(user&&user.role==="entraineur"&&auth){
+slots=slots.filter(function(item){return auth.canAccessAssignment(item.cat,item.team);});
+sessions=sessions.filter(function(item){return auth.canAccessAssignment(item.cat,item.team);});
+players=auth.filterPlayers(players);
+}
 var now=new Date();now.setHours(0,0,0,0);
 var planned=0,completed=0,totalMinutes=0,qualityMinutes=0,attendanceRecorded=0,coachConflicts=0,duplicateKeys={};
 function alert(level,message){alerts.push({level:level,message:message});}
