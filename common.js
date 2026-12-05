@@ -112,6 +112,14 @@
   }
   const visiblePlayers = () => P;
 
+  // Helpers d'accès cohérents avec le schéma de la base de données
+  const getPlayers = () => visiblePlayers();
+  const getPlayerById = (id) => getPlayers().find(p => String(p.id) === String(id)) || null;
+  const getNested = (key, id) => {
+    const all = store.get(key, {});
+    return all && typeof all === "object" ? (all[id] || all[String(id)] || []) : [];
+  };
+
   const journeyDb = () => store.get("playerJourney", {});
   function recordJourneyEvent(playerId, event) {
     const all = journeyDb(), entries = Array.isArray(all[playerId]) ? all[playerId] : [];
@@ -330,7 +338,7 @@ ${sec("Derniers résultats", "matchs.html", last.length ? tbl(["Date", "Cat.", "
     "fiche-joueur"() {
       main.className = "player-profile";
       const params = new URLSearchParams(location.search), id = params.get("id");
-      const player = id === null ? null : visiblePlayers().find(x => String(x.id) === String(id));
+      const player = id === null ? null : getPlayerById(id);
       const allProfiles = visiblePlayers().slice().sort((a,b)=>CATS.indexOf(a.cat)-CATS.indexOf(b.cat)||String(a.name||"").localeCompare(String(b.name||"")));
       const listPage = () => {
         main.innerHTML = '<h1>Fiches joueurs</h1>'+guide("Un dossier unique par joueur","Toutes les informations sont réunies ici : identité, contacts, administratif, sportif, documents et historique. Les autres modules alimentent cette fiche sans ressaisie.","Sélectionne un joueur pour ouvrir son dossier complet.")+'<div class="bar"><input id="profile-search" type="search" placeholder="Rechercher un joueur"><select id="profile-cat">'+opts(["Toutes",...(Array.isArray(scopeCategories)?scopeCategories:CATS)],Array.isArray(scopeCategories)?(scopeCategories[0]||"Toutes"):"Toutes")+'</select></div><p id="profile-count" class="note"></p><div id="profile-list" class="profile-directory"></div>';
