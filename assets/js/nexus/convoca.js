@@ -33,6 +33,17 @@
     return value && typeof value === "object" && !Array.isArray(value) ? value : {};
   };
   var saveCampaigns = function (value) { return write(KEY, value); };
+  var visibleCampaigns = function () {
+    var all = campaigns(), auth = root.FootManagerAuth, user = auth && auth.getCurrentUser();
+    if (!user || user.role !== "entraineur" || !auth) return all;
+    var matches = read("matches", []), visible = Object.create(null), result = {};
+    auth.filterMatches(Array.isArray(matches) ? matches : []).forEach(function (match) { visible[String(match.id)] = true; });
+    Object.keys(all).forEach(function (key) {
+      var campaign = all[key] || {}, matchId = String(campaign.matchId || key);
+      if (visible[matchId]) result[key] = campaign;
+    });
+    return result;
+  };
   var copyText = async function (value) {
     try {
       await navigator.clipboard.writeText(value);
@@ -53,9 +64,9 @@
 
   root.FootManagerConvoca = Object.freeze({
     version: "1.0.0",
-    getCampaigns: campaigns,
+    getCampaigns: visibleCampaigns,
     getStatus: function () {
-      var all = campaigns(), counts = { "En attente": 0, "Présent": 0, "Absent": 0, "À confirmer": 0 }, selected = 0;
+      var all = visibleCampaigns(), counts = { "En attente": 0, "Présent": 0, "Absent": 0, "À confirmer": 0 }, selected = 0;
       Object.keys(all).forEach(function (key) {
         var campaign = all[key] || {};
         (Array.isArray(campaign.playerIds) ? campaign.playerIds : []).forEach(function (id) {
@@ -218,7 +229,10 @@
       all[currentKey].matchId = currentKey;
       all[currentKey].category = cat.value;
       all[currentKey].team = team.value;
-      all[currentKey].playerIds = selectedPlayers.slice(0, MAX);
+      var visibleIds = Object.create(null);
+      filteredPlayers().forEach(function (player) { visibleIds[String(player.id)] = true; });
+      var preservedIds = (Array.isArray(all[currentKey].playerIds) ? all[currentKey].playerIds : []).map(String).filter(function (id) { return !visibleIds[id]; });
+      all[currentKey].playerIds = preservedIds.concat(selectedPlayers.map(String));
       all[currentKey].responses = all[currentKey].responses || {};
       all[currentKey].updatedAt = new Date().toISOString();
       if (!saveCampaigns(all)) return false;
