@@ -25,20 +25,29 @@
     });
   };
 
+  function canReadMatch(matchId) {
+    var auth = root.FootManagerAuth, user = auth && auth.getCurrentUser();
+    if (!user) return false;
+    if (user.role === "admin" || user.role === "secretariat") return true;
+    var matches = read("matches", []);
+    var match = Array.isArray(matches) ? matches.find(function (item) { return String(item.id) === String(matchId); }) : null;
+    return !!(match && auth.canAccessAssignment(match.cat, match.team));
+  }
   root.FootManagerTransport = Object.freeze({
-    version: "1.1.0",
+    version: "1.2.0",
     getPlan: function (matchId) {
+      if (!canReadMatch(matchId)) return null;
       var plans = read(PLAN_KEY, {});
       var value = plans && plans[String(matchId)];
       return value ? JSON.parse(JSON.stringify(value)) : null;
     },
     listPlans: function () {
       var plans = read(PLAN_KEY, {});
-      return Object.keys(plans || {}).map(function (key) { return JSON.parse(JSON.stringify(plans[key])); });
+      return Object.keys(plans || {}).filter(canReadMatch).map(function (key) { return JSON.parse(JSON.stringify(plans[key])); });
     },
     getStatus: function () {
       var plans = read(PLAN_KEY, {});
-      return { available: true, mode: "local-read-only", savedPlans: Object.keys(plans || {}).length };
+      return { available: true, mode: "local-read-only", savedPlans: Object.keys(plans || {}).filter(canReadMatch).length };
     }
   });
 
@@ -61,10 +70,18 @@
     if (!campaigns || typeof campaigns !== "object" || Array.isArray(campaigns)) campaigns = {};
     if (!plans || typeof plans !== "object" || Array.isArray(plans)) plans = {};
 
-    var allowedCategories = auth && typeof auth.getAllowedCategories === "function" ? auth.getAllowedCategories() : null;
-    if (Array.isArray(allowedCategories)) {
-      matches = matches.filter(function (m) { return m && allowedCategories.includes(m.cat); });
-      players = players.filter(function (p) { return p && allowedCategories.includes(p.cat); });
+    var currentUser = auth && auth.getCurrentUser();
+    if (currentUser && currentUser.role === "entraineur" && auth) {
+      matches = auth.filterMatches(matches);
+      players = auth.filterPlayers(players);
+      var visibleMatchIds = Object.create(null), visibleCampaigns = {};
+      matches.forEach(function (match) { visibleMatchIds[String(match.id)] = true; });
+      Object.keys(campaigns).forEach(function (key) {
+        var campaign = campaigns[key] || {}, matchId = String(campaign.matchId || key);
+        if (visibleMatchIds[matchId]) visibleCampaigns[key] = campaign;
+      });
+      campaigns = visibleCampaigns;
+      Object.keys(plans).forEach(function (key) { if (!visibleMatchIds[String(key)]) delete plans[key]; });
     }
 
     var matchList = matches.filter(function (m) {
