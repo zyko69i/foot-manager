@@ -30,7 +30,7 @@ function collect(){
     if(["minutes","goals","assists","yellow","red","rating"].some(function(k){return row[k]!=null&&row[k]!==""&&(!Number.isFinite(Number(row[k]))||Number(row[k])<0);}))issue(issues,"error","negative-or-invalid-stat",label+" : statistique négative ou invalide pour le joueur ID "+pid+".");
     if(row.minutes!=null&&Number(row.minutes)>150)issue(issues,"error","minutes-over-limit",label+" : minutes supérieures à 150 pour le joueur ID "+pid+".");
     if(row.rating!=null&&Number(row.rating)>10)issue(issues,"error","rating-over-limit",label+" : note supérieure à 10 pour le joueur ID "+pid+".");
-    if(row.red!=null&&Number(row.red)>1)issue(issues,"error","red-card-over-limit",label+" : plus d'un carton rouge pour le joueur ID "+pid+".");
+    if(row.red!=null&&Number(row.red)>1)issue(issues,"error","red-card-over-limit",label+" : plus d'un carton rouge pour le joueur ID "+pid+".");["goals","assists","yellow"].forEach(function(k){if(row[k]!=null&&Number(row[k])>20)issue(issues,"error","stat-over-limit",label+" : valeur supérieure à 20 pour "+k+" (joueur ID "+pid+").");});
     if(row.role&&!["Titulaire","Remplaçant","Non convoqué"].includes(row.role))issue(issues,"error","invalid-player-role",label+" : rôle joueur invalide pour l'ID "+pid+".");
    });
    if(sheet.captain!=null&&!rows.some(function(row){return String(row.playerId)===String(sheet.captain);}))issue(issues,"warning","captain-not-on-sheet",label+" : le capitaine n'apparaît pas sur la feuille.");
