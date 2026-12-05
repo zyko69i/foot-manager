@@ -8,7 +8,7 @@ function validDate(value){return /^\d{4}-\d{2}-\d{2}$/.test(String(value||""))&&
 function minutes(value){var m=String(value||"").match(/^(\d{2}):(\d{2})$/);return m?Number(m[1])*60+Number(m[2]):null;}
 function esc(value){return String(value==null?"":value).replace(/[&<>"']/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];});}
 function report(){
-var slots=arr("trainings"),sessions=arr("trainingSessions"),players=arr("players"),attendance=read("attendance",{}),alerts=[],byCategory={};
+var slots=arr("trainings"),sessions=arr("trainingSessions"),players=arr("players"),attendance=read("attendance",{}),coachData=read("coaches",{}),coaches=Array.isArray(coachData)?coachData:(Array.isArray(coachData.items)?coachData.items:[]),alerts=[],byCategory={};
 var now=new Date();now.setHours(0,0,0,0);
 var planned=0,completed=0,totalMinutes=0,qualityMinutes=0,attendanceRecorded=0,coachConflicts=0,duplicateKeys={};
 function alert(level,message){alerts.push({level:level,message:message});}
@@ -20,7 +20,7 @@ if(!validDate(s.date)){alert("error",label+" : date absente ou invalide.");}
 else if(new Date(s.date+"T00:00:00")>now)planned++;else completed++;
 if(!s.objective||!String(s.objective).trim())alert("warning",label+" : objectif non renseigné.");
 if(!Number.isFinite(Number(s.duration))||Number(s.duration)<=0)alert("error",label+" : durée absente ou invalide.");
-if(!CATS.includes(s.cat))alert("error",label+" : catégorie inconnue.");
+if(!CATS.includes(s.cat))alert("error",label+" : catégorie inconnue.");\nif(s.coachId){var assignedCoach=coaches.find(function(c){return String(c.id)===String(s.coachId);});if(!assignedCoach)alert("error",label+" : la fiche entraîneur liée ("+s.coachId+") est introuvable.");else if(!Array.isArray(assignedCoach.categories)||assignedCoach.categories.indexOf(s.cat)<0)alert("error",label+" : l’entraîneur "+(assignedCoach.name||s.coachId)+" n’est pas affecté à "+s.cat+".");}else if(String(s.coach||"").trim())alert("warning",label+" : entraîneur enregistré par nom uniquement ; rattache-le à une fiche entraîneur.");
 var sum=QUALITY.reduce(function(total,key){var n=Number((s.qualities||{})[key]);return total+(Number.isFinite(n)&&n>0?n:0);},0);
 qualityMinutes+=sum;totalMinutes+=Number(s.duration)>0?Number(s.duration):0;
 if(sum>Number(s.duration||0))alert("error",label+" : "+sum+" min ventilées pour "+Number(s.duration||0)+" min de séance.");
@@ -38,7 +38,7 @@ else alert("warning",label+" : appel non retrouvé via la clé de présence enre
 });
 Object.keys(duplicateKeys).forEach(function(id){if(duplicateKeys[id]>1)alert("error","Identifiant de séance dupliqué : "+id+".");});
 for(var i=0;i<sessions.length;i++)for(var j=i+1;j<sessions.length;j++){
-var a=sessions[i],b=sessions[j];if(!validDate(a.date)||a.date!==b.date||!a.coach||!b.coach||String(a.coach).trim().toLowerCase()!==String(b.coach).trim().toLowerCase())continue;
+var a=sessions[i],b=sessions[j];if(!validDate(a.date)||a.date!==b.date)continue;var sameCoach=a.coachId&&b.coachId?String(a.coachId)===String(b.coachId):(!a.coachId&&!b.coachId&&a.coach&&b.coach&&String(a.coach).trim().toLowerCase()===String(b.coach).trim().toLowerCase());if(!sameCoach)continue;
 var as=minutes(a.time),bs=minutes(b.time);if(as===null||bs===null)continue;
 var ae=as+Number(a.duration||0),be=bs+Number(b.duration||0);
 if(as<be&&bs<ae){coachConflicts++;alert("error","Conflit d’horaire pour "+a.coach+" le "+a.date+" : "+(a.cat||"")+" et "+(b.cat||"")+" se chevauchent.");}
