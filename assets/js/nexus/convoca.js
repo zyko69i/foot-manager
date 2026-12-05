@@ -150,7 +150,7 @@
         var oldKey = team.value === "Toutes les équipes" ? cat.value : cat.value + "|" + team.value;
         selectedPlayers = Array.isArray(legacy[oldKey]) ? legacy[oldKey].map(String) : [];
       }
-      selectedPlayers = selectedPlayers.slice(0, MAX);
+      selectedPlayers = selectedPlayers.filter(function (id) { return filteredPlayers().some(function (p) { return String(p.id) === String(id); }); }).slice(0, MAX);
     }
     function statusFor(playerId) {
       var response = currentCampaign && currentCampaign.responses ? currentCampaign.responses[String(playerId)] : null;
