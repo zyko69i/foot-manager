@@ -96,6 +96,7 @@ function createAccount(e) {
   saveAccounts(list);
 
   if (firstAccount && window.FootManagerAuth) {
+    alert('Compte Administrateur créé.\nIdentifiant : ' + login + '\nCode temporaire : ' + code + '\n\nConserve ces informations pour tes prochaines connexions.');
     FootManagerAuth.setCurrentUser({ role: 'admin', name: data.prenom + ' ' + data.nom, login, categories: [], categorie: '' });
     location.href = 'index.html';
     return;
