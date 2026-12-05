@@ -61,6 +61,12 @@
     if (!campaigns || typeof campaigns !== "object" || Array.isArray(campaigns)) campaigns = {};
     if (!plans || typeof plans !== "object" || Array.isArray(plans)) plans = {};
 
+    var allowedCategories = auth && typeof auth.getAllowedCategories === "function" ? auth.getAllowedCategories() : null;
+    if (Array.isArray(allowedCategories)) {
+      matches = matches.filter(function (m) { return m && allowedCategories.includes(m.cat); });
+      players = players.filter(function (p) { return p && allowedCategories.includes(p.cat); });
+    }
+
     var matchList = matches.filter(function (m) {
       return m && m.date && m.sf == null && m.sa == null;
     }).sort(function (a, b) {
@@ -109,7 +115,8 @@
       if (!campaign) return result;
       var ids = Array.isArray(campaign.playerIds) ? campaign.playerIds : [];
       ids.forEach(function (id) {
-        var player = players.find(function (p) { return String(p.id) === String(id); });
+        var match = matchById(current);
+        var player = players.find(function (p) { return String(p.id) === String(id) && (!match || p.cat === match.cat); });
         if (!player) { result.unlisted.push(String(id)); return; }
         var response = campaign.responses && campaign.responses[String(id)];
         var status = response && response.status || "En attente";
@@ -203,7 +210,9 @@
         allocationTable("Retour", returning) +
         "<p class='tr-muted'>Répartition proposée automatiquement selon l'ordre de la liste. Le responsable doit vérifier et valider les affectations avant le départ. Aucun enfant n'est affecté définitivement par le bot.</p>";
 
-      var history = Object.keys(plans).map(function (key) { return plans[key]; });
+      var history = Object.keys(plans).map(function (key) { return plans[key]; }).filter(function (plan) {
+        return matches.some(function (m) { return String(m.id) === String(plan && plan.matchId); });
+      });
       $("tr-history").innerHTML = history.length
         ? "<table class='tr-table'><thead><tr><th>Match</th><th>Conducteurs</th><th>Enregistré le</th></tr></thead><tbody>" +
           history.map(function (plan) {
