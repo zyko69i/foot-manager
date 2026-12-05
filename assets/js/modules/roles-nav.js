@@ -1,5 +1,14 @@
 // Filtre le menu de navigation selon le rôle de l'utilisateur
 (function() {
+  window.filterByRole = function(items, field) {
+    if (!Array.isArray(items)) return [];
+    if (!window.FootManagerAuth) return items;
+    const allowed = FootManagerAuth.getAllowedCategories();
+    if (allowed === null) return items;
+    const key = field || "cat";
+    return items.filter(item => item && allowed.includes(item[key]));
+  };
+
   function filterNav() {
     if (!window.FootManagerAuth) return;
     const user = FootManagerAuth.getCurrentUser();
