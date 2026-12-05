@@ -12,7 +12,11 @@ on:
       - ".github/workflows/frontend-syntax.yml"
   pull_request:
     paths:
+      - "*.js"
       - "**/*.js"
+      - "*.html"
+      - "**/*.html"
+      - "scripts/*.mjs"
       - ".github/workflows/frontend-syntax.yml"
 
 permissions:
