@@ -110,6 +110,8 @@
     T = cloneRows(rawT).filter(item => canAccessAssignment(item && item.cat, item && item.team));
     C = cloneRows(rawC).filter(item => canAccessAssignment(item && item.cat, item && item.team));
   }
+  const visiblePlayers = () => P;
+
   const journeyDb = () => store.get("playerJourney", {});
   function recordJourneyEvent(playerId, event) {
     const all = journeyDb(), entries = Array.isArray(all[playerId]) ? all[playerId] : [];
