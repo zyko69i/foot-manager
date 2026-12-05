@@ -9,10 +9,18 @@ function collect(){
  var auth=root.FootManagerAuth,user=auth&&auth.getCurrentUser();
  if(user&&user.role==="entraineur"&&auth){
   matches=auth.filterMatches(matches);players=auth.filterPlayers(players);
-  var visibleMatchIds=Object.create(null),scopedDetails={},scopedCampaigns={},scopedLinks={};
+  var visibleMatchIds=Object.create(null),visiblePlayerIds=Object.create(null),scopedDetails={},scopedCampaigns={},scopedLinks={};
   matches.forEach(function(m){visibleMatchIds[String(m.id)]=true;});
+  players.forEach(function(p){visiblePlayerIds[String(p.id)]=true;});
   Object.keys(details||{}).forEach(function(id){if(visibleMatchIds[String(id)])scopedDetails[id]=details[id];});
-  Object.keys(campaigns||{}).forEach(function(id){if(visibleMatchIds[String(id)])scopedCampaigns[id]=campaigns[id];});
+  Object.keys(campaigns||{}).forEach(function(id){
+   if(!visibleMatchIds[String(id)])return;
+   var campaign=campaigns[id]||{},copy=Object.assign({},campaign);
+   copy.playerIds=arr(campaign.playerIds).filter(function(pid){return !!visiblePlayerIds[String(pid)];});
+   var responses=campaign.responses&&typeof campaign.responses==="object"?campaign.responses:{};
+   copy.responses=Object.keys(responses).reduce(function(out,pid){if(visiblePlayerIds[pid])out[pid]=responses[pid];return out;},{});
+   scopedCampaigns[id]=copy;
+  });
   Object.keys(attendanceLinks||{}).forEach(function(key){if(visibleMatchIds[String(attendanceLinks[key])])scopedLinks[key]=attendanceLinks[key];});
   details=scopedDetails;campaigns=scopedCampaigns;attendanceLinks=scopedLinks;
   var scopedAttendance={};
