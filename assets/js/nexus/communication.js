@@ -11,9 +11,18 @@
     var auth=root.FootManagerAuth,user=auth&&auth.getCurrentUser();
     if(user&&user.role==="entraineur"&&auth){
       players=auth.filterPlayers(players);matches=auth.filterMatches(matches);
-      var visible=Object.create(null),filtered={};
+      var visible=Object.create(null),playerIds=Object.create(null),filtered={};
       matches.forEach(function(match){visible[String(match.id)]=true;});
-      Object.keys(campaigns).forEach(function(key){var campaign=obj(campaigns[key]),id=String(campaign.matchId||key);if(visible[id])filtered[key]=campaign;});
+      players.forEach(function(player){playerIds[String(player.id)]=true;});
+      Object.keys(campaigns).forEach(function(key){
+        var campaign=obj(campaigns[key]),id=String(campaign.matchId||key);
+        if(!visible[id])return;
+        var copy=Object.assign({},campaign);
+        copy.playerIds=arr(campaign.playerIds).filter(function(playerId){return !!playerIds[String(playerId)];});
+        var responses=obj(campaign.responses);
+        copy.responses=Object.keys(responses).reduce(function(out,playerId){if(playerIds[playerId])out[playerId]=responses[playerId];return out;},{});
+        filtered[key]=copy;
+      });
       campaigns=filtered;
     }
     return {players:players,matches:matches,campaigns:campaigns};
