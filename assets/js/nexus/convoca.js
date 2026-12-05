@@ -244,7 +244,7 @@
       all[currentKey].responses = all[currentKey].responses || {};
       all[currentKey].updatedAt = new Date().toISOString();
       if (!saveCampaigns(all)) return false;
-      legacy[oldKey] = selectedPlayers.map(Number);
+      legacy[oldKey] = selectedPlayers.map(String);
       write("conv", legacy);
       currentCampaign = all[currentKey];
       return true;
