@@ -3,7 +3,7 @@
   const ROLES = {
     admin: { name: 'Administrateur', canSeeAll: true },
     secretariat: { name: 'Secrétariat', pages: ['documents', 'contacts', 'export', 'cotisations', 'evenements', 'annonces', 'mon-compte'] },
-    entraineur: { name: 'Entraîneur', filterByCategory: true, pages: ['index', 'categories', 'fiche-joueur', 'progression', 'presences', 'terrains', 'matchs', 'transport', 'calendrier', 'blessures', 'mon-compte'] }
+    entraineur: { name: 'Entraîneur', filterByCategory: true, pages: ['index', 'categories', 'fiche-joueur', 'progression', 'presences', 'terrains', 'matchs', 'convocations', 'transport', 'calendrier', 'blessures', 'mon-compte'] }
   };
 
   function getCurrentUser() {
@@ -19,7 +19,8 @@
 
   function canAccess(page) {
     const user = getCurrentUser();
-    if (!user || user.role === 'admin') return true;
+    if (!user) return false;
+    if (user.role === 'admin') return true;
     const role = ROLES[user.role];
     if (!role) return false;
     if (role.pages) return role.pages.includes(page);
@@ -28,10 +29,13 @@
 
   function getAllowedCategories() {
     const user = getCurrentUser();
-    if (!user || user.role === 'admin') return null;
-    if (user.role === 'entraineur' && user.categories) return user.categories;
-    if (user.role === 'entraineur' && user.categorie) return [user.categorie];
-    return null;
+    if (!user) return [];
+    if (user.role === 'admin') return null;
+    if (user.role !== 'entraineur') return [];
+    const valid = value => typeof value === 'string' && /^U(?:[6-9]|1[0-8])$/.test(value);
+    const categories = Array.isArray(user.categories) ? user.categories.filter(valid) : [];
+    if (categories.length) return Array.from(new Set(categories));
+    return valid(user.categorie) ? [user.categorie] : [];
   }
 
   function login(login, code) {
