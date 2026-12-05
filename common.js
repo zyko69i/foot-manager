@@ -124,7 +124,7 @@
     d.addEventListener("close", () => d.remove());
     d.showModal();
   }
-  const PF = [{ n: "name", l: "Nom", t: "text", r: 1, w: 1 }, { n: "cat", l: "Catégorie", t: "select", o: CATS }, { n: "team", l: "Équipe / sous-groupe", t: "select", o: TEAM_NAMES }, { n: "status", l: "Statut", t: "select", o: STAT }, { n: "pos", l: "Poste", t: "select", o: POS }, { n: "num", l: "N° de maillot", t: "number", mn: 1, x: 99, r: 1 }, { n: "g", l: "Buts", t: "number" }, { n: "a", l: "Passes décisives", t: "number" }, { n: "y", l: "Cartons jaunes", t: "number", x: 99 }, { n: "r", l: "Cartons rouges", t: "number", x: 99 }, { n: "m", l: "Minutes jouées", t: "number", x: 9999 }];
+  const PF = [{ n: "name", l: "Nom", t: "text", r: 1, w: 1 }, { n: "cat", l: "Catégorie", t: "select", o: CATS }, { n: "team", l: "Équipe / sous-groupe", t: "select", o: TEAM_NAMES }, { n: "status", l: "Statut", t: "select", o: STAT }, { n: "pos", l: "Poste", t: "select", o: POS }, { n: "num", l: "N° de maillot", t: "number", mn: 1, x: 99, r: 1 }, { n: "g", l: "Buts", t: "number" }, { n: "a", l: "Passes décisives", t: "number" }, { n: "y", l: "Cartons jaunes", t: "number", x: 99 }, { n: "r", l: "Cartons rouges", t: "number", x: 99 }, { n: "m", l: "Minutes jouées", t: "number", x: 9999 }].map(field => field.n === "cat" && Array.isArray(scopeCategories) ? {...field,o:scopeCategories} : field.n === "team" && scopeTeams.length ? {...field,o:scopeTeams} : field);
   const pl = o => ({ name: sp(o.name), cat: o.cat, team: TEAM_NAMES.includes(o.team)?o.team:"Équipe 1", status: o.status, pos: o.pos, num: int(o.num, 99), g: int(o.g, 999), a: int(o.a, 999), m: int(o.m, 9999), y: int(o.y, 99), r: int(o.r, 99) });
   const vP = cur => o => {
     if (!canAccessAssignment(o.cat, o.team)) return "Tu ne peux pas gérer cette catégorie ou cette équipe avec ton compte.";
@@ -285,7 +285,7 @@ ${sec("Derniers résultats", "matchs.html", last.length ? tbl(["Date", "Cat.", "
       $("ft").addEventListener("change",e=>{f.t=e.target.value;draw();});
       $("fo").addEventListener("change", e => { f.o = e.target.value; draw(); });
       $("add").addEventListener("click", () => {
-        const cat = f.c === "Toutes" ? (Array.isArray(scopeCategories) ? (scopeCategories[0] || "U6") : "U6") : f.c, team=f.t!=="Toutes"?f.t:(scopeTeams.length===1?scopeTeams[0]:firstAvailableTeam(cat)), used = new Set(P.filter(p => p.cat === cat && p.team===team).map(p => p.num)); let num = 1; while (used.has(num)) num++;
+        const cat = f.c === "Toutes" ? (Array.isArray(scopeCategories) ? (scopeCategories[0] || "U6") : "U6") : f.c, team=f.t!=="Toutes"?f.t:(scopeTeams.length?scopeTeams[0]:firstAvailableTeam(cat)), used = new Set(P.filter(p => p.cat === cat && p.team===team).map(p => p.num)); let num = 1; while (used.has(num)) num++;
         dialog("Ajouter un joueur", PF, { cat, team, status: "Actif", pos: "Non défini", num, g: 0, a: 0, m: 0, y: 0, r: 0 }, vP(null), o => { const player = { id: nextId(P), ...pl(o) }; P.push(player); recordJourneyEvent(player.id, { date: today(), category: player.cat, type: "arrival", title: "Arrivée au club", notes: "Joueur ajouté dans le suivi du club." }); saveP(); draw(); toast("Joueur ajouté."); });
       });
       $("tbl").addEventListener("click", e => {
