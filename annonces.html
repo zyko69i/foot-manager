@@ -73,7 +73,7 @@
     const teams=Array.isArray(item.teams)?item.teams:[];
     if(Array.isArray(allowed)&&categories.length&&!categories.some(c=>allowed.includes(String(c).toUpperCase())))return false;
     const userTeams=Array.isArray(user.teams)?user.teams.map(String):(user.team?[String(user.team)]:[]);
-    if(teams.length&&(!userTeams.length||!teams.some(t=>userTeams.includes(String(t)))))return false;
+    if(teams.length&&userTeams.length&&!teams.some(t=>userTeams.includes(String(t))))return false;
     return true;
   }
   function draw(){
