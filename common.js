@@ -195,7 +195,7 @@
     $("logo").textContent = clubName; $("navname").textContent = clubName;
     const user = window.FootManagerAuth && window.FootManagerAuth.getCurrentUser();
     const allowedFiles = user && user.role === "entraineur"
-      ? ["index.html","categories.html","fiche-joueur.html","progression.html","matchs.html","presences.html","convocations.html","calendrier.html","blessures.html","transport.html","terrains.html","mon-compte.html"]
+      ? ["index.html","categories.html","fiche-joueur.html","progression.html","matchs.html","presences.html","convocations.html","calendrier.html","annonces.html","blessures.html","transport.html","terrains.html","mon-compte.html"]
       : user && user.role === "secretariat"
         ? ["documents.html","contacts.html","export.html","cotisations.html","evenements.html","annonces.html","mon-compte.html"]
         : user && user.role === "admin" ? null : [];
@@ -905,7 +905,7 @@ ${sec("Derniers résultats", "matchs.html", last.length ? tbl(["Date", "Cat.", "
     const user = window.FootManagerAuth && window.FootManagerAuth.getCurrentUser();
     const role = user ? user.role : "guest";
     const allowedFiles = role === "entraineur"
-      ? ["index.html","categories.html","fiche-joueur.html","progression.html","matchs.html","presences.html","convocations.html","calendrier.html","blessures.html","transport.html","terrains.html","mon-compte.html"]
+      ? ["index.html","categories.html","fiche-joueur.html","progression.html","matchs.html","presences.html","convocations.html","calendrier.html","annonces.html","blessures.html","transport.html","terrains.html","mon-compte.html"]
       : role === "secretariat"
         ? ["documents.html","contacts.html","export.html","cotisations.html","evenements.html","annonces.html","mon-compte.html"]
         : role === "admin" ? null : ["comptes.html"];
