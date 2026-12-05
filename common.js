@@ -1,53 +1,5 @@
 (function () {
-  // Diagnostic global commun à toutes les pages : affiche les erreurs JS dans un panneau lisible.
-  if (!window.__footManagerGlobalDiagnostics) {
-    window.__footManagerGlobalDiagnostics = true;
-    function showGlobalError(kind, reason, source, line, column) {
-      try {
-        var message = reason && (reason.stack || reason.message) ? (reason.stack || reason.message) : String(reason || "Erreur inconnue");
-        var location = source ? String(source) : (reason && reason.fileName ? String(reason.fileName) : "");
-        var lineNumber = line || (reason && reason.lineNumber) || "";
-        var columnNumber = column || (reason && reason.columnNumber) || "";
-        var page = (document.body && document.body.dataset && document.body.dataset.page) || location.split("/").pop() || location || "page inconnue";
-        var safe = function (value) {
-          return String(value == null ? "" : value).replace(/[&<>"']/g, function (c) {
-            return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];
-          });
-        };
-        var panel = document.getElementById("fm-global-error-panel");
-        if (!panel) {
-          panel = document.createElement("section");
-          panel.id = "fm-global-error-panel";
-          panel.setAttribute("role", "alert");
-          panel.setAttribute("aria-live", "assertive");
-          panel.style.cssText = "box-sizing:border-box;margin:24px auto;max-width:900px;padding:24px 28px;border:2px solid #e8b8b8;border-radius:22px;background:#fff8f8;color:#713333;font:inherit;line-height:1.55;overflow-wrap:anywhere;box-shadow:0 8px 28px rgba(110,35,35,.06)";
-          var target = document.getElementById("main") || document.querySelector("main") || document.body;
-          if (target === document.body) {
-            panel.style.margin = "24px 16px";
-            target.appendChild(panel);
-          } else {
-            target.innerHTML = "";
-            target.appendChild(panel);
-          }
-        }
-        panel.innerHTML = '<h1 style="margin:0 0 14px;color:#55a9d7;font-size:clamp(25px,5vw,38px);line-height:1.2">Erreur d’affichage de la page</h1>' +
-          '<p style="margin:0 0 12px;font-size:clamp(17px,3vw,23px)">Le moteur a démarré, mais une erreur empêche cette page de fonctionner correctement.</p>' +
-          '<p style="margin:8px 0"><strong>Page :</strong> ' + safe(page) + '</p>' +
-          '<p style="margin:8px 0"><strong>Type :</strong> ' + safe(kind) + '</p>' +
-          '<pre style="margin:8px 0 14px;padding:12px;border-radius:10px;background:#fff0f0;color:#713333;white-space:pre-wrap;overflow-wrap:anywhere;font:13px/1.5 ui-monospace,monospace">' + safe(message) + (location ? '\\n' + safe(location) : "") + (lineNumber ? ':' + safe(lineNumber) : "") + (columnNumber ? ':' + safe(columnNumber) : "") + '</pre>' +
-          '<p style="margin:0">Les données enregistrées ne sont pas supprimées. Transmets une capture de ce diagnostic pour identifier et corriger le problème.</p>';
-      } catch (displayError) {
-        console.error("[Foot Manager] Impossible d’afficher le diagnostic global", displayError);
-      }
-    }
-    window.addEventListener("error", function (event) {
-      showGlobalError("Erreur JavaScript", event.error || event.message, event.filename, event.lineno, event.colno);
-    });
-    window.addEventListener("unhandledrejection", function (event) {
-      showGlobalError("Promesse rejetée", event.reason);
-    });
-  }
-  // Charge le socle NEXUS sur les pages utilisant le moteur commun.
+    // Charge le socle NEXUS sur les pages utilisant le moteur commun.
   // Le chargement est séquentiel pour garantir l'ordre registre -> passerelle.
   if (!window.__footManagerNexusLoading) {
     window.__footManagerNexusLoading = true;
