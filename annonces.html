@@ -22,6 +22,9 @@
   <div id="announcements-list"></div>
 </main>
 <script>
+function escapeHtml(value) {
+  return String(value == null ? '' : value).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+}
 function loadAnnouncements() {
   const list = JSON.parse(localStorage.getItem('announcements') || '[]');
   const container = document.getElementById('announcements-list');
@@ -32,9 +35,9 @@ function loadAnnouncements() {
   container.innerHTML = list.slice().reverse().map(a => `
     <div class="row">
       <div>
-        <strong>${a.title}</strong>
-        <p class="note">${a.message}</p>
-        <small>${a.date} · ${a.author}</small>
+        <strong>${escapeHtml(a.title)}</strong>
+        <p class="note" style="white-space:pre-wrap">${escapeHtml(a.message)}</p>
+        <small>${escapeHtml(a.date)} · ${escapeHtml(a.author)}</small>
       </div>
     </div>
   `).join('');
