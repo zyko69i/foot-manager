@@ -18,7 +18,7 @@
     });
   }
 
-  const NAV = [["index.html","Tableau de bord"],["categories.html","Catégories"],["fiche-joueur.html","Fiches joueurs"],["progression.html","Progression joueurs"],["matchs.html","Matchs"],["presences.html","Présences"],["convocations.html","Convocations"],["calendrier.html","Calendrier"],["blessures.html","Blessures"],["terrains.html","Terrains & entraînements"],["transport.html","Transport"],["entraineurs.html","Fiches entraîneurs"],["saisons.html","Historique des saisons"],["evenements.html","Événements & stages"],["annonces.html","Annonces"],["documents.html","Documents joueurs"],["contacts.html","Contacts"],["cotisations.html","Cotisations & licences"],["statistiques.html","Statistiques"],["journal.html","Journal & synchronisation"],["export.html","Exports & sauvegardes"],["mon-compte.html","Mon compte"],["parametres.html","Paramètres"],["comptes.html","Gestion des comptes"]];
+  const NAV = [["index.html","Tableau de bord"],["categories.html","Catégories"],["fiche-joueur.html","Fiches joueurs"],["progression.html","Progression joueurs"],["matchs.html","Matchs"],["presences.html","Présences"],["convocations.html","Convocations"],["calendrier.html","Calendrier"],["blessures.html","Blessures"],["terrains.html","Terrains & entraînements"],["transport.html","Transport"],["entraineurs.html","Fiches entraîneurs"],["saisons.html","Historique des saisons"],["evenements.html","Événements & stages"],["annonces.html","Annonces"],["documents.html","Documents joueurs"],["contacts.html","Contacts"],["cotisations.html","Cotisations & licences"],["statistiques.html","Statistiques"],["journal.html","Journal & synchronisation"],["mediatheque.html","Médiathèque des données"],["export.html","Exports & sauvegardes"],["mon-compte.html","Mon compte"],["parametres.html","Paramètres"],["comptes.html","Gestion des comptes"]];
   const CATS = []; for (let a = 6; a <= 18; a++) CATS.push("U" + a);
   const TEAM_NAMES = Array.from({length:6},(_,i)=>"Équipe "+(i+1));
   const TEAM_LIMIT = 20;
@@ -905,7 +905,48 @@ ${sec("Derniers résultats", "matchs.html", last.length ? tbl(["Date", "Cat.", "
           location.reload();
         } catch (_) { $("msg").textContent = "Fichier invalide."; e.target.value = ""; }
       });
-    }
+    },
+    mediatheque() {
+      main.className = "dash";
+      const keys = [
+        ["players", "Joueurs", "Effectif (identité, contacts, sportif)"],
+        ["matches", "Matchs", "Calendrier et résultats"],
+        ["trainings", "Entraînements", "Créneaux planifiés"],
+        ["trainingSessions", "Séances d'entraînement", "Sessions réalisées"],
+        ["attendance", "Présences", "Feuilles d'appel"],
+        ["docs", "Documents administratifs", "Pièces par joueur (licence, CM, etc.)"],
+        ["documentFiles", "Fichiers joints", "Documents uploadés"],
+        ["evaluations", "Évaluations", "Notes de progression"],
+        ["payments", "Cotisations & paiements", "Suivi financier"],
+        ["playerInjuries", "Blessures", "Suivi médical"],
+        ["playerGoals", "Objectifs individuels", "Objectifs des joueurs"],
+        ["playerJourney", "Parcours", "Historique U6-U18"],
+        ["matchDetails", "Feuilles de match", "Compositions et temps de jeu"],
+        ["contacts", "Contacts", "Staff et intervenants"],
+        ["accounts", "Comptes utilisateurs", "Accès et rôles"],
+        ["coaches", "Fiches entraîneurs", "Parcours des coachs"],
+        ["seasonHistory", "Historique des saisons", "Bilans par saison"],
+        ["club", "Paramètres club", "Nom et configuration"]
+      ];
+      const countOf = (key) => {
+        try {
+          const raw = localStorage.getItem(key);
+          if (raw == null) return 0;
+          const v = JSON.parse(raw);
+          if (Array.isArray(v)) return v.length;
+          if (v && typeof v === "object") return Object.keys(v).length;
+          return 1;
+        } catch (e) { return 0; }
+      };
+      const rows = keys.map(([k, label, desc]) => {
+        const n = countOf(k);
+        return '<tr><td><strong>' + label + '</strong></td><td>' + desc + '</td><td style="text-align:right;font-variant-numeric:tabular-nums">' + n + '</td><td><code>' + k + '</code></td></tr>';
+      }).join("");
+      main.innerHTML = '<h1>Médiathèque des données</h1>' +
+        '<p class="note">Inventaire des données récoltées et stockées localement sur cet appareil par MIMOUNI Soccer Stats.</p>' +
+        '<div class="tw"><table><thead><tr><th>Catégorie</th><th>Description</th><th>Nombre d’enregistrements</th><th>Clé de stockage</th></tr></thead><tbody>' + rows + '</tbody></table></div>' +
+        '<p class="note" style="margin-top:18px">Les données sont enregistrées uniquement dans le navigateur de cet appareil (localStorage). Utilise <a href="export.html">Exports & sauvegardes</a> pour en faire une copie.</p>';
+    },
   };
   const pageAliases = { player: "progression", matches: "matchs", settings: "parametres" };
   const renderPage = pageAliases[page] || page;
