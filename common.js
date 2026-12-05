@@ -73,6 +73,8 @@
   function fillNums(list) { CATS.forEach(c => { const used = new Set(list.filter(p => p.cat === c && p.num).map(p => p.num)); list.filter(p => p.cat === c && !p.num).forEach(p => { let n = 1; while (used.has(n)) n++; p.num = n; used.add(n); }); }); }
   let P, M, T, C, rawP = [], rawM = [], rawT = [], rawC = [];
   const scopeUser = window.FootManagerAuth && window.FootManagerAuth.getCurrentUser();
+  const scopeCategories = window.FootManagerAuth && typeof window.FootManagerAuth.getAllowedCategories === "function" ? window.FootManagerAuth.getAllowedCategories() : null;
+  const scopeTeams = window.FootManagerAuth && typeof window.FootManagerAuth.getAllowedTeams === "function" ? window.FootManagerAuth.getAllowedTeams() : [];
   const canAccessAssignment = (cat, team) => {
     if (!scopeUser) return false;
     if (scopeUser.role === "admin" || scopeUser.role === "secretariat") return true;
