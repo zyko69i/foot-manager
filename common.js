@@ -302,7 +302,7 @@ ${sec("Derniers résultats", "matchs.html", last.length ? tbl(["Date", "Cat.", "
       $("fo").addEventListener("change", e => { f.o = e.target.value; draw(); });
       $("add").addEventListener("click", () => {
         const cat = f.c === "Toutes" ? (Array.isArray(scopeCategories) ? (scopeCategories[0] || "U6") : "U6") : f.c, team=f.t!=="Toutes"?f.t:(scopeTeams.length?scopeTeams[0]:firstAvailableTeam(cat)), used = new Set(P.filter(p => p.cat === cat && p.team===team).map(p => p.num)); let num = 1; while (used.has(num)) num++;
-        dialog("Ajouter un joueur", PF, { cat, team, status: "Actif", pos: "Non défini", num, g: 0, a: 0, m: 0, y: 0, r: 0 }, vP(null), o => { const player = { id: nextId(P), ...pl(o) }; P.push(player); recordJourneyEvent(player.id, { date: today(), category: player.cat, type: "arrival", title: "Arrivée au club", notes: "Joueur ajouté dans le suivi du club." }); saveP(); draw(); toast("Joueur ajouté."); });
+        dialog("Ajouter un joueur", PF, { cat, team, status: "Actif", pos: "Non défini", num, g: 0, a: 0, m: 0, y: 0, r: 0 }, vP(null), o => { const player = { id: nextId(rawP), ...pl(o) }; P.push(player); recordJourneyEvent(player.id, { date: today(), category: player.cat, type: "arrival", title: "Arrivée au club", notes: "Joueur ajouté dans le suivi du club." }); saveP(); draw(); toast("Joueur ajouté."); });
       });
       $("tbl").addEventListener("click", e => {
         const row = e.target.closest("tr[data-player-id]");
@@ -497,7 +497,7 @@ ${sec("Derniers résultats", "matchs.html", last.length ? tbl(["Date", "Cat.", "
         $("sum").textContent = pd.length + " joué" + (pd.length > 1 ? "s" : "") + " : " + c("V") + " victoire(s), " + c("N") + " nul(s), " + c("D") + " défaite(s) · " + pd.reduce((s, m) => s + m.sf, 0) + " buts marqués, " + pd.reduce((s, m) => s + m.sa, 0) + " encaissés";
         $("tbl").innerHTML = scopedMatches.length ? tbl(["Date", "Cat.", "Équipe", "Adversaire", "Compétition", "Lieu", "Score", ""], [...scopedMatches].sort((a, b) => (b.date + b.time).localeCompare(a.date + a.time)).map(m => `<tr class="match-row" data-match-id="${m.id}" tabindex="0" role="button"><td>${fdate(m.date)}${m.time ? " " + m.time : ""}</td><td>${m.cat}</td><td>${esc(m.team)}</td><td>${esc(m.opp)}</td><td>${m.comp}</td><td>${m.home ? "Domicile" : "Extérieur"}</td><td>${done(m) ? `${m.sf} - ${m.sa} ${bd(RB[res(m)]).replace(RB[res(m)] + "</span>", res(m) + "</span>")}` : m.date < t ? "Score à saisir" : "À jouer"}</td><td class="act"><button type="button" class="lnk" data-e="${m.id}">Modifier</button><button type="button" class="lnk del" data-d="${m.id}">Supprimer</button></td></tr>`).join("")) : `<p class="note">Aucun match. Ajoute le premier avec le bouton ci-dessus.</p>`;
       };
-      $("add").addEventListener("click", () => { const matchFields=MF.map(field=>field.n==="cat"&&Array.isArray(scopeCategories)?{...field,o:scopeCategories}:field.n==="team"&&scopeTeams.length?{...field,o:scopeTeams}:field); const matchCat=Array.isArray(scopeCategories)?(scopeCategories[0]||"U13"):"U13",matchTeam=scopeTeams.length?scopeTeams[0]:"Équipe 1"; dialog("Ajouter un match", matchFields, { date: today(), time: "", cat: matchCat, team: matchTeam, comp: "Championnat", home: "Domicile", sf: "", sa: "" }, vM(null), o => { M.push({ id: nextId(M), ...ml(o) }); saveM(); draw(); toast("Match ajouté."); }); });
+      $("add").addEventListener("click", () => { const matchFields=MF.map(field=>field.n==="cat"&&Array.isArray(scopeCategories)?{...field,o:scopeCategories}:field.n==="team"&&scopeTeams.length?{...field,o:scopeTeams}:field); const matchCat=Array.isArray(scopeCategories)?(scopeCategories[0]||"U13"):"U13",matchTeam=scopeTeams.length?scopeTeams[0]:"Équipe 1"; dialog("Ajouter un match", matchFields, { date: today(), time: "", cat: matchCat, team: matchTeam, comp: "Championnat", home: "Domicile", sf: "", sa: "" }, vM(null), o => { M.push({ id: nextId(rawM), ...ml(o) }); saveM(); draw(); toast("Match ajouté."); }); });
       $("tbl").addEventListener("click", e => {
         const b = e.target.closest("button"); if (!b) return;
         const id = +(b.dataset.e ?? b.dataset.d), m = M.find(x => x.id === id); if (!m) return;
@@ -774,7 +774,7 @@ ${sec("Derniers résultats", "matchs.html", last.length ? tbl(["Date", "Cat.", "
         $("fm-session-dialog").close();draw();toast("Séance enregistrée. Prépare maintenant l’appel des joueurs.");
       });
       $("fv").addEventListener("change",draw);
-      $("add").addEventListener("click",()=>dialog("Ajouter un entraînement",TF,{day:"Lundi",time:"18:00",dur:90,cat:Array.isArray(scopeCategories)?(scopeCategories[0]||"U13"):"U13",team:scopeTeams.length?scopeTeams[0]:"Équipe 1",venue:VENUES[0].n},vT(null),o=>{T.push({id:nextId(T),...pt(o)});saveT();draw();toast("Entraînement ajouté.");}));
+      $("add").addEventListener("click",()=>dialog("Ajouter un entraînement",TF,{day:"Lundi",time:"18:00",dur:90,cat:Array.isArray(scopeCategories)?(scopeCategories[0]||"U13"):"U13",team:scopeTeams.length?scopeTeams[0]:"Équipe 1",venue:VENUES[0].n},vT(null),o=>{T.push({id:nextId(rawT),...pt(o)});saveT();draw();toast("Entraînement ajouté.");}));
       $("tbl").addEventListener("click",e=>{
         const b=e.target.closest("button");if(!b)return;
         if(b.dataset.planNew!==undefined){const t=T.find(x=>String(x.id)===b.dataset.planNew);if(t)openSession(t,null);return;}
@@ -805,7 +805,7 @@ ${sec("Derniers résultats", "matchs.html", last.length ? tbl(["Date", "Cat.", "
       $("q").addEventListener("input", e => { f.q = e.target.value; draw(); });
       $("fr").addEventListener("change", e => { f.r = e.target.value; draw(); });
       $("fc").addEventListener("change", e => { f.c = e.target.value; draw(); });
-      $("add").addEventListener("click", () => dialog("Ajouter un contact", CF, { role: "Entraîneur", cat: "Toutes", phone: "", email: "" }, vC(null), o => { C.push({ id: nextId(C), ...pc(o) }); saveC(); draw(); toast("Contact ajouté."); }));
+      $("add").addEventListener("click", () => dialog("Ajouter un contact", CF, { role: "Entraîneur", cat: "Toutes", phone: "", email: "" }, vC(null), o => { C.push({ id: nextId(rawC), ...pc(o) }); saveC(); draw(); toast("Contact ajouté."); }));
       $("tbl").addEventListener("click", e => {
         const row=e.target.closest("tr[data-contact-id]"); if(row&&!e.target.closest("button,a,input,select")){const edit=row.querySelector("button[data-e]");if(edit){edit.click();return;}}
         const b = e.target.closest("button"); if (!b) return;
