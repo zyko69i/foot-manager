@@ -34,17 +34,17 @@
   function migrateLegacy() {
     if (localStorage.getItem("injuriesMigratedToPlayerInjuries") === "1") return;
     const legacy = read("injuries", []);
-    const ps = players(), db = injuriesDb();
+    const ps = players(), db = injuriesDb(); let unresolved = 0;
     if (Array.isArray(legacy)) legacy.forEach(item => {
       const player = ps.find(p => p.cat === item.cat && String(p.name || "").trim().toLocaleLowerCase("fr") === String(item.player || "").trim().toLocaleLowerCase("fr"));
-      if (!player) return;
+      if (!player) { unresolved++; return; }
       db[player.id] = Array.isArray(db[player.id]) ? db[player.id] : [];
       if (!db[player.id].some(x => x.legacyId === item.id || (x.type === item.type && x.start === item.since))) {
         db[player.id].push({ id: "inj-legacy-" + Date.now() + "-" + Math.random().toString(36).slice(2,7), legacyId: item.id || null, type: item.type || "Blessure", start: item.since || today(), end: item.return || "", status: item.return && item.return < today() ? "Terminée" : "En cours", notes: item.notes || "" });
       }
     });
     write("playerInjuries", db);
-    localStorage.setItem("injuriesMigratedToPlayerInjuries", "1");
+    if (unresolved === 0) localStorage.setItem("injuriesMigratedToPlayerInjuries", "1");
   }
   function allRows() {
     const ps = players(), db = injuriesDb(), rows = [];
