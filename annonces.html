@@ -11,58 +11,122 @@
 <script src="assets/js/auth.js" defer></script>
 <script src="assets/js/modules/roles-nav.js" defer></script>
 <script src="assets/js/common.js" defer></script>
+<style>
+.announcement-card{background:#fff;border:1px solid #e5edf3;border-radius:14px;padding:15px;margin:12px 0}
+.announcement-card h2{font-size:18px;margin:0 0 7px;color:#183d5b}
+.announcement-meta{font-size:12px;color:#64748b;margin:8px 0}
+.announcement-tags{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.announcement-tag{background:#edf5fa;color:#245a7c;border-radius:99px;padding:4px 8px;font-size:12px}
+.announcement-form{display:grid;gap:12px;max-width:680px}
+.announcement-form label{display:grid;gap:5px;font-weight:600}
+.announcement-form input,.announcement-form textarea,.announcement-form select{width:100%;padding:10px;border:1px solid #ccd6df;border-radius:9px;font:inherit}
+.announcement-form textarea{min-height:110px}
+.announcement-form select[multiple]{min-height:130px}
+.announcement-actions{display:flex;gap:8px;flex-wrap:wrap}
+</style>
 </head>
 <body data-page="annonces">
 <main>
-  <h1>Annonces</h1>
-  <p class="note">Messages internes au club ou par catégorie.</p>
-  <div class="bar">
-    <button class="btn" onclick="addAnnouncement()">+ Nouvelle annonce</button>
-  </div>
-  <div id="announcements-list"></div>
+  <h1>Annonces du club</h1>
+  <p class="note">Les messages sont affichés selon les catégories et équipes attribuées au compte.</p>
+  <section id="announcement-compose" hidden>
+    <div class="bar"><button class="btn" id="announcement-add" type="button">+ Nouvelle annonce</button></div>
+    <dialog id="announcement-dialog">
+      <form id="announcement-form" class="announcement-form" method="dialog" style="padding:18px;min-width:min(520px,88vw)">
+        <h2 id="announcement-form-title">Nouvelle annonce</h2>
+        <label>Titre<input name="title" maxlength="120" required></label>
+        <label>Message<textarea name="message" maxlength="4000" required></textarea></label>
+        <label>Catégories concernées (aucune sélection = toutes)
+          <select name="categories" id="announcement-categories" multiple></select>
+        </label>
+        <label>Équipes concernées (aucune sélection = toutes)
+          <select name="teams" id="announcement-teams" multiple></select>
+        </label>
+        <p class="note">Une annonce ciblée par équipe ne sera visible qu'aux comptes auxquels cette équipe est attribuée. Les anciens comptes d'entraîneur sont actuellement rattachés par catégorie.</p>
+        <div class="announcement-actions">
+          <button class="btn" type="submit">Enregistrer</button>
+          <button class="btn alt" id="announcement-cancel" type="button">Annuler</button>
+        </div>
+        <p id="announcement-error" class="note" role="alert"></p>
+      </form>
+    </dialog>
+  </section>
+  <div id="announcements-list" aria-live="polite"></div>
 </main>
 <script>
-function escapeHtml(value) {
-  return String(value == null ? '' : value).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-}
-function loadAnnouncements() {
-  const list = JSON.parse(localStorage.getItem('announcements') || '[]');
-  const container = document.getElementById('announcements-list');
-  if (!list.length) {
-    container.innerHTML = '<p class="note">Aucune annonce.</p>';
-    return;
+(function(){
+  const $=id=>document.getElementById(id);
+  const read=()=>{try{const value=JSON.parse(localStorage.getItem('announcements')||'[]');return Array.isArray(value)?value:[];}catch(_){return[];}};
+  const user=window.FootManagerAuth&&FootManagerAuth.getCurrentUser();
+  if(!user){location.replace('login.html');return;}
+  const role=user.role||'';
+  const canManage=['admin','secretariat'].includes(role);
+  const allowed=window.FootManagerAuth?FootManagerAuth.getAllowedCategories():[];
+  const knownCategories=Array.from({length:13},(_,i)=>'U'+(i+6));
+  const knownTeams=Array.from({length:6},(_,i)=>'Équipe '+(i+1));
+  let editingId=null;
+  $('announcement-compose').hidden=!canManage;
+  function esc(value){return String(value??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+  function visible(item){
+    const categories=Array.isArray(item.categories)?item.categories:(Array.isArray(item.categoryList)?item.categoryList:[]);
+    const teams=Array.isArray(item.teams)?item.teams:[];
+    if(Array.isArray(allowed)&&categories.length&&!categories.some(c=>allowed.includes(String(c).toUpperCase())))return false;
+    const userTeams=Array.isArray(user.teams)?user.teams.map(String):(user.team?[String(user.team)]:[]);
+    if(teams.length&&(!userTeams.length||!teams.some(t=>userTeams.includes(String(t)))))return false;
+    return true;
   }
-  container.innerHTML = list.slice().reverse().map(a => `
-    <div class="row">
-      <div>
-        <strong>${escapeHtml(a.title)}</strong>
-        <p class="note" style="white-space:pre-wrap">${escapeHtml(a.message)}</p>
-        <small>${escapeHtml(a.date)} · ${escapeHtml(a.author)}</small>
-      </div>
-    </div>
-  `).join('');
-}
-function addAnnouncement() {
-  const title = prompt('Titre :');
-  if (!title) return;
-  const message = prompt('Message :') || '';
-  const user = (window.FootManagerAuth && FootManagerAuth.getCurrentUser()) || { name: 'Admin' };
-  const list = JSON.parse(localStorage.getItem('announcements') || '[]');
-  list.push({ title, message, date: new Date().toLocaleString('fr-FR'), author: user.name || user.role });
-  localStorage.setItem('announcements', JSON.stringify(list));
-  loadAnnouncements();
-}
-document.addEventListener('DOMContentLoaded', loadAnnouncements);
-</script>
-<script>
-document.addEventListener("DOMContentLoaded", function () {
-  var accounts = [];
-  try { accounts = JSON.parse(localStorage.getItem("accounts") || "[]"); } catch (_) {}
-  var user = window.FootManagerAuth && FootManagerAuth.getCurrentUser();
-  if (!accounts.length) { location.replace("comptes.html"); return; }
-  if (!user) { location.replace("login.html"); return; }
-  if (!["admin","secretariat"].includes(user.role)) location.replace("index.html");
-});
+  function draw(){
+    const items=read().filter(visible).slice().reverse();
+    const host=$('announcements-list');host.replaceChildren();
+    if(!items.length){const p=document.createElement('p');p.className='note';p.textContent='Aucune annonce pour les catégories et équipes de ce compte.';host.appendChild(p);return;}
+    items.forEach(item=>{
+      const card=document.createElement('article');card.className='announcement-card';
+      const title=document.createElement('h2');title.textContent=item.title||'Annonce';card.appendChild(title);
+      const message=document.createElement('p');message.style.whiteSpace='pre-wrap';message.textContent=item.message||'';card.appendChild(message);
+      const meta=document.createElement('p');meta.className='announcement-meta';meta.textContent=[item.date||'',item.author||''].filter(Boolean).join(' · ');card.appendChild(meta);
+      const tags=document.createElement('div');tags.className='announcement-tags';
+      const cats=Array.isArray(item.categories)?item.categories:(Array.isArray(item.categoryList)?item.categoryList:[]);
+      const teams=Array.isArray(item.teams)?item.teams:[];
+      (cats.length?cats:['Toutes catégories']).concat(teams.length?teams:['Toutes équipes']).forEach(value=>{const tag=document.createElement('span');tag.className='announcement-tag';tag.textContent=value;tags.appendChild(tag);});
+      card.appendChild(tags);
+      if(canManage){
+        const actions=document.createElement('div');actions.className='announcement-actions';
+        const edit=document.createElement('button');edit.type='button';edit.className='btn alt';edit.textContent='Modifier';edit.addEventListener('click',()=>openEditor(item));actions.appendChild(edit);
+        const remove=document.createElement('button');remove.type='button';remove.className='btn alt';remove.textContent='Supprimer';remove.addEventListener('click',()=>{if(!confirm('Supprimer cette annonce ?'))return;localStorage.setItem('announcements',JSON.stringify(read().filter(x=>String(x.id)!==String(item.id))));draw();});actions.appendChild(remove);
+        card.appendChild(actions);
+      }
+      host.appendChild(card);
+    });
+  }
+  function openEditor(item){
+    editingId=item?String(item.id):null;
+    const form=$('announcement-form');form.reset();$('announcement-error').textContent='';
+    $('announcement-form-title').textContent=item?'Modifier l’annonce':'Nouvelle annonce';
+    form.elements.title.value=item?.title||'';form.elements.message.value=item?.message||'';
+    const cats=Array.isArray(item?.categories)?item.categories:[];
+    const teams=Array.isArray(item?.teams)?item.teams:[];
+    Array.from($('announcement-categories').options).forEach(o=>o.selected=cats.includes(o.value));
+    Array.from($('announcement-teams').options).forEach(o=>o.selected=teams.includes(o.value));
+    $('announcement-dialog').showModal();
+  }
+  if(canManage){
+    knownCategories.forEach(value=>{const o=document.createElement('option');o.value=value;o.textContent=value;$('announcement-categories').appendChild(o);});
+    knownTeams.forEach(value=>{const o=document.createElement('option');o.value=value;o.textContent=value;$('announcement-teams').appendChild(o);});
+    $('announcement-add').addEventListener('click',()=>openEditor(null));
+    $('announcement-cancel').addEventListener('click',()=>$('announcement-dialog').close());
+    $('announcement-form').addEventListener('submit',e=>{
+      e.preventDefault();const form=e.currentTarget,title=String(form.elements.title.value||'').trim(),message=String(form.elements.message.value||'').trim();
+      if(!title||!message){$('announcement-error').textContent='Le titre et le message sont obligatoires.';return;}
+      const list=read(),categories=Array.from($('announcement-categories').selectedOptions).map(o=>o.value),teams=Array.from($('announcement-teams').selectedOptions).map(o=>o.value);
+      const record={id:editingId||('announcement-'+Date.now()),title,message,date:new Date().toISOString(),author:user.name||role,categories,teams};
+      const index=list.findIndex(x=>String(x.id)===String(editingId));
+      if(index>=0)list[index]=record;else list.push(record);
+      try{localStorage.setItem('announcements',JSON.stringify(list));$('announcement-dialog').close();draw();}
+      catch(_){$('announcement-error').textContent='Enregistrement impossible sur cet appareil.';}
+    });
+  }
+  draw();
+})();
 </script>
 </body>
 </html>
