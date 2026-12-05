@@ -6,8 +6,20 @@
   function obj(v){return v&&typeof v==="object"&&!Array.isArray(v)?v:{};}
   function esc(v){return String(v==null?"":v).replace(/[&<>"']/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;","'":"&#39;"}[c];});}
   function dateLabel(value){if(!value)return "Date à confirmer";var p=String(value).split("-");return p.length===3?new Date(Number(p[0]),Number(p[1])-1,Number(p[2])).toLocaleDateString("fr-FR",{weekday:"long",day:"2-digit",month:"long",year:"numeric"}):"Date à confirmer";}
+  function scopedData(){
+    var players=arr(read("players",[])),matches=arr(read("matches",[])),campaigns=obj(read("convocaCampaigns",{}));
+    var auth=root.FootManagerAuth,user=auth&&auth.getCurrentUser();
+    if(user&&user.role==="entraineur"&&auth){
+      players=auth.filterPlayers(players);matches=auth.filterMatches(matches);
+      var visible=Object.create(null),filtered={};
+      matches.forEach(function(match){visible[String(match.id)]=true;});
+      Object.keys(campaigns).forEach(function(key){var campaign=obj(campaigns[key]),id=String(campaign.matchId||key);if(visible[id])filtered[key]=campaign;});
+      campaigns=filtered;
+    }
+    return {players:players,matches:matches,campaigns:campaigns};
+  }
   function getDrafts(matchId){
-    var players=arr(read("players",[])),matches=arr(read("matches",[])),campaigns=obj(read("convocaCampaigns",{})),club=String(read("club","MIMOUNI Soccer Stats"));
+    var data=scopedData(),players=data.players,matches=data.matches,campaigns=data.campaigns,club=String(read("club","MIMOUNI Soccer Stats"));
     var drafts=[];
     Object.keys(campaigns).forEach(function(key){
       var campaign=obj(campaigns[key]), id=String(campaign.matchId||key);
@@ -41,7 +53,7 @@
     return drafts.sort(function(a,b){return String(a.matchDate).localeCompare(String(b.matchDate))||a.category.localeCompare(b.category)||a.playerName.localeCompare(b.playerName);});
   }
   function getReport(){
-    var drafts=getDrafts(),all=arr(read("players",[])),campaigns=obj(read("convocaCampaigns",{})),pending=0,absent=0,unconfirmed=0,totalSelected=0;
+    var data=scopedData(),drafts=getDrafts(),all=data.players,campaigns=data.campaigns,pending=0,absent=0,unconfirmed=0,totalSelected=0;
     Object.keys(campaigns).forEach(function(k){var c=obj(campaigns[k]);arr(c.playerIds).forEach(function(id){totalSelected++;var s=obj(obj(c.responses)[String(id)]).status;if(s==="Absent")absent++;else if(s==="À confirmer")unconfirmed++;else if(s!=="Présent")pending++;});});
     return {version:VERSION,readOnly:true,players:all.length,campaigns:Object.keys(campaigns).length,totalSelected:totalSelected,pending:pending,absent:absent,unconfirmed:unconfirmed,draftCount:drafts.length,missingContact:drafts.filter(function(d){return !d.hasContact;}).length,drafts:drafts,limitations:["Les messages sont uniquement préparés à l’écran ou copiés à la demande : aucun SMS, e-mail ou message WhatsApp n’est envoyé.","Les coordonnées proviennent des fiches joueurs ; les contacts du club sont distincts et ne sont pas supposés être les responsables légaux.","Les réponses parents sont celles saisies manuellement dans CONVOCA."]};
   }
