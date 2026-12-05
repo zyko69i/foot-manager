@@ -67,7 +67,7 @@ document.addEventListener("DOMContentLoaded", function () {
   var user = window.FootManagerAuth && FootManagerAuth.getCurrentUser();
   if (!accounts.length) { location.replace("comptes.html"); return; }
   if (!user) { location.replace("login.html"); return; }
-  if (!["admin","secretariat"].includes(user.role)) location.replace("index.html");
+  if (user.role !== "admin") location.replace("index.html");
 });
 </script>
 </body>
