@@ -49,9 +49,11 @@ document.addEventListener('DOMContentLoaded', () => {
     : (currentUser && currentUser.role === "admin" ? players : []);
   const visiblePlayerIds = new Set(visiblePlayers.map(player => String(player.id)));
   const events = read('events', []).filter(event => {
-    if (!Array.isArray(allowed)) return true;
+    if (!currentUser) return false;
+    if (currentUser.role === "admin") return true;
+    if (currentUser.role !== "entraineur") return false;
     const categories = Array.isArray(event.categoryList) ? event.categoryList : (String(event.categories || '').match(/U\d+/gi) || []);
-    if (categories.length && !categories.some(category => allowed.includes(String(category).toUpperCase()))) return false;
+    if (categories.length && !categories.some(category => Array.isArray(allowed) && allowed.includes(String(category).toUpperCase()))) return false;
     const ids = Array.isArray(event.participantIds) ? event.participantIds.map(String) : [];
     if (ids.length) return ids.some(id => visiblePlayerIds.has(id));
     return true;
