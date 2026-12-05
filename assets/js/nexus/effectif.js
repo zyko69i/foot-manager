@@ -29,7 +29,7 @@
     if (!docs || typeof docs !== "object" || Array.isArray(docs)) docs = {};
     if (!Array.isArray(files)) files = [];
     var auth = root.FootManagerAuth;
-    var visible = auth && typeof auth.filterPlayers === "function"
+    var visible = auth && auth.getCurrentUser() && typeof auth.filterPlayers === "function"
       ? auth.filterPlayers(players)
       : (Array.isArray(allowed) ? players.filter(function (p) { return allowed.indexOf(p.cat) !== -1; }) : players.slice());
     var issues = [];
