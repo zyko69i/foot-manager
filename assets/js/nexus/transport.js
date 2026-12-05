@@ -56,7 +56,7 @@
     if (!main || document.body.dataset.page !== "transport") return;
 
     var auth = root.FootManagerAuth;
-    if (auth && !auth.canAccess("transport")) {
+    if (!auth || !auth.canAccess("transport")) {
       main.innerHTML = "<h1>TRANSPORT</h1><p class='note'>Accès non autorisé pour ce compte.</p>";
       return;
     }
