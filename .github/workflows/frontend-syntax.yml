@@ -1,0 +1,35 @@
+name: Frontend syntax checks
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "**/*.js"
+      - ".github/workflows/frontend-syntax.yml"
+  pull_request:
+    paths:
+      - "**/*.js"
+      - ".github/workflows/frontend-syntax.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  javascript:
+    name: Check JavaScript syntax
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Parse every JavaScript file
+        shell: bash
+        run: |
+          set -euo pipefail
+          while IFS= read -r -d '' file; do
+            echo "Checking $file"
+            node --check "$file"
+          done < <(find . -type f -name '*.js' -not -path './.git/*' -print0)
