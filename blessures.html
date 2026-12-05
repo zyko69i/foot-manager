@@ -18,37 +18,57 @@
   <h1>Blessures & Indisponibilités</h1>
   <p class="note">Suivi des joueurs blessés ou indisponibles (filtré selon le rôle et la catégorie).</p>
   <div class="bar">
-    <button class="btn" onclick="addInjury()">+ Ajouter une blessure</button>
+    <button class="btn" id="add-injury" type="button">+ Ajouter une blessure</button>
   </div>
   <div id="injuries-list" class="tw"></div>
 </main>
 <script>
-function loadInjuries() {
-  let list = JSON.parse(localStorage.getItem('injuries') || '[]');
-  if (window.filterByRole) list = filterByRole(list, 'cat');
-  const container = document.getElementById('injuries-list');
-  if (!list.length) {
-    container.innerHTML = '<p class="note">Aucune blessure enregistrée pour tes catégories.</p>';
-    return;
+(function () {
+  const $ = id => document.getElementById(id);
+  const esc = value => String(value == null ? "" : value).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+  const read = (key, fallback) => { try { const value = JSON.parse(localStorage.getItem(key)); return value == null ? fallback : value; } catch (_) { return fallback; } };
+  const write = (key, value) => { try { localStorage.setItem(key, JSON.stringify(value)); return true; } catch (_) { alert("Enregistrement impossible : stockage indisponible."); return false; } };
+  const players = () => read("players", []).filter(p => p && p.id != null);
+  const injuriesDb = () => read("playerInjuries", {});
+  const today = () => new Date().toISOString().slice(0, 10);
+  function migrateLegacy() {
+    if (localStorage.getItem("injuriesMigratedToPlayerInjuries") === "1") return;
+    const legacy = read("injuries", []);
+    const ps = players(), db = injuriesDb();
+    if (Array.isArray(legacy)) legacy.forEach(item => {
+      const player = ps.find(p => p.cat === item.cat && String(p.name || "").trim().toLocaleLowerCase("fr") === String(item.player || "").trim().toLocaleLowerCase("fr"));
+      if (!player) return;
+      db[player.id] = Array.isArray(db[player.id]) ? db[player.id] : [];
+      if (!db[player.id].some(x => x.legacyId === item.id || (x.type === item.type && x.start === item.since))) {
+        db[player.id].push({ id: "inj-legacy-" + Date.now() + "-" + Math.random().toString(36).slice(2,7), legacyId: item.id || null, type: item.type || "Blessure", start: item.since || today(), end: item.return || "", status: item.return ? "Terminée" : "En cours", notes: item.notes || "" });
+      }
+    });
+    write("playerInjuries", db);
+    localStorage.setItem("injuriesMigratedToPlayerInjuries", "1");
   }
-  container.innerHTML = '<table><thead><tr><th>Joueur</th><th>Catégorie</th><th>Type</th><th>Depuis</th><th>Retour prévu</th></tr></thead><tbody>' +
-    list.map(i => `<tr><td>${i.player}</td><td>${i.cat}</td><td>${i.type}</td><td>${i.since}</td><td>${i.return}</td></tr>`).join('') +
-    '</tbody></table>';
-}
-function addInjury() {
-  const player = prompt('Nom du joueur :');
-  if (!player) return;
-  const cat = prompt('Catégorie (ex: U10) :') || 'U10';
-  const type = prompt('Type de blessure :') || 'Inconnue';
-  const since = new Date().toISOString().slice(0,10);
-  const list = JSON.parse(localStorage.getItem('injuries') || '[]');
-  list.push({ player, cat, type, since, return: '' });
-  localStorage.setItem('injuries', JSON.stringify(list));
-  // Log + sync automatique
-  if (window.logAndSync) logAndSync('ajout_blessure', { player, cat, type });
-  loadInjuries();
-}
-document.addEventListener('DOMContentLoaded', loadInjuries);
+  function allRows() {
+    const ps = players(), db = injuriesDb(), rows = [];
+    ps.forEach(p => (Array.isArray(db[p.id]) ? db[p.id] : []).forEach(x => rows.push({ player: p, injury: x })));
+    return rows.sort((a,b) => String(b.injury.start || "").localeCompare(String(a.injury.start || "")));
+  }
+  function render() {
+    const rows = allRows();
+    $("injuries-list").innerHTML = rows.length ? '<table><thead><tr><th>Joueur</th><th>Catégorie / équipe</th><th>Type</th><th>Début</th><th>Fin prévue</th><th>Statut</th><th></th></tr></thead><tbody>' +
+      rows.map(({player:p,injury:i}) => '<tr><td><a href="fiche-joueur.html?id='+encodeURIComponent(p.id)+'">'+esc(p.name)+'</a></td><td>'+esc(p.cat)+' · '+esc(p.team || "Sans équipe")+'</td><td>'+esc(i.type)+'</td><td>'+esc(i.start)+'</td><td>'+esc(i.end || "À confirmer")+'</td><td>'+esc(i.status || "En cours")+'</td><td><button class="lnk del" type="button" data-player="'+esc(p.id)+'" data-id="'+esc(i.id)+'">Supprimer</button></td></tr>').join("") +
+      '</tbody></table>' : '<p class="note">Aucune blessure enregistrée sur les fiches joueurs.</p>';
+  }
+  function add() {
+    const ps = players();
+    if (!ps.length) { alert("Crée d’abord une fiche joueur dans Catégories."); return; }
+    const dialog = document.createElement("dialog");
+    dialog.innerHTML = '<form method="dialog" style="display:grid;gap:10px;padding:18px;min-width:min(420px,80vw)"><h2>Ajouter une indisponibilité</h2><label>Joueur<select name="playerId" required>'+ps.map(p=>'<option value="'+esc(p.id)+'">'+esc(p.name)+' · '+esc(p.cat)+' · '+esc(p.team||"Sans équipe")+'</option>').join("")+'</select></label><label>Motif / type<input name="type" maxlength="80" required placeholder="Blessure, maladie, indisponibilité…"></label><label>Début<input name="start" type="date" required value="'+today()+'"></label><label>Fin prévue<input name="end" type="date"></label><label>Statut<select name="status"><option>En cours</option><option>À confirmer</option><option>Terminée</option></select></label><label>Notes<textarea name="notes" rows="3" maxlength="800"></textarea></label><div class="bar"><button class="btn" type="submit">Enregistrer</button><button class="btn alt" type="button" id="cancel-injury">Annuler</button></div><p class="note" role="alert"></p></form>';
+    document.body.appendChild(dialog);
+    const form=dialog.querySelector("form");
+    form.addEventListener("submit",e=>{e.preventDefault();const fd=new FormData(form),id=String(fd.get("playerId")),start=String(fd.get("start")),end=String(fd.get("end")||"");if(!start|| (end&&end<start)){form.querySelector('[role=alert]').textContent="Vérifie les dates.";return;}const db=injuriesDb();db[id]=Array.isArray(db[id])?db[id]:[];db[id].push({id:"inj-"+Date.now(),type:String(fd.get("type")).trim(),start,end,status:String(fd.get("status")),notes:String(fd.get("notes")||"").trim()});if(write("playerInjuries",db)){dialog.close();render();}});
+    dialog.querySelector("#cancel-injury").addEventListener("click",()=>dialog.close());dialog.addEventListener("close",()=>dialog.remove());dialog.showModal();
+  }
+  document.addEventListener("DOMContentLoaded",()=>{migrateLegacy();$("add-injury").addEventListener("click",add);$("injuries-list").addEventListener("click",e=>{const b=e.target.closest("[data-player][data-id]");if(!b)return;if(!confirm("Supprimer cette indisponibilité de la fiche joueur ?"))return;const db=injuriesDb(),id=b.dataset.player;db[id]=(db[id]||[]).filter(x=>String(x.id)!==b.dataset.id);write("playerInjuries",db);render();});render();});
+})();
 </script>
 <script>
 document.addEventListener("DOMContentLoaded", function () {
