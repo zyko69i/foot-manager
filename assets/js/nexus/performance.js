@@ -19,13 +19,28 @@
     });
   }
   function snapshot() {
-    return {
-      players: arr(read("players", [])),
-      matches: arr(read("matches", [])),
-      details: obj(read("matchDetails", {})),
-      evaluations: obj(read("evaluations", {})),
-      attendance: obj(read("attendance", {}))
-    };
+    var players = arr(read("players", [])), matches = arr(read("matches", []));
+    var details = obj(read("matchDetails", {})), evaluations = obj(read("evaluations", {}));
+    var attendance = obj(read("attendance", {})), auth = root.FootManagerAuth;
+    var user = auth && auth.getCurrentUser();
+    if (user && user.role === "entraineur" && auth) {
+      players = auth.filterPlayers(players);
+      matches = auth.filterMatches(matches);
+      var playerIds = Object.create(null), matchIds = Object.create(null), scopedDetails = {}, scopedEvaluations = {}, scopedAttendance = {};
+      players.forEach(function (player) { playerIds[String(player.id)] = true; });
+      matches.forEach(function (match) { matchIds[String(match.id)] = true; });
+      Object.keys(details).forEach(function (id) { if (matchIds[id]) scopedDetails[id] = details[id]; });
+      Object.keys(evaluations).forEach(function (id) { if (playerIds[id]) scopedEvaluations[id] = evaluations[id]; });
+      Object.keys(attendance).forEach(function (key) {
+        var parts = key.split("|"), category = parts[1] || "", team = parts.length >= 4 ? parts[2] : "Toutes les équipes";
+        if (auth.canAccessAssignment(category, team)) {
+          var row = attendance[key] && typeof attendance[key] === "object" ? attendance[key] : {};
+          scopedAttendance[key] = Object.keys(row).reduce(function (out, id) { if (playerIds[id]) out[id] = row[id]; return out; }, {});
+        }
+      });
+      details = scopedDetails; evaluations = scopedEvaluations; attendance = scopedAttendance;
+    }
+    return { players: players, matches: matches, details: details, evaluations: evaluations, attendance: attendance };
   }
   function analyzePlayer(player, data) {
     var id = String(player.id), matchRows = [], evaluationRows = arr(data.evaluations[id]).slice();
