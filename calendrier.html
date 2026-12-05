@@ -36,7 +36,9 @@ document.addEventListener('DOMContentLoaded', () => {
     catch (_) { return fallback; }
   };
   const allowed = window.FootManagerAuth ? FootManagerAuth.getAllowedCategories() : null;
-  const canSee = item => !Array.isArray(allowed) || allowed.includes(String(item.cat || '').toUpperCase());
+  const currentUser = window.FootManagerAuth && FootManagerAuth.getCurrentUser();
+  const userTeams = currentUser ? (Array.isArray(currentUser.teams) ? currentUser.teams.map(String) : (currentUser.team ? [String(currentUser.team)] : [])) : [];
+  const canSee = item => (!Array.isArray(allowed) || allowed.includes(String(item.cat || '').toUpperCase())) && (!userTeams.length || !item.team || item.team === 'Toutes les équipes' || userTeams.includes(String(item.team)));
   const matches = read('matches', []).filter(canSee);
   const trainings = read('trainings', []).filter(canSee);
   const sessions = read('trainingSessions', []).filter(canSee);
