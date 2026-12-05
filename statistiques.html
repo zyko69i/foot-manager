@@ -29,7 +29,11 @@
 document.addEventListener('DOMContentLoaded', () => {
   let players = JSON.parse(localStorage.getItem('players') || '[]');
   let matches = JSON.parse(localStorage.getItem('matches') || '[]');
-  let injuries = JSON.parse(localStorage.getItem('injuries') || '[]');
+  const injuryDb = JSON.parse(localStorage.getItem('playerInjuries') || '{}');
+  let injuries = Object.entries(injuryDb).flatMap(([playerId, entries]) => {
+    const player = players.find(p => String(p.id) === String(playerId));
+    return player && Array.isArray(entries) ? entries.filter(item => !item.end || /cours|confirmer/i.test(item.status || '')).map(item => ({ ...item, cat: player.cat, player: player.name })) : [];
+  });
 
   if (window.filterByRole) {
     players = filterByRole(players);
