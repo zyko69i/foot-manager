@@ -294,7 +294,7 @@
     index() {
       main.className = "dash";
       const t = today(), n = s => P.filter(p => p.status === s).length, q = encodeURIComponent;
-      const played = M.filter(done), c = r => played.filter(m => res(m) === r).length;
+      const played = (Array.isArray(M) ? M : []).filter(done), c = r => played.filter(m => res(m) === r).length;
       const bp = played.reduce((s, m) => s + m.sf, 0), bc = played.reduce((s, m) => s + m.sa, 0);
       const upcoming = M.filter(m => !done(m) && m.date >= t).sort((a, b) => (a.date + a.time).localeCompare(b.date + b.time));
       const noScore = M.filter(m => !done(m) && m.date < t);
