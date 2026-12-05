@@ -296,3 +296,31 @@ main.dash{max-width:1440px;padding-top:34px}
 @media(max-width:600px){.profile-hero{align-items:flex-start;padding:16px;gap:12px}.profile-avatar.large{width:58px;height:58px;flex-basis:58px}.profile-form{grid-template-columns:1fr}.profile-form .wide{grid-column:auto}.profile-card{padding:14px}.profile-timeline article{grid-template-columns:76px 1fr}.profile-topbar .btn{flex:1;text-align:center}}
 /* Couleurs de statut identiques dans tous les tableaux */
 .badge,.color-tag{font-weight:800}.badge.Actif,.badge.ok,.badge.Present,.badge.Présent{background:var(--fm-green-bg);color:var(--fm-green)}.badge.Blessé,.badge.Absent,.badge.off{background:var(--fm-red-bg);color:var(--fm-red)}.badge.Suspendu,.badge.Retard,.badge.warning{background:var(--fm-amber-bg);color:var(--fm-amber)}.badge.Excusé,.badge.info{background:#e8f2ff;color:var(--fm-blue)}
+
+
+/* MENU PRINCIPAL — bouton compact, sans pastille ni ombre */
+.floating-burger {
+  position: fixed !important;
+  top: 18px !important;
+  left: 20px !important;
+  width: 36px !important;
+  height: 36px !important;
+  padding: 0 !important;
+  border: 0 !important;
+  border-radius: 8px !important;
+  background: transparent !important;
+  box-shadow: none !important;
+  color: #e8f4fc !important;
+  transform: none !important;
+}
+.floating-burger:hover,
+.floating-burger:focus-visible {
+  background: rgba(255,255,255,.09) !important;
+  box-shadow: none !important;
+  transform: none !important;
+}
+.burger-mark { width: 18px !important; gap: 4px !important; }
+.burger-mark i { height: 2px !important; background: #e8f4fc !important; border-radius: 2px !important; }
+@media (max-width: 640px) {
+  .floating-burger { top: 14px !important; left: 12px !important; width: 36px !important; height: 36px !important; }
+}
