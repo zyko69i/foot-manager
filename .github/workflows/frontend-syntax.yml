@@ -4,7 +4,11 @@ on:
   push:
     branches: [main]
     paths:
+      - "*.js"
       - "**/*.js"
+      - "*.html"
+      - "**/*.html"
+      - "scripts/*.mjs"
       - ".github/workflows/frontend-syntax.yml"
   pull_request:
     paths:
@@ -33,3 +37,7 @@ jobs:
             echo "Checking $file"
             node --check "$file"
           done < <(find . -type f -name '*.js' -not -path './.git/*' -print0)
+      - name: Parse inline JavaScript in HTML pages
+        run: |
+          node --check scripts/check-inline-scripts.mjs
+          node scripts/check-inline-scripts.mjs
