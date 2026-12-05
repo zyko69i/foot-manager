@@ -7,7 +7,8 @@ function validDate(s){if(!/^\d{4}-\d{2}-\d{2}$/.test(String(s||"")))return false
 function collect(){
  var matches=arr(read("matches",[])),players=arr(read("players",[])),details=read("matchDetails",{}),campaigns=read("convocaCampaigns",{}),attendance=read("attendance",{}),attendanceLinks=read("attendanceMatchLinks",{}),issues=[],ids={},playerIds={};
  var auth=root.FootManagerAuth,user=auth&&auth.getCurrentUser();
- if(user&&user.role==="entraineur"&&auth){
+ if(!user||(user.role!=="admin"&&user.role!=="entraineur")){matches=[];players=[];details={};campaigns={};attendance={};attendanceLinks={};}
+ else if(user.role==="entraineur"&&auth){
   matches=auth.filterMatches(matches);players=auth.filterPlayers(players);
   var visibleMatchIds=Object.create(null),visiblePlayerIds=Object.create(null),scopedDetails={},scopedCampaigns={},scopedLinks={};
   matches.forEach(function(m){visibleMatchIds[String(m.id)]=true;});
