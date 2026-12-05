@@ -880,7 +880,7 @@ ${sec("Derniers résultats", "matchs.html", last.length ? tbl(["Date", "Cat.", "
           });
           if (!docsDeleted) { $("msg").textContent = "Le stockage des documents est utilisé par un autre onglet. Ferme les autres onglets MIMOUNI Gestion puis recommence."; e.target.value = ""; return; }
           store.set("documentFiles", []);
-          store.set("players", j.players.map(cleanP)); store.set("matches", j.matches.map(cleanM)); store.set("trainings", Array.isArray(j.trainings) ? j.trainings.map(cleanT) : []); store.set("contacts", Array.isArray(j.contacts) ? j.contacts.map(cleanC) : []);
+          store.set("players", cloneRows(j.players)); store.set("matches", cloneRows(j.matches)); store.set("trainings", Array.isArray(j.trainings) ? cloneRows(j.trainings) : []); store.set("contacts", Array.isArray(j.contacts) ? cloneRows(j.contacts) : []);
           ["pres", "attendance", "attendanceMatchLinks", "conv", "convocaCampaigns", "docs", "evaluations", "matchDetails", "trainingPlans", "trainingLoad", "transportPlans", "playerJourney", "playerInjuries", "playerGoals"].forEach(k => store.set(k, j[k] && typeof j[k] === "object" && !Array.isArray(j[k]) ? j[k] : {}));
           store.set("trainingLoadHistory", Array.isArray(j.trainingLoadHistory) ? j.trainingLoadHistory : []);
           store.set("trainingSessions", Array.isArray(j.trainingSessions) ? j.trainingSessions : []);
