@@ -61,9 +61,20 @@ assert.match(commonSource, /P = cloneRows\(rawP\)\.filter\(canSeePlayer\)/);
 assert.match(commonSource, /M = cloneRows\(rawM\)\.filter/);
 assert.match(commonSource, /cloneRows\(j\.players\)/, "restore must preserve imported player records");
 assert.match(commonSource, /cloneRows\(j\.matches\)/, "restore must preserve imported match records");
+for (const key of ["rawP", "rawM", "rawT", "rawC"]) {
+  assert.match(commonSource, new RegExp("nextId\\(" + key + "\\)"), "new IDs must be allocated against all records, not only the visible subset");
+}
+assert.match(commonSource, /String\(x\.id\) === String\(id\)/, "form lookups must compare IDs consistently");
+assert.match(commonSource, /linkedSessionRecord.*canAccessAssignment/s, "attendance session links must be authorized");
 
 assert.match(matchSource, /read\("matchDetails"/);
 assert.match(matchSheetSource, /all\[id\]=next/);
+assert.match(matchSheetSource, /playerId:String\(tr\.dataset\.player\)/, "match sheet must preserve player ID values");
+assert.match(matchSheetSource, /preservedRows\.concat\(data\)/, "match sheet save must preserve out-of-scope legacy rows");
+assert.match(transportSource, /Object\.keys\(plans\)\.filter\(canReadMatch\)/, "transport API must filter plans by assigned match");
+assert.doesNotMatch(transportSource, /delete plans\[key\]/, "rendering a scoped transport view must not delete other teams' plans");
+assert.match(read("blessures.html"), /auth\.filterPlayers\(read\("players"/, "injuries must use exact player/team scope");
+assert.match(read("calendrier.html"), /auth\.canAccessAssignment\(item\.cat, item\.team/, "calendar must use exact category/team scope");
 assert.match(matchSource, /read\("attendanceMatchLinks"/);
 assert.match(matchSource, /read\("convocaCampaigns"/);
 assert.match(convocaSource, /var KEY = "convocaCampaigns"/);
