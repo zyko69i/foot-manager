@@ -6,12 +6,12 @@ function norm(v){return String(v==null?"":v).normalize("NFD").replace(/[\u0300-\
 function arr(v){return Array.isArray(v)?v:[];}
 function getCoaches(){var raw=read("coaches",{});return arr(Array.isArray(raw)?raw:raw.items);}
 function collect(){
- var coaches=getCoaches(),players=arr(read("players",[])),sessions=arr(read("trainingSessions",[])),plans=read("trainingPlans",{}),trainings=arr(read("trainings",[])),issues=[],byName={};
+ var coaches=getCoaches(),players=arr(read("players",[])),sessions=arr(read("trainingSessions",[])),plans=read("trainingPlans",{}),trainings=arr(read("trainings",[])),issues=[],byName={},byId={};
  function issue(level,code,message,coach){issues.push({level:level,code:code,message:message,coach:coach||""});}
  coaches.forEach(function(c,i){
   var name=String(c.name||"").trim(),key=norm(name),cats=arr(c.categories);
   if(!name)issue("error","missing-name","Fiche entraîneur sans nom (entrée "+(i+1)+").");
-  if(key){byName[key]=byName[key]||[];byName[key].push(c);}
+  if(key){byName[key]=byName[key]||[];byName[key].push(c);}if(c.id==null||String(c.id).trim()==="")issue("error","missing-coach-id",(name||"Entraîneur")+" : identifiant de fiche absent.",name);else{var idKey=String(c.id);byId[idKey]=byId[idKey]||[];byId[idKey].push(c);if(byId[idKey].length>1)issue("error","duplicate-coach-id","Identifiant de fiche entraîneur dupliqué : "+idKey+".",name);}
   if(!cats.length)issue("warning","no-category",(name||"Un entraîneur")+" : aucune catégorie affectée.",name);
   cats.forEach(function(cat){if(CATS.indexOf(cat)<0)issue("error","invalid-category",(name||"Entraîneur")+ " : catégorie inconnue (« "+cat+" »).",name);});
   if(c.experienceYears!==""&&c.experienceYears!=null&&(!Number.isFinite(Number(c.experienceYears))||Number(c.experienceYears)<0))issue("error","invalid-experience",name+" : expérience invalide.",name);
@@ -20,16 +20,16 @@ function collect(){
   hist.forEach(function(h){if(h.sessions!=null&&(!Number.isFinite(Number(h.sessions))||Number(h.sessions)<0))issue("error","invalid-history-sessions",name+" : nombre de séances invalide dans l'historique.",name);if(h.attendanceRate!=null&&(!Number.isFinite(Number(h.attendanceRate))||Number(h.attendanceRate)<0||Number(h.attendanceRate)>100))issue("error","invalid-history-attendance",name+" : taux de présence hors de 0 à 100 %.",name);});
  });
  Object.keys(byName).forEach(function(k){if(byName[k].length>1)issue("warning","duplicate-name","Plusieurs fiches portent le même nom : "+byName[k].map(function(c){return c.name;}).join(" / ")+".");});
- function checkAssignment(label,coach,cat){
-  var value=String(coach||"").trim();if(!value)return;
-  var matches=byName[norm(value)];
-  if(!matches||!matches.length){issue("warning","unknown-coach",label+" : « "+value+" » ne correspond à aucune fiche entraîneur.",value);return;}
-  if(cat){matches.forEach(function(c){var assigned=arr(c.categories);if(assigned.length&&assigned.indexOf(cat)<0)issue("warning","category-mismatch",c.name+" est affecté à "+assigned.join(", ")+" mais apparaît sur "+cat+" ("+label+").",c.name);});}
+ function checkAssignment(label,coach,cat,coachId){
+  var value=String(coach||"").trim(),matches=[];
+  if(coachId!=null&&String(coachId).trim()!==""){matches=byId[String(coachId)]||[];if(!matches.length){issue("error","unknown-coach-id",label+" : la fiche entraîneur liée ("+coachId+") est introuvable.",value);return;}}
+  else{if(!value)return;matches=byName[norm(value)]||[];if(!matches.length){issue("warning","unknown-coach",label+" : « "+value+" » ne correspond à aucune fiche entraîneur.",value);return;}issue("warning","legacy-coach-link",label+" : entraîneur renseigné par nom uniquement ; la liaison par identifiant manque.",value);}
+  if(cat){matches.forEach(function(c){var assigned=arr(c.categories);if(assigned.length&&assigned.indexOf(cat)<0)issue("error","category-mismatch",c.name+" est affecté à "+assigned.join(", ")+" mais apparaît sur "+cat+" ("+label+").",c.name);});}
  }
- sessions.forEach(function(s){checkAssignment("Séance "+(s.date||"sans date")+" · "+(s.cat||"catégorie inconnue"),s.coach,s.cat);});
- trainings.forEach(function(t){var p=plans&&plans[t.id];if(p&&p.coach)checkAssignment("Créneau "+(t.cat||"")+" · "+(t.day||"")+" "+(t.time||""),p.coach,t.cat);});
+ sessions.forEach(function(s){checkAssignment("Séance "+(s.date||"sans date")+" · "+(s.cat||"catégorie inconnue"),s.coach,s.cat,s.coachId);});
+ trainings.forEach(function(t){var p=plans&&plans[t.id];if(p&&(p.coachId||p.coach))checkAssignment("Créneau "+(t.cat||"")+" · "+(t.day||"")+" "+(t.time||""),p.coach,t.cat,p.coachId);});
  var active=coaches.filter(function(c){return !c.status||norm(c.status)==="actif";}).length;
- var referenced=sessions.filter(function(s){return String(s.coach||"").trim();}).length;
+ var referenced=sessions.filter(function(s){return s.coachId!=null||String(s.coach||"").trim();}).length;
  return {generatedAt:new Date().toISOString(),coachCount:coaches.length,activeCount:active,sessionCount:sessions.length,assignedSessions:referenced,issues:issues,errors:issues.filter(function(x){return x.level==="error";}).length,warnings:issues.filter(function(x){return x.level==="warning";}).length};
 }
 function getStatus(){var r=collect();return {available:true,version:"1.0.0",readOnly:true,coachCount:r.coachCount,errors:r.errors,warnings:r.warnings,execution:"local-audit"};}
