@@ -847,8 +847,8 @@ ${sec("Derniers résultats", "matchs.html", last.length ? tbl(["Date", "Cat.", "
           store.set("trainingLoadHistory", Array.isArray(j.trainingLoadHistory) ? j.trainingLoadHistory : []);
           store.set("trainingSessions", Array.isArray(j.trainingSessions) ? j.trainingSessions : []);
           store.set("transportVehicles", Array.isArray(j.transportVehicles) ? j.transportVehicles : []);
-          store.set("accounts", Array.isArray(j.accounts) ? j.accounts : []);
-          ["injuries","payments","events","announcements","journal","pendingSync"].forEach(k => store.set(k, Array.isArray(j[k]) ? j[k] : []));
+          if (Array.isArray(j.accounts)) store.set("accounts", j.accounts);
+          ["injuries","payments","events","announcements","journal","pendingSync"].forEach(k => { if (Array.isArray(j[k])) store.set(k, j[k]); });
           ["convCat","convTeam","presCat","presTeam","docCat"].forEach(k => { if (typeof j[k] === "string") store.set(k, j[k]); });
           if (typeof j.lastSync === "string") store.set("lastSync", j.lastSync);
           localStorage.removeItem("currentUser");
