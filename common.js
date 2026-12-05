@@ -758,7 +758,7 @@ ${sec("Derniers résultats", "matchs.html", last.length ? tbl(["Date", "Cat.", "
         $("fm-session-dialog").close();draw();toast("Séance enregistrée. Prépare maintenant l’appel des joueurs.");
       });
       $("fv").addEventListener("change",draw);
-      $("add").addEventListener("click",()=>dialog("Ajouter un entraînement",TF,{day:"Lundi",time:"18:00",dur:90,cat:Array.isArray(scopeCategories)?(scopeCategories[0]||"U13"):"U13",team:scopeTeams.length===1?scopeTeams[0]:"Équipe 1",venue:VENUES[0].n},vT(null),o=>{T.push({id:nextId(T),...pt(o)});saveT();draw();toast("Entraînement ajouté.");}));
+      $("add").addEventListener("click",()=>dialog("Ajouter un entraînement",TF,{day:"Lundi",time:"18:00",dur:90,cat:Array.isArray(scopeCategories)?(scopeCategories[0]||"U13"):"U13",team:scopeTeams.length?scopeTeams[0]:"Équipe 1",venue:VENUES[0].n},vT(null),o=>{T.push({id:nextId(T),...pt(o)});saveT();draw();toast("Entraînement ajouté.");}));
       $("tbl").addEventListener("click",e=>{
         const b=e.target.closest("button");if(!b)return;
         if(b.dataset.planNew!==undefined){const t=T.find(x=>String(x.id)===b.dataset.planNew);if(t)openSession(t,null);return;}
