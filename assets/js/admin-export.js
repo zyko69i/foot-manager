@@ -35,11 +35,14 @@
 
   function exportAll() {
     try {
+      const localData = readLocalData();
+      if (!Array.isArray(localData.players)) localData.players = [];
+      if (!Array.isArray(localData.matches)) localData.matches = [];
       const payload = {
         app: "Foot Manager",
         version: 2,
         exportedAt: new Date().toISOString(),
-        localData: readLocalData(),
+        localData,
         excluded: [
           "Les fichiers joints stockés dans IndexedDB ne sont pas inclus.",
           "La session active n'est pas exportée : il faudra se reconnecter après restauration."
