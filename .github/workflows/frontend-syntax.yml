@@ -45,3 +45,7 @@ jobs:
         run: |
           node --check scripts/check-inline-scripts.mjs
           node scripts/check-inline-scripts.mjs
+      - name: Check local HTML links and assets
+        run: |
+          node --check scripts/check-html-assets.mjs
+          node scripts/check-html-assets.mjs
