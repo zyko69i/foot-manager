@@ -71,25 +71,41 @@
   const cleanT = (t, i) => ({ id: Number.isInteger(t.id) ? t.id : i, day: DAYS.includes(t.day) ? t.day : "Lundi", time: hm(t.time) === null ? "18:00" : t.time, dur: Math.min(Math.max(int(t.dur, 300), 15), 300), venue: VENUES.some(v => v.n === t.venue) ? t.venue : VENUES[0].n, cat: CATS.includes(t.cat) ? t.cat : "U6", team: TEAM_OPTIONS.includes(t.team) ? t.team : "Toutes les équipes" });
   const cleanC = (c, i) => ({ id: Number.isInteger(c.id) ? c.id : i, name: sp(c.name).slice(0, 60), role: ROLES.includes(c.role) ? c.role : "Autre", cat: CATS.includes(c.cat) ? c.cat : "", phone: PH.test(sp(c.phone)) ? sp(c.phone) : "", email: EM.test(sp(c.email)) ? sp(c.email).slice(0, 80) : "" });
   function fillNums(list) { CATS.forEach(c => { const used = new Set(list.filter(p => p.cat === c && p.num).map(p => p.num)); list.filter(p => p.cat === c && !p.num).forEach(p => { let n = 1; while (used.has(n)) n++; p.num = n; used.add(n); }); }); }
-  let P, M, T, C;
-  const saveP = () => store.set("players", P), saveM = () => store.set("matches", M), saveT = () => store.set("trainings", T), saveC = () => store.set("contacts", C);
-  function normalizeTeams(players){const counts={};players.forEach(p=>{if(p.team){const k=p.cat+"|"+p.team;counts[k]=(counts[k]||0)+1;}});players.forEach(p=>{if(!TEAM_NAMES.includes(p.team)||(counts[p.cat+"|"+p.team]||0)>TEAM_LIMIT){const target=TEAM_NAMES.find(t=>(counts[p.cat+"|"+t]||0)<TEAM_LIMIT);if(target){if(p.team){const old=p.cat+"|"+p.team;counts[old]=Math.max(0,(counts[old]||1)-1);}p.team=target;const k=p.cat+"|"+target;counts[k]=(counts[k]||0)+1;}else p.team="";}});}
-  const firstAvailableTeam=(cat,exclude)=>TEAM_NAMES.find(t=>P.filter(p=>p!==exclude&&p.cat===cat&&p.team===t).length<TEAM_LIMIT)||TEAM_NAMES[5];
+  let P, M, T, C, rawP = [], rawM = [], rawT = [], rawC = [];
   const scopeUser = window.FootManagerAuth && window.FootManagerAuth.getCurrentUser();
-  const scopeCategories = scopeUser && scopeUser.role === "entraineur" && window.FootManagerAuth ? window.FootManagerAuth.getAllowedCategories() : null;
-  const scopeTeams = scopeUser && scopeUser.role === "entraineur" ? (Array.isArray(scopeUser.teams) ? scopeUser.teams.map(String) : (scopeUser.team ? [String(scopeUser.team)] : [])) : [];
-  const canAccessAssignment = (cat, team) => scopeUser?.role !== "entraineur" || (Array.isArray(scopeCategories) && scopeCategories.includes(String(cat)) && (!scopeTeams.length || scopeTeams.includes(String(team)) || (String(team)==="Toutes les équipes" && scopeTeams.length>1)));
-  const canSeePlayer = player => canAccessAssignment(player.cat, player.team);
-  const visiblePlayers = () => P.filter(canSeePlayer);
-  function loadAll(save) {
+  const canAccessAssignment = (cat, team) => {
+    if (!scopeUser) return false;
+    if (scopeUser.role === "admin" || scopeUser.role === "secretariat") return true;
+    return !!(window.FootManagerAuth && window.FootManagerAuth.canAccessAssignment(cat, team));
+  };
+  const canSeePlayer = player => canAccessAssignment(player && player.cat, player && player.team);
+  const cloneRows = rows => JSON.parse(JSON.stringify(Array.isArray(rows) ? rows : []));
+  function mergeScoped(raw, current, predicate) {
+    if (!scopeUser || scopeUser.role !== "entraineur") return cloneRows(current);
+    return cloneRows(raw.filter(item => !predicate(item))).concat(cloneRows(current));
+  }
+  const saveScoped = (key, current, raw, predicate, setter) => {
+    const merged = mergeScoped(raw, current, predicate);
+    const ok = store.set(key, merged);
+    if (ok) setter(cloneRows(merged));
+    return ok;
+  };
+  const saveP = () => saveScoped("players", P, rawP, canSeePlayer, value => { rawP = value; });
+  const saveM = () => saveScoped("matches", M, rawM, item => canAccessAssignment(item && item.cat, item && item.team), value => { rawM = value; });
+  const saveT = () => saveScoped("trainings", T, rawT, item => canAccessAssignment(item && item.cat, item && item.team), value => { rawT = value; });
+  const saveC = () => saveScoped("contacts", C, rawC, item => canAccessAssignment(item && item.cat, item && item.team), value => { rawC = value; });
+  const firstAvailableTeam = (cat, exclude) => TEAM_NAMES.find(t => P.filter(p => p !== exclude && p.cat === cat && p.team === t).length < TEAM_LIMIT) || TEAM_NAMES[5];
+  function loadAll() {
     const p = store.get("players", []), m = store.get("matches", []);
-    P = Array.isArray(p) ? p.map(cleanP) : [];
-    normalizeTeams(P); fillNums(P);
-    M = Array.isArray(m) ? m.map(cleanM) : [];
     const t = store.get("trainings", []), contacts = store.get("contacts", []);
-    T = Array.isArray(t) ? t.map(cleanT) : [];
-    C = Array.isArray(contacts) ? contacts.map(cleanC) : [];
-    if (save) { saveP(); saveM(); saveT(); saveC(); }
+    rawP = Array.isArray(p) ? cloneRows(p) : [];
+    rawM = Array.isArray(m) ? cloneRows(m) : [];
+    rawT = Array.isArray(t) ? cloneRows(t) : [];
+    rawC = Array.isArray(contacts) ? cloneRows(contacts) : [];
+    P = cloneRows(rawP).filter(canSeePlayer);
+    M = cloneRows(rawM).filter(item => canAccessAssignment(item && item.cat, item && item.team));
+    T = cloneRows(rawT).filter(item => canAccessAssignment(item && item.cat, item && item.team));
+    C = cloneRows(rawC).filter(item => canAccessAssignment(item && item.cat, item && item.team));
   }
   const journeyDb = () => store.get("playerJourney", {});
   function recordJourneyEvent(playerId, event) {
@@ -110,7 +126,7 @@
   const done = m => m.sf !== null && m.sa !== null;
   const res = m => m.sf > m.sa ? "V" : m.sf < m.sa ? "D" : "N";
   const RB = { V: "Actif", N: "Suspendu", D: "Blessé" };
-  loadAll(true);
+  // Le chargement ne réécrit jamais les données : toute normalisation doit être explicite.\n  loadAll();
 
   // ---------- Formulaires ----------
   function dialog(title, fields, v, validate, onSave) {
@@ -903,7 +919,7 @@ ${sec("Derniers résultats", "matchs.html", last.length ? tbl(["Date", "Cat.", "
   applyRoleAccess();
   // Synchronisation entre onglets
   window.addEventListener("storage", e => {
-    if (e.storageArea === localStorage && pages[renderPage]) { loadAll(false); pages[renderPage](); }
+    if (e.storageArea === localStorage && pages[renderPage]) { loadAll(); pages[renderPage](); }
   });
   // Manifeste installable et indication de connexion.
   const pwaManifest = document.createElement("link");
