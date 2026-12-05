@@ -196,7 +196,7 @@
     const clubName = store.get("club", DEF_CLUB);
     document.title = ((NAV.find(n => n[0] === currentFile) || [0, "Foot Manager"])[1]) + " – " + clubName;
     document.body.insertAdjacentHTML("afterbegin", `<header><div class="logo" id="logo"></div></header>
-<button class="floating-burger" id="burger" type="button" aria-label="Ouvrir le menu" aria-controls="menu" aria-expanded="false"><span class="burger-mark" aria-hidden="true"><i></i><i></i><i></i></span><span class="burger-shield" aria-hidden="true"></span></button>
+<button class="floating-burger" id="burger" type="button" aria-label="Ouvrir le menu" aria-controls="menu" aria-expanded="false"><span class="burger-mark" aria-hidden="true"><i></i><i></i><i></i></span></button>
 <div id="overlay"></div>
 <nav id="menu" aria-label="Menu principal"><div class="nav-header"><div class="nav-brand"><img src="assets/images/favicon.svg" alt=""><div><strong id="navname"></strong><small>Gestion football</small></div></div></div><div class="nav-grid">${NAV.map(([h,t]) => `<a class="nav-card${h === currentFile ? " active" : ""}" href="${h}"${h === currentFile ? ' aria-current="page"' : ""}><span class="nav-card-icon" aria-hidden="true">◆</span><span>${t}</span><b aria-hidden="true">›</b></a>`).join("")}</div></nav>`);
     $("logo").textContent = clubName; $("navname").textContent = clubName;
@@ -226,7 +226,7 @@
   const club = store.get("club", DEF_CLUB);
   document.title = ((NAV.find(n => n[0] === currentFile) || [0, "Foot Manager"])[1]) + " – " + club;
   document.body.innerHTML = `<header><div class="logo" id="logo"></div></header>
-<button class="floating-burger" id="burger" type="button" aria-label="Ouvrir le menu" aria-controls="menu" aria-expanded="false"><span class="burger-mark" aria-hidden="true"><i></i><i></i><i></i></span><span class="burger-shield" aria-hidden="true"></span></button>
+<button class="floating-burger" id="burger" type="button" aria-label="Ouvrir le menu" aria-controls="menu" aria-expanded="false"><span class="burger-mark" aria-hidden="true"><i></i><i></i><i></i></span></button>
 <div id="overlay"></div>
 <nav id="menu" aria-label="Menu principal"><div class="nav-header"><div class="nav-brand"><img src="assets/images/favicon.svg" alt=""><div><strong id="navname"></strong><small>Gestion football</small></div></div></div><div class="nav-grid">${NAV.map(([h, t]) => `<a class="nav-card${h === currentFile ? " active" : ""}" href="${h}"${h === currentFile ? ' aria-current="page"' : ""}><span class="nav-card-icon" aria-hidden="true">◆</span><span>${t}</span><b aria-hidden="true">›</b></a>`).join("")}</div></nav>
 <main id="main"></main>`;
