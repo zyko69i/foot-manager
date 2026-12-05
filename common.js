@@ -476,8 +476,8 @@ ${sec("Derniers résultats", "matchs.html", last.length ? tbl(["Date", "Cat.", "
       $("tbl").addEventListener("click", e => {
         const b = e.target.closest("button"); if (!b) return;
         const id = +(b.dataset.e ?? b.dataset.d), m = M.find(x => x.id === id); if (!m) return;
-        if (b.dataset.e !== undefined) dialog("Modifier le match", MF, { ...m, home: m.home ? "Domicile" : "Extérieur", sf: m.sf ?? "", sa: m.sa ?? "" }, vM(m), o => { Object.assign(m, ml(o)); saveM(); draw(); });
-        else if (confirm("Supprimer le match contre " + m.opp + " ?")) { M.splice(M.indexOf(m), 1); saveM(); draw(); }
+        if (b.dataset.e !== undefined) dialog("Modifier le match", MF, { ...m, home: m.home ? "Domicile" : "Extérieur", sf: m.sf ?? "", sa: m.sa ?? "" }, vM(m), o => { const changedIdentity=m.date!==o.date||m.cat!==o.cat||m.team!==o.team,details=store.get("matchDetails",{}),campaigns=store.get("convocaCampaigns",{}),links=store.get("attendanceMatchLinks",{}),hasLinked=!!details[String(m.id)]||!!campaigns[String(m.id)]||Object.values(links).some(x=>String(x)===String(m.id));if(changedIdentity&&hasLinked){toast("Impossible de changer la date, la catégorie ou l’équipe : ce match possède déjà une feuille, une convocation ou un appel lié. Supprime d’abord les liens concernés.");return;}Object.assign(m, ml(o)); saveM(); draw(); });
+        else if (confirm("Supprimer le match contre " + m.opp + " ? Sa feuille individuelle, sa convocation liée et ses liens d’appel seront également supprimés. Les feuilles de présence resteront consultables sans lien au match.")) { M.splice(M.indexOf(m), 1); saveM(); const details=store.get("matchDetails",{});delete details[String(m.id)];store.set("matchDetails",details);const campaigns=store.get("convocaCampaigns",{});delete campaigns[String(m.id)];store.set("convocaCampaigns",campaigns);const links=store.get("attendanceMatchLinks",{});Object.keys(links).forEach(k=>{if(String(links[k])===String(m.id))delete links[k];});store.set("attendanceMatchLinks",links);draw(); }
       });
       draw();
     },
