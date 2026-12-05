@@ -34,6 +34,11 @@ function doLogin(e) {
     document.getElementById('error').textContent = 'Identifiant ou code incorrect';
   }
 }
+document.addEventListener('DOMContentLoaded', () => {
+  let accounts = [];
+  try { accounts = JSON.parse(localStorage.getItem('accounts') || '[]'); } catch (_) {}
+  if (!accounts.length) location.replace('comptes.html');
+});
 </script>
 </body>
 </html>
