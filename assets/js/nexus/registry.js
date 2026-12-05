@@ -12,6 +12,7 @@
     { id: "coachs", name: "COACHS", domain: "coaches-and-team-assignments", role: "specialist", permissions: ["read:coach-assignments", "read:teams", "read:players", "draft:coach-workspace"] },
     { id: "match", name: "MATCH", domain: "fixtures-results-and-match-sheets", role: "specialist", permissions: ["read:teams", "read:players", "read:matches", "draft:match-sheet", "draft:statistics"] },
     { id: "performance", name: "PERFORMANCE", domain: "player-statistics-and-development", role: "specialist", permissions: ["read:players", "read:match-details", "read:evaluations", "read:attendance", "draft:progress-report"] },
+    { id: "joueur", name: "JOUEUR", domain: "individual-player-profile-and-coaching-review", role: "specialist", permissions: ["read:player-profile", "read:match-details", "read:evaluations", "read:attendance", "draft:individual-review"] },
     { id: "admin", name: "ADMIN", domain: "documents-registration-and-administration", role: "specialist", permissions: ["read:administrative-records", "draft:documents", "draft:follow-ups"] },
     { id: "communication", name: "COMMUNICATION", domain: "parent-and-club-communications", role: "specialist", permissions: ["read:contacts", "read:convocations", "draft:parent-messages", "draft:reminders"] }
   ];
