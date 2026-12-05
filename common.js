@@ -115,8 +115,8 @@
     store.set("playerJourney", all);
   }
   function purge(id) { // supprime les traces d'un joueur supprimé
-    const md = store.get("matchDetails", {}); Object.keys(md).forEach(mid => { if (Array.isArray(md[mid].players)) md[mid].players = md[mid].players.filter(x => x.playerId !== id); }); store.set("matchDetails", md);
-    ["pres", "conv"].forEach(k => { const o = store.get(k, {}); Object.keys(o).forEach(c => { o[c] = o[c].filter(i => i !== id); }); store.set(k, o); });
+    const md = store.get("matchDetails", {}); Object.keys(md).forEach(mid => { if (Array.isArray(md[mid].players)) md[mid].players = md[mid].players.filter(x => String(x.playerId) !== String(id)); }); store.set("matchDetails", md);
+    ["pres", "conv"].forEach(k => { const o = store.get(k, {}); Object.keys(o).forEach(c => { o[c] = o[c].filter(i => String(i) !== String(id)); }); store.set(k, o); });
     const dc = store.get("docs", {}); delete dc[id]; store.set("docs", dc);
     const ev = store.get("evaluations", {}); delete ev[id]; store.set("evaluations", ev);
     ["playerInjuries","playerGoals"].forEach(k => { const x=store.get(k,{}); delete x[id]; store.set(k,x); });
@@ -308,7 +308,7 @@ ${sec("Derniers résultats", "matchs.html", last.length ? tbl(["Date", "Cat.", "
         const row = e.target.closest("tr[data-player-id]");
         if (row && !e.target.closest("button,a,input,select,label")) { location.href = "progression.html?id=" + row.dataset.playerId; return; }
         const b = e.target.closest("button"); if (!b) return;
-        const id = +(b.dataset.e ?? b.dataset.d), p = P.find(x => x.id === id); if (!p) return;
+        const id = b.dataset.e ?? b.dataset.d, p = P.find(x => String(x.id) === String(id)); if (!p) return;
         if (b.dataset.e !== undefined) dialog("Modifier le joueur", PF, p, vP(p), o => { const previousCategory = p.cat; Object.assign(p, pl(o)); if (previousCategory !== p.cat) recordJourneyEvent(p.id, { date: today(), category: p.cat, type: "category", title: "Passage en " + p.cat, notes: "Changement de catégorie enregistré depuis la fiche joueur." }); saveP(); draw(); });
         else if (confirm("Supprimer " + p.name + " ?")) { P.splice(P.indexOf(p), 1); saveP(); purge(id); draw(); }
       });
@@ -415,7 +415,7 @@ ${sec("Derniers résultats", "matchs.html", last.length ? tbl(["Date", "Cat.", "
         const categoryAvg=average(categoryPlayers,x=>overall(x.entry.ratings));
         const categoryGroups=GROUPS.filter(g=>g.title!=="Gardien"||player.pos==="Gardien").map(g=>({name:g.title,player:cur?familyScore(cur,g):null,avg:average(categoryPlayers.map(x=>familyScore(x.entry,g)).filter(x=>x!==null),x=>x)}));
         const categoryHtml=cur&&categoryAvg!==null?'<div class="pf-compare-kpi"><div><span>Joueur</span><strong>'+overall(cur.ratings)+'/99</strong></div><div><span>Moyenne '+esc(player.cat)+'</span><strong>'+categoryAvg+'/99</strong></div><div><span>Écart</span><strong class="'+(overall(cur.ratings)>=categoryAvg?'positive':'negative')+'">'+(overall(cur.ratings)>categoryAvg?'+':'')+(overall(cur.ratings)-categoryAvg)+'</strong></div></div>'+categoryGroups.map(g=>'<div class="pf-bar-row"><span>'+esc(g.name)+'</span><div class="pf-bar"><i style="width:'+Math.max(0,Math.min(100,g.player||0))+'%;background:'+color(g.player||0)+'"></i></div><strong>'+(g.player===null?'—':g.player)+'</strong><small>Cat. '+(g.avg===null?'—':g.avg)+'</small></div>').join("")+'<p class="pf-note">'+categoryPlayers.length+' joueur(s) de la catégorie avec une évaluation. Moyenne des joueurs de même catégorie et de même poste, sur leur dernière évaluation disponible.</p>':'<p class="pf-note">Il faut au moins une évaluation pour ce joueur et des évaluations dans sa catégorie.</p>';
-        const md=store.get("matchDetails",{}), matchRows=Object.entries(md).map(([id,d])=>({match:M.find(m=>String(m.id)===String(id)),detail:d,record:(d.players||[]).find(x=>Number(x.playerId)===player.id)})).filter(x=>x.match&&x.record);
+        const md=store.get("matchDetails",{}), matchRows=Object.entries(md).map(([id,d])=>({match:M.find(m=>String(m.id)===String(id)),detail:d,record:(d.players||[]).find(x=>String(x.playerId)===String(player.id))})).filter(x=>x.match&&x.record);
         const appearances=matchRows.filter(x=>x.record.role==="Titulaire"||x.record.role==="Remplaçant"), starts=appearances.filter(x=>x.record.role==="Titulaire").length, subs=appearances.filter(x=>x.record.role==="Remplaçant").length, minutes=appearances.reduce((a,x)=>a+(Number(x.record.minutes)||0),0);
         const attendance=store.get("attendance",{}), attendanceRows=Object.entries(attendance).filter(([key,val])=>{const parts=key.split("|");return (parts[0]==="Entraînement"||parts[0]==="Match")&&val&&Object.prototype.hasOwnProperty.call(val,String(player.id));});
         const trainRows=attendanceRows.filter(([key])=>key.startsWith("Entraînement|")), matchAttendanceRows=attendanceRows.filter(([key])=>key.startsWith("Match|"));
@@ -500,7 +500,7 @@ ${sec("Derniers résultats", "matchs.html", last.length ? tbl(["Date", "Cat.", "
       $("add").addEventListener("click", () => { const matchFields=MF.map(field=>field.n==="cat"&&Array.isArray(scopeCategories)?{...field,o:scopeCategories}:field.n==="team"&&scopeTeams.length?{...field,o:scopeTeams}:field); const matchCat=Array.isArray(scopeCategories)?(scopeCategories[0]||"U13"):"U13",matchTeam=scopeTeams.length?scopeTeams[0]:"Équipe 1"; dialog("Ajouter un match", matchFields, { date: today(), time: "", cat: matchCat, team: matchTeam, comp: "Championnat", home: "Domicile", sf: "", sa: "" }, vM(null), o => { M.push({ id: nextId(rawM), ...ml(o) }); saveM(); draw(); toast("Match ajouté."); }); });
       $("tbl").addEventListener("click", e => {
         const b = e.target.closest("button"); if (!b) return;
-        const id = +(b.dataset.e ?? b.dataset.d), m = M.find(x => x.id === id); if (!m) return;
+        const id = b.dataset.e ?? b.dataset.d, m = M.find(x => String(x.id) === String(id)); if (!m) return;
         if (b.dataset.e !== undefined) { const matchFields=MF.map(field=>field.n==="cat"&&Array.isArray(scopeCategories)?{...field,o:scopeCategories}:field.n==="team"&&scopeTeams.length?{...field,o:scopeTeams}:field); dialog("Modifier le match", matchFields, { ...m, home: m.home ? "Domicile" : "Extérieur", sf: m.sf ?? "", sa: m.sa ?? "" }, vM(m), o => { const changedIdentity=m.date!==o.date||m.cat!==o.cat||m.team!==o.team,details=store.get("matchDetails",{}),campaigns=store.get("convocaCampaigns",{}),links=store.get("attendanceMatchLinks",{}),hasLinked=!!details[String(m.id)]||!!campaigns[String(m.id)]||Object.values(links).some(x=>String(x)===String(m.id));if(changedIdentity&&hasLinked){toast("Impossible de changer la date, la catégorie ou l’équipe : ce match possède déjà une feuille, une convocation ou un appel lié. Supprime d’abord les liens concernés.");return;}Object.assign(m, ml(o)); saveM(); draw(); }); }
         else if (confirm("Supprimer le match contre " + m.opp + " ? Sa feuille individuelle, sa convocation liée et ses liens d’appel seront également supprimés. Les feuilles de présence resteront consultables sans lien au match.")) { M.splice(M.indexOf(m), 1); saveM(); const details=store.get("matchDetails",{});delete details[String(m.id)];store.set("matchDetails",details);const campaigns=store.get("convocaCampaigns",{});delete campaigns[String(m.id)];store.set("convocaCampaigns",campaigns);const links=store.get("attendanceMatchLinks",{});Object.keys(links).forEach(k=>{if(String(links[k])===String(m.id))delete links[k];});store.set("attendanceMatchLinks",links);draw(); }
       });
@@ -778,7 +778,7 @@ ${sec("Derniers résultats", "matchs.html", last.length ? tbl(["Date", "Cat.", "
       $("tbl").addEventListener("click",e=>{
         const b=e.target.closest("button");if(!b)return;
         if(b.dataset.planNew!==undefined){const t=T.find(x=>String(x.id)===b.dataset.planNew);if(t)openSession(t,null);return;}
-        const id=+(b.dataset.e??b.dataset.d),t=T.find(x=>x.id===id);if(!t)return;
+        const id=b.dataset.e??b.dataset.d,t=T.find(x=>String(x.id)===String(id));if(!t)return;
         if(b.dataset.e!==undefined)dialog("Modifier l'entraînement",TF,t,vT(t),o=>{Object.assign(t,pt(o));saveT();draw();});
         else if(confirm("Supprimer cet entraînement ("+t.cat+", "+t.day+" "+t.time+") ?")){T.splice(T.indexOf(t),1);saveT();draw();}
       });
@@ -809,7 +809,7 @@ ${sec("Derniers résultats", "matchs.html", last.length ? tbl(["Date", "Cat.", "
       $("tbl").addEventListener("click", e => {
         const row=e.target.closest("tr[data-contact-id]"); if(row&&!e.target.closest("button,a,input,select")){const edit=row.querySelector("button[data-e]");if(edit){edit.click();return;}}
         const b = e.target.closest("button"); if (!b) return;
-        const id = +(b.dataset.e ?? b.dataset.d), c = C.find(x => x.id === id); if (!c) return;
+        const id = b.dataset.e ?? b.dataset.d, c = C.find(x => String(x.id) === String(id)); if (!c) return;
         if (b.dataset.e !== undefined) dialog("Modifier le contact", CF, { ...c, cat: c.cat || "Toutes" }, vC(c), o => { Object.assign(c, pc(o)); saveC(); draw(); });
         else if (confirm("Supprimer " + c.name + " ?")) { C.splice(C.indexOf(c), 1); saveC(); draw(); }
       });
