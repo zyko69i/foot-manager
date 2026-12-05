@@ -313,13 +313,13 @@ ${sec("Derniers résultats", "matchs.html", last.length ? tbl(["Date", "Cat.", "
       });
       $("tbl").addEventListener("click", e => {
         const row = e.target.closest("tr[data-player-id]");
-        if (row && !e.target.closest("button,a,input,select,label")) { location.href = "progression.html?id=" + row.dataset.playerId; return; }
+        if (row && !e.target.closest("button,a,input,select,label")) { location.href = "fiche-joueur.html?id=" + row.dataset.playerId; return; }
         const b = e.target.closest("button"); if (!b) return;
         const id = b.dataset.e ?? b.dataset.d, p = P.find(x => String(x.id) === String(id)); if (!p) return;
         if (b.dataset.e !== undefined) dialog("Modifier le joueur", PF, p, vP(p), o => { const previousCategory = p.cat; Object.assign(p, pl(o)); if (previousCategory !== p.cat) recordJourneyEvent(p.id, { date: today(), category: p.cat, type: "category", title: "Passage en " + p.cat, notes: "Changement de catégorie enregistré depuis la fiche joueur." }); saveP(); draw(); });
         else if (confirm("Supprimer " + p.name + " ?")) { P.splice(P.indexOf(p), 1); saveP(); purge(id); draw(); }
       });
-      $("tbl").addEventListener("keydown", e => { const row=e.target.closest("tr[data-player-id]"); if(row&&(e.key==="Enter"||e.key===" ")){e.preventDefault();location.href="progression.html?id="+row.dataset.playerId;} });
+      $("tbl").addEventListener("keydown", e => { const row=e.target.closest("tr[data-player-id]"); if(row&&(e.key==="Enter"||e.key===" ")){e.preventDefault();location.href="fiche-joueur.html?id="+row.dataset.playerId;} });
       draw();
     },
     accounts() {
@@ -905,7 +905,7 @@ ${sec("Derniers résultats", "matchs.html", last.length ? tbl(["Date", "Cat.", "
       });
     }
   };
-  const pageAliases = { player: "progression", matches: "matchs", settings: "parametres" };
+  const pageAliases = { player: "fiche-joueur", matches: "matchs", settings: "parametres" };
   const renderPage = pageAliases[page] || page;
   if (pages[renderPage]) pages[renderPage]();
   function applyRoleAccess(){
