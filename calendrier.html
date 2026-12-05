@@ -31,69 +31,42 @@
 <script>
 document.addEventListener('DOMContentLoaded', () => {
   const container = document.getElementById('calendar-container');
-  const today = new Date();
-  const year = today.getFullYear();
-  const month = today.getMonth();
+  const read = (key, fallback) => {
+    try { const value = JSON.parse(localStorage.getItem(key) || 'null'); return Array.isArray(value) ? value : fallback; }
+    catch (_) { return fallback; }
+  };
+  const allowed = window.FootManagerAuth ? FootManagerAuth.getAllowedCategories() : null;
+  const canSee = item => !Array.isArray(allowed) || allowed.includes(String(item.cat || '').toUpperCase());
+  const matches = read('matches', []).filter(canSee);
+  const trainings = read('trainings', []).filter(canSee);
+  const sessions = read('trainingSessions', []).filter(canSee);
+  const players = read('players', []);
+  const events = read('events', []).filter(event => {
+    if (!Array.isArray(allowed)) return true;
+    const categories = Array.isArray(event.categoryList) ? event.categoryList : (String(event.categories || '').match(/U\d+/gi) || []);
+    if (!categories.length) return true;
+    return categories.some(category => allowed.includes(String(category).toUpperCase()));
+  });
+  const today = new Date(), year = today.getFullYear(), month = today.getMonth();
   const firstDay = (new Date(year, month, 1).getDay() + 6) % 7;
   const daysInMonth = new Date(year, month + 1, 0).getDate();
   const weekdays = ['Lun.', 'Mar.', 'Mer.', 'Jeu.', 'Ven.', 'Sam.', 'Dim.'];
   const dayNames = ['Dimanche', 'Lundi', 'Mardi', 'Mercredi', 'Jeudi', 'Vendredi', 'Samedi'];
-
-  let matches = JSON.parse(localStorage.getItem('matches') || '[]');
-  let trainings = JSON.parse(localStorage.getItem('trainings') || '[]');
-  let events = JSON.parse(localStorage.getItem('events') || '[]');
-  if (window.filterByRole) {
-    matches = filterByRole(matches);
-    trainings = filterByRole(trainings);
-  }
-  const allowed = window.FootManagerAuth ? FootManagerAuth.getAllowedCategories() : null;
-  if (Array.isArray(allowed)) {
-    events = events.filter(event => {
-      const label = String(event.categories || 'Toutes');
-      if (/toutes/i.test(label)) return true;
-      const eventCategories = label.match(/U\d+/gi) || [];
-      return eventCategories.some(category => allowed.includes(category.toUpperCase()));
-    });
-  }
-
   container.replaceChildren();
-  weekdays.forEach(name => {
-    const heading = document.createElement('div');
-    heading.className = 'weekday';
-    heading.textContent = name;
-    container.appendChild(heading);
-  });
-  for (let i = 0; i < firstDay; i++) {
-    const blank = document.createElement('div');
-    blank.className = 'day empty';
-    container.appendChild(blank);
-  }
-
-  function addEvent(day, label, kind) {
-    const item = document.createElement('div');
-    item.className = 'event ' + kind;
-    item.textContent = label;
-    day.appendChild(item);
-  }
-
-  for (let d = 1; d <= daysInMonth; d++) {
-    const date = new Date(year, month, d);
-    const dateStr = year + '-' + String(month + 1).padStart(2, '0') + '-' + String(d).padStart(2, '0');
-    const dayName = dayNames[date.getDay()];
-    const dayDiv = document.createElement('div');
-    dayDiv.className = 'day' + (d === today.getDate() ? ' today' : '');
-    const heading = document.createElement('strong');
-    heading.textContent = String(d);
-    dayDiv.appendChild(heading);
-
-    matches.filter(match => match.date === dateStr).forEach(match => {
-      addEvent(dayDiv, 'Match ' + (match.cat || '') + ' · ' + (match.opp || 'Adversaire'), 'match-event');
-    });
-    trainings.filter(training => training.day === dayName).forEach(training => {
-      addEvent(dayDiv, 'Entraînement ' + (training.cat || '') + ' · ' + (training.time || '') + ' · ' + (training.venue || ''), 'training-event');
-    });
-    events.filter(event => event.date === dateStr).forEach(event => {
-      addEvent(dayDiv, (event.type || 'Événement') + ' · ' + (event.name || ''), 'club-event');
+  weekdays.forEach(name => { const heading=document.createElement('div');heading.className='weekday';heading.textContent=name;container.appendChild(heading); });
+  for(let i=0;i<firstDay;i++){const blank=document.createElement('div');blank.className='day empty';container.appendChild(blank);}
+  function addEvent(day,label,kind){const item=document.createElement('div');item.className='event '+kind;item.textContent=label;day.appendChild(item);}
+  for(let d=1;d<=daysInMonth;d++){
+    const date=new Date(year,month,d),dateStr=year+'-'+String(month+1).padStart(2,'0')+'-'+String(d).padStart(2,'0');
+    const dayDiv=document.createElement('div');dayDiv.className='day'+(d===today.getDate()?' today':'');
+    const heading=document.createElement('strong');heading.textContent=String(d);dayDiv.appendChild(heading);
+    matches.filter(match=>match.date===dateStr).forEach(match=>addEvent(dayDiv,'Match '+(match.cat||'')+' · '+(match.opp||'Adversaire'),'match-event'));
+    trainings.filter(training=>training.day===dayNames[date.getDay()]).forEach(training=>addEvent(dayDiv,'Entraînement récurrent '+(training.cat||'')+' · '+(training.time||'')+' · '+(training.venue||''),'training-event'));
+    sessions.filter(session=>session.date===dateStr).forEach(session=>addEvent(dayDiv,'Séance préparée '+(session.cat||'')+' · '+(session.team||'')+' · '+(session.time||''),'training-event'));
+    events.filter(event=>event.date===dateStr).forEach(event=>{
+      const ids=Array.isArray(event.participantIds)?event.participantIds:[];
+      const names=ids.map(id=>players.find(player=>String(player.id)===String(id))).filter(Boolean).map(player=>player.name);
+      addEvent(dayDiv,(event.type||'Événement')+' · '+(event.name||'')+(names.length?' · '+names.length+' joueur(s)':''),'club-event');
     });
     container.appendChild(dayDiv);
   }
