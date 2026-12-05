@@ -483,8 +483,9 @@ ${sec("Derniers résultats", "matchs.html", last.length ? tbl(["Date", "Cat.", "
     },
     presences() {
       const STATUS = ["Présent", "Absent", "Excusé", "En retard"];
-      const attendanceParams=new URLSearchParams(location.search), linkedSession=attendanceParams.get("session");
+      const attendanceParams=new URLSearchParams(location.search), linkedSession=attendanceParams.get("session"), linkedMatchId=attendanceParams.get("match"), linkedMatch=linkedMatchId?M.find(m=>String(m.id)===String(linkedMatchId)):null;
       main.innerHTML = '<h1>Suivi des présences</h1>' + guide("Faire l’appel","Choisis la catégorie, la date et le type de rendez-vous. Modifie le statut de chaque joueur, puis appuie sur « Enregistrer la feuille ».","« Tous présents » et « Tous absents » permettent de remplir rapidement la feuille.") + '<div class="bar"><label>Catégorie <select id="cat">' + opts(CATS, CATS.includes(attendanceParams.get("cat"))?attendanceParams.get("cat"):store.get("presCat", "U6")) + '</select></label><label>Équipe <select id="team">' + opts(TEAM_OPTIONS,TEAM_OPTIONS.includes(attendanceParams.get("team"))?attendanceParams.get("team"):store.get("presTeam","Toutes les équipes")) + '</select></label><label>Date <input type="date" id="dt" value="' + (validDate(attendanceParams.get("date"))?attendanceParams.get("date"):today()) + '"></label><label>Type <select id="kind"><option' + (attendanceParams.get("kind")==="Entraînement"?" selected":"") + '>Entraînement</option><option' + (attendanceParams.get("kind")==="Match"?" selected":"") + '>Match</option><option>Autre</option></select></label></div><div class="bar"><button class="btn alt" id="all" type="button">Tous présents</button><button class="btn alt" id="none" type="button">Tous absents</button><button class="btn" id="save" type="button">Enregistrer la feuille</button></div><p id="count" class="note" role="status"></p><div id="list"></div><p id="msg" class="note" role="status"></p>';
+      if(linkedMatch){$("cat").value=linkedMatch.cat;$("team").value=TEAM_OPTIONS.includes(linkedMatch.team)?linkedMatch.team:"Toutes les équipes";$("dt").value=linkedMatch.date;$("kind").value="Match";["cat","team","dt","kind"].forEach(id=>$(id).disabled=true);}
       const key = () => $("team").value === "Toutes les équipes" ? $("kind").value + "|" + $("cat").value + "|" + $("dt").value : $("kind").value + "|" + $("cat").value + "|" + $("team").value + "|" + $("dt").value;
       const players = () => P.filter(p => p.cat === $("cat").value && ($("team").value === "Toutes les équipes" || p.team === $("team").value)).sort(byNum);
       const current = () => {
@@ -519,7 +520,7 @@ ${sec("Derniers résultats", "matchs.html", last.length ? tbl(["Date", "Cat.", "
         if (!validDate($("dt").value)) { $("msg").textContent = "Date invalide."; return; }
         const all = store.get("attendance", {});
         all[key()] = Object.fromEntries(boxes().map(x => [x.dataset.id, x.value]));
-        if (store.set("attendance", all)) { $("msg").textContent = "Feuille enregistrée : " + key() + "."; if(linkedSession){const sessions=store.get("trainingSessions",[]),session=sessions.find(x=>x.id===linkedSession);if(session){session.attendanceKey=key();store.set("trainingSessions",sessions);}} }
+        if (store.set("attendance", all)) { $("msg").textContent = "Feuille enregistrée : " + key() + "."; if(linkedSession){const sessions=store.get("trainingSessions",[]),session=sessions.find(x=>x.id===linkedSession);if(session){session.attendanceKey=key();store.set("trainingSessions",sessions);}} if(linkedMatch){const links=store.get("attendanceMatchLinks",{});links[key()]=String(linkedMatch.id);store.set("attendanceMatchLinks",links);$("msg").textContent+=" · reliée au match contre "+linkedMatch.opp+".";} }
       });
       draw();
     },
