@@ -35,7 +35,9 @@
   var saveCampaigns = function (value) { return write(KEY, value); };
   var visibleCampaigns = function () {
     var all = campaigns(), auth = root.FootManagerAuth, user = auth && auth.getCurrentUser();
-    if (!user || user.role !== "entraineur" || !auth) return all;
+    if (!user) return {};
+    if (user.role === "admin") return all;
+    if (user.role !== "entraineur" || !auth) return {};
     var matches = read("matches", []), players = read("players", []), visible = Object.create(null), playerIds = Object.create(null), result = {};
     auth.filterMatches(Array.isArray(matches) ? matches : []).forEach(function (match) { visible[String(match.id)] = true; });
     auth.filterPlayers(Array.isArray(players) ? players : []).forEach(function (player) { playerIds[String(player.id)] = true; });
