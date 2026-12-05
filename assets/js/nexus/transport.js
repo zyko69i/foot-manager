@@ -28,7 +28,7 @@
   function canReadMatch(matchId) {
     var auth = root.FootManagerAuth, user = auth && auth.getCurrentUser();
     if (!user) return false;
-    if (user.role === "admin" || user.role === "secretariat") return true;
+    if (user.role === "admin") return true;
     var matches = read("matches", []);
     var match = Array.isArray(matches) ? matches.find(function (item) { return String(item.id) === String(matchId); }) : null;
     return !!(match && auth.canAccessAssignment(match.cat, match.team));
