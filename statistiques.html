@@ -27,9 +27,10 @@
 </main>
 <script>
 document.addEventListener('DOMContentLoaded', () => {
-  let players = JSON.parse(localStorage.getItem('players') || '[]');
-  let matches = JSON.parse(localStorage.getItem('matches') || '[]');
-  const injuryDb = JSON.parse(localStorage.getItem('playerInjuries') || '{}');
+  const read = (key, fallback) => { try { const value = JSON.parse(localStorage.getItem(key)); return value == null ? fallback : value; } catch (_) { return fallback; } };
+  let players = read('players', []);
+  let matches = read('matches', []);
+  const injuryDb = read('playerInjuries', {});
   let injuries = Object.entries(injuryDb).flatMap(([playerId, entries]) => {
     const player = players.find(p => String(p.id) === String(playerId));
     return player && Array.isArray(entries) ? entries.filter(item => !item.end || /cours|confirmer/i.test(item.status || '')).map(item => ({ ...item, cat: player.cat, player: player.name })) : [];
@@ -44,7 +45,7 @@ document.addEventListener('DOMContentLoaded', () => {
   document.getElementById('total-players').textContent = players.length;
   document.getElementById('total-matches').textContent = matches.length;
   document.getElementById('injuries-count').textContent = injuries.length;
-  const attendance = JSON.parse(localStorage.getItem('attendance') || '{}');
+  const attendance = read('attendance', {});
   const attendanceStatuses = Object.values(attendance).flatMap(sheet => Object.values(sheet || {}));
   const countedStatuses = attendanceStatuses.filter(status => ['Présent', 'Absent', 'En retard'].includes(status));
   const presentStatuses = countedStatuses.filter(status => status === 'Présent' || status === 'En retard').length;
@@ -53,14 +54,25 @@ document.addEventListener('DOMContentLoaded', () => {
     : '-';
 
   // Meilleurs buteurs à partir des données réelles
-  const scorers = players
-    .map(p => ({ name: p.name, cat: p.cat, goals: p.g || 0 }))
-    .sort((a, b) => b.goals - a.goals)
-    .slice(0, 10);
+  const details = read('matchDetails', {});
+  const goalsByPlayer = new Map();
+  if (details && typeof details === 'object' && !Array.isArray(details)) {
+    Object.values(details).forEach(sheet => (Array.isArray(sheet && sheet.players) ? sheet.players : []).forEach(line => {
+      if (line && line.playerId != null && Number.isFinite(Number(line.goals))) {
+        const id = String(line.playerId);
+        goalsByPlayer.set(id, (goalsByPlayer.get(id) || 0) + Math.max(0, Math.trunc(Number(line.goals))));
+      }
+    }));
+  }
+  const esc = value => String(value == null ? '' : value).replace(/[&<>"']/g, char => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;' }[char]));
+  const scorers = players.map(p => ({
+    name: p.name, cat: p.cat,
+    goals: goalsByPlayer.has(String(p.id)) ? goalsByPlayer.get(String(p.id)) : Math.max(0, Number(p.g) || 0)
+  })).sort((a, b) => b.goals - a.goals || String(a.name).localeCompare(String(b.name), 'fr')).slice(0, 10);
 
   document.getElementById('top-scorers').innerHTML = scorers.length
     ? '<table><thead><tr><th>Joueur</th><th>Catégorie</th><th>Buts</th></tr></thead><tbody>' +
-      scorers.map(s => `<tr><td>${s.name}</td><td>${s.cat}</td><td>${s.goals}</td></tr>`).join('') +
+      scorers.map(s => `<tr><td>${esc(s.name)}</td><td>${esc(s.cat)}</td><td>${s.goals}</td></tr>`).join('') +
       '</tbody></table>'
     : '<p class="note">Aucun joueur pour le moment.</p>';
 });
