@@ -12,7 +12,8 @@ Tableau de bord, catégories (joueurs), fiches individuelles style FIFA, évalua
 - L'administrateur crée ensuite les comptes Entraîneur et Secrétariat (nom, prénom, date de naissance, téléphone).
 - Identifiant auto : `prenom.nom`.
 - Code temporaire généré.
-- Rôles : Admin, Secrétariat, Entraîneur (filtre par catégorie).
+- Rôles d'interface : Admin, Secrétariat, Entraîneur (filtre par catégorie). Les pages redirigent les sessions absentes et les modules limitent les catégories côté navigateur.
+- **Limite de sécurité importante :** l'application est statique et utilise `localStorage`. Les rôles, comptes et données restent modifiables depuis les outils du navigateur ; ce mécanisme n'est pas une authentification serveur et ne doit pas être considéré comme une protection contre un utilisateur malveillant. Ne stocke pas de données sensibles ou médicales confidentielles dans cette version.
 - Les utilisateurs peuvent changer leur code depuis `/mon-compte.html`.
 
 ## Données et synchronisation
