@@ -383,9 +383,9 @@ ${sec("Derniers résultats", "matchs.html", last.length ? tbl(["Date", "Cat.", "
         {title:"Gardien",items:["Réflexes","Prise de balle","Jeu au pied"]}
       ];
       const params=new URLSearchParams(location.search);
-      const scopedPlayers=visiblePlayers();let player=params.has("id")?scopedPlayers.find(p=>String(p.id)===String(params.get("id"))):scopedPlayers[0];
+      const scopedPlayers=visiblePlayers();let player=params.has("id")?getPlayerById(params.get("id")):scopedPlayers[0];
       if (!player) { main.className = "player-profile"; main.innerHTML = '<h1>Progression joueurs</h1>'+guide("Commencer le suivi","Ajoute d’abord un joueur dans Catégories pour créer sa fiche de progression.","Aucune donnée de démonstration n’est chargée. Les évaluations seront enregistrées à partir des bilans réels.")+'<p class="note"><a class="btn" href="categories.html">Ajouter un joueur</a></p>'; return; }
-      const db=()=>store.get("evaluations",{}), hist=()=>((db()[player.id]||[]).slice().sort((a,b)=>a.month.localeCompare(b.month)));
+      const db=()=>store.get("evaluations",{}), hist=()=>((getNested("evaluations", player.id)||[]).slice().sort((a,b)=>String(a.month||"").localeCompare(String(b.month||""))));
       const journey=()=>((journeyDb()[player.id]||[]).slice().sort((a,b)=>a.date.localeCompare(b.date)||a.id.localeCompare(b.id)));
       const clamp=n=>Math.max(0,Math.min(99,Math.round(Number(n)||0)));
       const skillList=()=>GROUPS.filter(g=>g.title!=="Gardien"||player.pos==="Gardien").flatMap(g=>g.items);
@@ -917,22 +917,22 @@ ${sec("Derniers résultats", "matchs.html", last.length ? tbl(["Date", "Cat.", "
     mediatheque() {
       main.className = "dash";
       const keys = [
-        ["players", "Joueurs", "Effectif (identité, contacts, sportif)"],
-        ["matches", "Matchs", "Calendrier et résultats"],
-        ["trainings", "Entraînements", "Créneaux planifiés"],
-        ["trainingSessions", "Séances d'entraînement", "Sessions réalisées"],
-        ["attendance", "Présences", "Feuilles d'appel"],
-        ["docs", "Documents administratifs", "Pièces par joueur (licence, CM, etc.)"],
-        ["documentFiles", "Fichiers joints", "Documents uploadés"],
-        ["evaluations", "Évaluations", "Notes de progression"],
-        ["payments", "Cotisations & paiements", "Suivi financier"],
-        ["playerInjuries", "Blessures", "Suivi médical"],
-        ["playerGoals", "Objectifs individuels", "Objectifs des joueurs"],
-        ["playerJourney", "Parcours", "Historique U6-U18"],
-        ["matchDetails", "Feuilles de match", "Compositions et temps de jeu"],
+        ["players", "Joueurs", "Effectif complet (identité, contacts, sportif, médical) — SCHEMA_JOUEUR_REEL"],
+        ["matches", "Matchs", "Calendrier et résultats — SCHEMA_FEUILLE_MATCH"],
+        ["matchDetails", "Feuilles de match", "Compositions, minutes, stats individuelles par match"],
+        ["trainings", "Créneaux d'entraînement", "Planning récurrent (jour/heure/durée)"],
+        ["trainingSessions", "Séances réalisées", "Séances datées avec objectif et charge"],
+        ["attendance", "Présences", "Feuilles d'appel (clé composite) — SCHEMA_PRESENCES"],
+        ["docs", "Documents administratifs", "État des pièces par joueur (licence, CM, etc.)"],
+        ["documentFiles", "Fichiers joints", "Métadonnées des documents uploadés"],
+        ["evaluations", "Évaluations", "Bilans mensuels 0-99 par compétence — SCHEMA_EVALUATIONS"],
+        ["payments", "Cotisations & paiements", "Suivi financier par joueur"],
+        ["playerInjuries", "Blessures", "Épisodes médicaux par joueur — SCHEMA_SUIVI_JOUEUR"],
+        ["playerGoals", "Objectifs individuels", "Objectifs de progression 0-100"],
+        ["playerJourney", "Parcours", "Historique U6-U18 et événements"],
         ["contacts", "Contacts", "Staff et intervenants"],
-        ["accounts", "Comptes utilisateurs", "Accès et rôles"],
-        ["coaches", "Fiches entraîneurs", "Parcours des coachs"],
+        ["accounts", "Comptes utilisateurs", "Accès et rôles (sensible)"],
+        ["coaches", "Fiches entraîneurs", "Profils et affectations — SCHEMA_ENTRAINEURS"],
         ["seasonHistory", "Historique des saisons", "Bilans par saison"],
         ["club", "Paramètres club", "Nom et configuration"]
       ];
