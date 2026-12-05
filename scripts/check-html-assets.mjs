@@ -1,17 +1,13 @@
-import { existsSync, readFileSync } from "node:fs";
+import { existsSync, readFileSync, readdirSync } from "node:fs";
 import { dirname, join, normalize, relative, resolve, sep } from "node:path";
 
 function walk(dir) {
-  return readdirSyncSafe(dir).flatMap((entry) => {
+  return readdirSync(dir, { withFileTypes: true }).flatMap((entry) => {
     if (entry.name === ".git" || entry.name === "node_modules" || entry.name === ".github") return [];
     const full = join(dir, entry.name);
     return entry.isDirectory() ? walk(full) : [full];
   });
 }
-function readdirSyncSafe(dir) {
-  return requireReadDir(dir);
-}
-import { readdirSync as requireReadDir } from "node:fs";
 
 const pages = walk(".").filter((file) => file.endsWith(".html"));
 const missing = [];
