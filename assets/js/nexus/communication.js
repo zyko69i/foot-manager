@@ -9,7 +9,8 @@
   function scopedData(){
     var players=arr(read("players",[])),matches=arr(read("matches",[])),campaigns=obj(read("convocaCampaigns",{}));
     var auth=root.FootManagerAuth,user=auth&&auth.getCurrentUser();
-    if(user&&user.role==="entraineur"&&auth){
+    if(!user||(user.role!=="admin"&&user.role!=="entraineur"))return {players:[],matches:[],campaigns:{}};
+    if(user.role==="entraineur"&&auth){
       players=auth.filterPlayers(players);matches=auth.filterMatches(matches);
       var visible=Object.create(null),playerIds=Object.create(null),filtered={};
       matches.forEach(function(match){visible[String(match.id)]=true;});
