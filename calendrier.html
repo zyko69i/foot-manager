@@ -38,15 +38,15 @@ document.addEventListener('DOMContentLoaded', () => {
   const allowed = window.FootManagerAuth ? FootManagerAuth.getAllowedCategories() : null;
   const currentUser = window.FootManagerAuth && FootManagerAuth.getCurrentUser();
   const userTeams = currentUser ? (Array.isArray(currentUser.teams) ? currentUser.teams.map(String) : (currentUser.team ? [String(currentUser.team)] : [])) : [];
-  const canSee = item => (!Array.isArray(allowed) || allowed.includes(String(item.cat || '').toUpperCase())) && (!userTeams.length || !item.team || item.team === 'Toutes les équipes' || userTeams.includes(String(item.team)));
+  const auth = window.FootManagerAuth;
+  const canSee = item => !!(currentUser && (currentUser.role === "admin" || (currentUser.role === "entraineur" && auth && auth.canAccessAssignment(item.cat, item.team || ""))));
   const matches = read('matches', []).filter(canSee);
   const trainings = read('trainings', []).filter(canSee);
   const sessions = read('trainingSessions', []).filter(canSee);
   const players = read('players', []);
-  const visiblePlayers = players.filter(player =>
-    (!Array.isArray(allowed) || allowed.includes(String(player.cat || '').toUpperCase())) &&
-    (!userTeams.length || userTeams.includes(String(player.team || '')))
-  );
+  const visiblePlayers = currentUser && currentUser.role === "entraineur" && auth
+    ? auth.filterPlayers(players)
+    : (currentUser && currentUser.role === "admin" ? players : []);
   const visiblePlayerIds = new Set(visiblePlayers.map(player => String(player.id)));
   const events = read('events', []).filter(event => {
     if (!Array.isArray(allowed)) return true;
