@@ -17,34 +17,18 @@
   <h1>Événements & Stages</h1>
   <p class="note">Gestion des stages, tournois et événements spéciaux.</p>
   <div class="bar">
-    <button class="btn" onclick="addEvent()">+ Ajouter un événement</button>
+    <button class="btn" id="add-event" type="button">+ Ajouter un événement</button>
   </div>
   <div id="events-list" class="tw"></div>
 </main>
 <script>
-function loadEvents() {
-  const list = JSON.parse(localStorage.getItem('events') || '[]');
-  const container = document.getElementById('events-list');
-  if (!list.length) {
-    container.innerHTML = '<p class="note">Aucun événement enregistré.</p>';
-    return;
-  }
-  container.innerHTML = '<table><thead><tr><th>Nom</th><th>Date</th><th>Type</th><th>Catégories</th><th>Participants</th></tr></thead><tbody>' +
-    list.map(e => `<tr><td>${e.name}</td><td>${e.date}</td><td>${e.type}</td><td>${e.categories}</td><td>${e.participants || 0}</td></tr>`).join('') +
-    '</tbody></table>';
-}
-function addEvent() {
-  const name = prompt('Nom de l\'événement :');
-  if (!name) return;
-  const date = prompt('Date (YYYY-MM-DD) :') || new Date().toISOString().slice(0,10);
-  const type = prompt('Type (Stage / Tournoi / Autre) :') || 'Stage';
-  const categories = prompt('Catégories concernées :') || 'Toutes';
-  const list = JSON.parse(localStorage.getItem('events') || '[]');
-  list.push({ name, date, type, categories, participants: 0 });
-  localStorage.setItem('events', JSON.stringify(list));
-  loadEvents();
-}
-document.addEventListener('DOMContentLoaded', loadEvents);
+(function(){
+const $=id=>document.getElementById(id),read=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch(_){return d}},esc=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const players=()=>{const list=read("players",[]),allowed=window.FootManagerAuth&&FootManagerAuth.getAllowedCategories();return Array.isArray(allowed)?list.filter(p=>allowed.includes(p.cat)):list};
+function draw(){const ps=players(),events=read("events",[]);$("events-list").innerHTML=events.length?'<table><thead><tr><th>Événement</th><th>Date</th><th>Type</th><th>Catégories</th><th>Participants</th><th></th></tr></thead><tbody>'+events.map((x,i)=>{const ids=Array.isArray(x.participantIds)?x.participantIds:[],names=ids.map(id=>ps.find(p=>String(p.id)===String(id))).filter(Boolean).map(p=>p.name);return '<tr><td>'+esc(x.name)+'</td><td>'+esc(x.date)+'</td><td>'+esc(x.type)+'</td><td>'+esc(x.categories||"Toutes")+'</td><td>'+((x.participantIds)?names.length+" sélectionné(s)":Number(x.participants||0)+" (ancien format)")+(names.length?'<small style="display:block">'+esc(names.join(", "))+'</small>':"")+'</td><td><button class="lnk del" type="button" data-del="'+i+'">Supprimer</button></td></tr>'}).join("")+'</tbody></table>':'<p class="note">Aucun événement enregistré.</p>'}
+function add(){const d=document.createElement("dialog"),ps=players(),cats=Array.from({length:13},(_,i)=>"U"+(i+6));d.innerHTML='<form method="dialog" style="padding:18px;display:grid;gap:10px;min-width:min(460px,85vw)"><h2>Nouvel événement</h2><label>Nom<input name="name" maxlength="100" required></label><label>Date<input name="date" type="date" required value="'+new Date().toISOString().slice(0,10)+'"></label><label>Type<select name="type"><option>Stage</option><option>Tournoi</option><option>Événement</option><option>Réunion</option><option>Autre</option></select></label><label>Catégories concernées (plusieurs possibles)<select name="categories" id="event-categories" multiple size="5">'+cats.map(c=>'<option value="'+c+'">'+c+'</option>').join("")+'</select></label><label>Joueurs participants (facultatif)<select name="participants" id="event-participants" multiple size="7">'+ps.map(p=>'<option value="'+esc(p.id)+'">'+esc(p.name)+' · '+esc(p.cat)+' · '+esc(p.team||"Sans équipe")+'</option>').join("")+'</select></label><p class="note">Astuce : sélection multiple sur ordinateur ; sur téléphone, maintiens la sélection si le navigateur le permet.</p><div class="bar"><button class="btn" type="submit">Enregistrer</button><button class="btn alt" type="button" id="cancel-event">Annuler</button></div><p class="note" role="alert"></p></form>';document.body.appendChild(d);const f=d.querySelector("form"),catSelect=d.querySelector("#event-categories"),partSelect=d.querySelector("#event-participants");catSelect.addEventListener("change",()=>{const selected=Array.from(catSelect.selectedOptions).map(o=>o.value),visible=ps.filter(p=>!selected.length||selected.includes(p.cat)),old=new Set(Array.from(partSelect.selectedOptions).map(o=>o.value));partSelect.innerHTML=visible.map(p=>'<option value="'+esc(p.id)+'"'+(old.has(String(p.id))?" selected":"")+'>'+esc(p.name)+' · '+esc(p.cat)+' · '+esc(p.team||"Sans équipe")+'</option>').join("")});f.addEventListener("submit",e=>{e.preventDefault();const fd=new FormData(f),name=String(fd.get("name")||"").trim(),date=String(fd.get("date")||"");if(!name||!/^\d{4}-\d{2}-\d{2}$/.test(date)){f.querySelector('[role=alert]').textContent="Le nom et une date valide sont obligatoires.";return}const categories=Array.from(catSelect.selectedOptions).map(o=>o.value),participantIds=Array.from(partSelect.selectedOptions).map(o=>String(o.value)),list=read("events",[]);list.push({id:"event-"+Date.now(),name,date,type:String(fd.get("type")),categories:categories.length?categories.join(", "):"Toutes",categoryList:categories,participantIds,participants:participantIds.length});try{localStorage.setItem("events",JSON.stringify(list));d.close();draw()}catch(_){f.querySelector('[role=alert]').textContent="Enregistrement impossible."}});d.querySelector("#cancel-event").onclick=()=>d.close();d.onclose=()=>d.remove();d.showModal()}
+document.addEventListener("DOMContentLoaded",()=>{$("add-event").onclick=add;$("events-list").addEventListener("click",e=>{const b=e.target.closest("[data-del]");if(!b||!confirm("Supprimer cet événement ?"))return;const list=read("events",[]);list.splice(Number(b.dataset.del),1);localStorage.setItem("events",JSON.stringify(list));draw()});draw()});
+})();
 </script>
 <script>
 document.addEventListener("DOMContentLoaded", function () {
