@@ -7,7 +7,8 @@
     "trainingLoad", "trainingLoadHistory", "trainingSessions", "transportPlans",
     "transportVehicles", "playerJourney", "playerInjuries", "playerGoals",
     "coaches", "seasonHistory", "injuries", "payments", "events",
-    "announcements", "journal", "pendingSync", "lastSync"
+    "announcements", "journal", "pendingSync", "lastSync",
+    "convocaCampaigns", "attendanceMatchLinks"
   ];
 
   function readLocalData() {
