@@ -28,6 +28,7 @@ const auth = window.FootManagerAuth;
 assert.ok(auth, "auth module must expose FootManagerAuth");
 assert.match(commonSource, /const scopeCategories\s*=/, "category page scope must be initialized before forms are built");
 assert.match(commonSource, /const scopeTeams\s*=/, "team page scope must be initialized before forms are built");
+assert.match(commonSource, /Array\.isArray\(allowedTeams\) \? allowedTeams : \[\]/, "unrestricted admin team scope must remain an array for category filters");
 assert.match(dashboardSource, /assets\/js\/nexus\/orchestrator\.js/, "dashboard must load the global audit orchestrator");
 assert.match(orchestratorSource, /runWorkflow\(/, "global audit button must execute the workflow");
 assert.match(bridgeSource, /function runWorkflow\(/, "NEXUS bridge must expose the global audit workflow");
