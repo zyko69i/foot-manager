@@ -20,14 +20,14 @@ function collect(){
   hist.forEach(function(h){if(h.sessions!=null&&(!Number.isFinite(Number(h.sessions))||Number(h.sessions)<0))issue("error","invalid-history-sessions",name+" : nombre de séances invalide dans l'historique.",name);if(h.attendanceRate!=null&&(!Number.isFinite(Number(h.attendanceRate))||Number(h.attendanceRate)<0||Number(h.attendanceRate)>100))issue("error","invalid-history-attendance",name+" : taux de présence hors de 0 à 100 %.",name);});
  });
  Object.keys(byName).forEach(function(k){if(byName[k].length>1)issue("warning","duplicate-name","Plusieurs fiches portent le même nom : "+byName[k].map(function(c){return c.name;}).join(" / ")+".");});
- function checkAssignment(label,coach,cat,coachId){
+ function checkAssignment(label,coach,cat,coachId,team){
   var value=String(coach||"").trim(),matches=[];
   if(coachId!=null&&String(coachId).trim()!==""){matches=byId[String(coachId)]||[];if(!matches.length){issue("error","unknown-coach-id",label+" : la fiche entraîneur liée ("+coachId+") est introuvable.",value);return;}}
   else{if(!value)return;matches=byName[norm(value)]||[];if(!matches.length){issue("warning","unknown-coach",label+" : « "+value+" » ne correspond à aucune fiche entraîneur.",value);return;}issue("warning","legacy-coach-link",label+" : entraîneur renseigné par nom uniquement ; la liaison par identifiant manque.",value);}
-  if(cat){matches.forEach(function(c){var assigned=arr(c.categories);if(assigned.length&&assigned.indexOf(cat)<0)issue("error","category-mismatch",c.name+" est affecté à "+assigned.join(", ")+" mais apparaît sur "+cat+" ("+label+").",c.name);});}
+  if(cat){matches.forEach(function(c){var assigned=arr(c.categories);if(assigned.length&&assigned.indexOf(cat)<0)issue("error","category-mismatch",c.name+" est affecté à "+assigned.join(", ")+" mais apparaît sur "+cat+" ("+label+").",c.name);var assignedTeams=arr(c.teams);if(team&&assignedTeams.length&&(team==="Toutes les équipes"||assignedTeams.indexOf(team)<0))issue("error","team-mismatch",c.name+" est affecté à "+assignedTeams.join(", ")+" mais apparaît sur "+team+" ("+label+").",c.name);});}
  }
- sessions.forEach(function(s){checkAssignment("Séance "+(s.date||"sans date")+" · "+(s.cat||"catégorie inconnue"),s.coach,s.cat,s.coachId);});
- trainings.forEach(function(t){var p=plans&&plans[t.id];if(p&&(p.coachId||p.coach))checkAssignment("Créneau "+(t.cat||"")+" · "+(t.day||"")+" "+(t.time||""),p.coach,t.cat,p.coachId);});
+ sessions.forEach(function(s){checkAssignment("Séance "+(s.date||"sans date")+" · "+(s.cat||"catégorie inconnue"),s.coach,s.cat,s.coachId,s.team);});
+ trainings.forEach(function(t){var p=plans&&plans[t.id];if(p&&(p.coachId||p.coach))checkAssignment("Créneau "+(t.cat||"")+" · "+(t.day||"")+" "+(t.time||""),p.coach,t.cat,p.coachId,t.team);});
  var active=coaches.filter(function(c){return !c.status||norm(c.status)==="actif";}).length;
  var referenced=sessions.filter(function(s){return s.coachId!=null||String(s.coach||"").trim();}).length;
  return {generatedAt:new Date().toISOString(),coachCount:coaches.length,activeCount:active,sessionCount:sessions.length,assignedSessions:referenced,issues:issues,errors:issues.filter(function(x){return x.level==="error";}).length,warnings:issues.filter(function(x){return x.level==="warning";}).length};
